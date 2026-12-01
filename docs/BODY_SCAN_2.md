@@ -757,7 +757,20 @@ In the BS2 path covered here:
 
 The method identifier is `0x0807`, decimal **2055**. The signature is supplied in the request's `hash` field; that field name does not mean it is the same type of hash as the legacy MD5 value.
 
-The BS2 stores its client-TLS key pair separately under record `0x012C`. The challenge handler requires that key material and reports missing client-TLS keys if it cannot load it. This key role must not be replaced by the account/client certificate merely because both involve Ed25519 credentials.
+The BS2 stores the key material used by this handler under persistent record `0x012C`. The handler loads it locally and signs the fresh challenge on the scale; it reports missing client-TLS keys if that material cannot be loaded. This establishes a **private signing key available on the device**, rather than a public-key-only record whose signing operation must be performed by a server. The firmware's client-TLS naming does not make this key interchangeable with the account/client certificate used for BLE access.
+
+### Confirmed distinction between BLE TLS and device proof
+
+Additional protocol observations on December 1, 2026 establish the following:
+
+- The examined account-specific certificate and matching Ed25519 private key were accepted for BLE TLS client authentication by the official application. Identity, connection-reason and battery exchanges then proceeded over the protected channel.
+- The application subsequently requested a separate device proof using `0x09B2` / `0x09C2`. Acceptance at the TLS layer therefore does not satisfy this later stage.
+- Three previously observed BS2 device-session proofs, each comprising a 64-byte signed message and a 64-byte signature, did **not** verify against that same account certificate's public key. This is direct evidence that those device proofs were signed with a different key.
+- A response signed with the account key and using the identified proof structures, including the completion marker, did not advance setup. The application repeated its proof requests and eventually reported an error. Complete encrypted response records were observed arriving at the application's Bluetooth interface, so an omitted BLE fragment is not supported as the explanation for that exchange. These observations do not expose the exact server-side rejection reason.
+
+The resulting credential distinction is: **BLE TLS access credential** authenticates the protected connection; **device-proof private key** produces the scale's later device-identity signature. A certificate permitting both TLS client and server authentication does not establish that its key is registered for device proof.
+
+No WPP command exporting the private key in record `0x012C` has been identified in the documented work. Loading a persistent record internally is not evidence that it can be read remotely. The distributed firmware image does not supply the individual scale's persistent key. Whether the manufacturer retains another copy of the private key is unknown; the established fact is that the scale can sign locally. Key bytes, credentials and device-identifying proof values are not published here.
 
 A standalone client would obtain the real device's proof and submit it when creating the session. Generating a fresh valid proof without the device, using only the credentials examined here, has not been established. Replay lifetime, nonce reuse and server enforcement are not assumed.
 
@@ -768,8 +781,20 @@ A standalone client would obtain the real device's proof and submit it when crea
 | `0x09C2`, request | Length-prefixed host challenge |
 | `0x09C3`, response | Length-prefixed host challenge, length-prefixed 32-byte device-generated value, four-byte metadata field |
 | `0x09C4`, response | Length-prefixed 64-byte signature |
+| `0x0100`, response completion | Empty TLV marking the end of the logical proof response |
 
-For the 32-byte challenge form, the length prefix is `20` (hex). A 64-byte signature uses prefix `40`. Prefix bytes are framing and are not part of the signed challenge message.
+For the 32-byte challenge form, the length prefix is `20` (hex). A 64-byte signature uses prefix `40`. Prefix bytes are framing and are not part of the signed challenge message. The identified response ends with the four bytes `01 00 00 00`: TLV type `0x0100`, length zero. This is a completion structure inside command `0x09B2`, not command `0x0100`.
+
+For a 32-byte host challenge and a 32-byte device-generated value, the complete response has:
+
+| Structure | Value bytes | Including TLV header |
+|---|---:|---:|
+| `0x09C3`: host length + host bytes + device length + device bytes + metadata | 70 | 74 |
+| `0x09C4`: signature length + signature bytes | 65 | 69 |
+| `0x0100`: completion | 0 | 4 |
+| Total WPP payload | | **147** |
+
+With the five-byte WPP header, the complete frame is **152 bytes**. The application parser stores the challenge reply and signature fields, and marks the exchange finished when it encounters `0x0100`. An omitted completion marker can leave the logical exchange unfinished even when both data fields have arrived.
 
 The identified proof is Ed25519 over:
 
