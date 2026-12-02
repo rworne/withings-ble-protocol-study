@@ -875,7 +875,32 @@ The secure-update sequence is:
 4. The device verifies the approval and responds with status in `0x0918`.
 5. After acceptance, the client announces firmware and transfers chunks with `0x0967` / `0x0968`.
 
-The firmware verifier incorporates the supplied 64-byte hash material, six bytes of device-related information, and the 32-byte challenge. It requires an existing generated challenge and records approval only after successful verification.
+The firmware approval uses **Ed25519 over exactly 102 binary bytes**, concatenated in this order:
+
+```text
+SHA512_bytes[64] || device_MAC_bytes[6] || update_challenge_bytes[32]
+```
+
+| Offset | Length | Contents |
+|---|---:|---|
+| `0x00` | 64 | Binary SHA-512 value supplied with the firmware offer |
+| `0x40` | 6 | Stored device MAC address, as six bytes in displayed address order |
+| `0x46` | 32 | Update challenge generated for this negotiation |
+
+Hexadecimal text, address colons, TLV headers and length-prefix bytes are **not** part of this signed message. The MAC here is the stored device identity, not a randomized BLE advertising address. The verifier requires an existing generated challenge and records approval only after successful verification.
+
+This construction was cryptographically confirmed for a BS2 firmware 1831 approval: Ed25519 verification succeeded using the corresponding 102-byte message, the supplied 64-byte signature and the embedded firmware-approval public key. The downloaded firmware file's computed SHA-512 also matched the first 64 bytes of that authenticated message. The approval public key is identical in the examined 1811 and 1831 firmware images, and is **different from the public key in the WBS15 CA certificate**. BLE TLS certificate trust and firmware approval must therefore not be treated as one interchangeable key role.
+
+The file-authentication chain is:
+
+```text
+embedded approval public key
+    -> verifies Ed25519 signature over hash || MAC || challenge
+    -> authenticates the supplied SHA-512 value for that device/challenge
+    -> matching SHA-512 authenticates the downloaded firmware bytes
+```
+
+Consequently, verifying this signature directly over the firmware file, or using the WBS15 CA public key, is not the verification operation performed by this approval path. The `signature` field is an update authorization bound to the hash, device identity and challenge; it is not a signature over the firmware file alone. Actual device identifiers, challenges and approval signatures are intentionally omitted.
 
 Observed failure handling includes:
 
@@ -889,7 +914,7 @@ Observed failure handling includes:
 
 The BS2 handler family has the same field-size requirements and error handling as the documented secure-update sequence. Its use in the encrypted live BS2 exchange is inferred from the matching implementation; a complete plaintext BS2 update transcript is not asserted here.
 
-The exchange is consistent with server-issued authorization verified by the device using embedded verification material. The exact signing service implementation and precise cryptographic construction are not established here. The challenge binds authorization to the exchange; an earlier approval must not be assumed reusable for a fresh challenge.
+The signature verification and signed-message construction above are confirmed; the signing service implementation and the location or custody of its private key remain unknown. The embedded public key permits verification, not creation of approvals. The device identity and challenge are both covered by the signature, so an earlier approval must not be assumed reusable for another device or a fresh challenge. This cryptographic verification does not assert a complete plaintext recording of the entire BS2 installation process.
 
 
 ### Chunk transfer and resumption
