@@ -1247,6 +1247,19 @@ This device proof is separate from the account certificate used in TLS, the KL-b
 
 Firmware handling has four independent layers: connection authentication, device-session creation, update approval, and transfer/image validation. Satisfying one is not proof that the others have succeeded.
 
+### Request identity and account attribution
+
+**Requesting a firmware offer or secure-update approval is not anonymous.** The authenticated flow identifies a particular device, not merely a product family or firmware revision:
+
+- Device-session creation uses the stored hardware MAC identity in the authentication request, together with device-specific authentication/proof material. The firmware-offer request then carries the resulting device session identifier.
+- The approval signature covers that same stored MAC identity as well as the firmware hash and current challenge. Approval is therefore explicitly device-bound.
+- Withings can correlate the identified device with its server-side account association. Account-specific BLE TLS credentials and the persistent association/advertiser keys belong to the wider account/device relationship; they must not be treated as anonymous access credentials.
+- The service can also observe the connection's source network address. A randomized BLE advertising address does not anonymize the stored device identity used by the authenticated service flow.
+
+These are identity and correlation properties of the protocol, not a claim about particular logging, retention or monitoring practices. They establish that the request can be attributed to the associated hardware and account, not which person physically initiated it.
+
+The account certificate, its private key, KL and advertiser key are not all necessarily transmitted in each firmware request. The private key is used for the applicable cryptographic operation rather than being sent as a request field; the session and association provide the correlation. Downloading an already obtained file URL from a CDN is a separate operation from obtaining the authenticated device-bound firmware offer or approval.
+
 ### Firmware offer request
 
 ```http
