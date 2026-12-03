@@ -1,6 +1,6 @@
 # Body Scan 2: protocol, provisioning, menus and firmware
 
-Updated: November 25, 2026
+Updated: December 2, 2026
 
 - [Scope and version coverage](#scope-and-version-coverage)
 - [Architecture and ordered setup](#architecture-and-ordered-setup)
@@ -18,6 +18,7 @@ Updated: November 25, 2026
 - [Firmware revision history](#firmware-revision-history)
 - [Firmware implementation details](#firmware-implementation-details)
 - [Inline JSON configuration examples](#inline-json-configuration-examples)
+- [Firmware memory map and graphics](#firmware-memory-map-and-graphics)
 - [Completion, limitations and remaining questions](#completion-limitations-and-remaining-questions)
 
 ## Scope and version coverage
@@ -1525,6 +1526,242 @@ These examples are not interchangeable: association, session, features and scree
 ```
 
 The association ID must not automatically be substituted for the wire owner ID. Session fields and feature values must not be merged by an assumed universal inheritance rule. Menu ordering must be preserved independently of parent relationships.
+
+## Firmware memory map and graphics
+
+The following map covers package revisions 1781, 1811 and 1831, with runtime details primarily for 1831. File offsets, processor addresses and persistent record IDs are separate namespaces.
+
+### Address conventions
+
+- **Package offset:** zero-based byte position in the downloaded `.bin` container.
+- **Component offset:** zero-based byte position inside one component.
+- **Runtime address:** address used by code in the relevant processor's address space.
+- **Persistent record ID:** logical database identifier, not a memory address or package offset.
+- Every range below is **start-inclusive, end-exclusive**.
+
+Multiple components use overlapping runtime addresses. They must be interpreted in their own image/processor or boot-stage context; this is not one contiguous live address space.
+
+### Package identification
+
+The access-bearing filename suffixes are omitted deliberately.
+
+| Revision | Public label | Bytes | SHA-256 |
+|---|---|---:|---|
+| 1781 | `wbs15_1781_REDACTED.bin` | 1,709,844 | `e1dd0b8378189ed357370f122159477a1781784c4e885516c017ae6f08d92b16` |
+| 1811 | `wbs15_1811_REDACTED.bin` | 1,710,148 | `3fde0abb7c648f8f44c8c8ef8834260f101877e93eee230222d62ae38372caf8` |
+| 1831 | `wbs15_1831_REDACTED.bin` | 1,710,660 | `0add0af1bcf825c4c1c23996d017449c5550edee2bbc62606332393e86c1a519` |
+
+### Container header
+
+The first **128 bytes**, `[0x00000000, 0x00000080)`, contain the package directory and its checksum.
+
+| Offset | Width | Observed interpretation |
+|---|---:|---|
+| `0x00` | 2 | Container format/version value `1` |
+| `0x02` | 2 | Directory byte count `0x78` (120) |
+| `0x04` | 120 | Six 20-byte component descriptors |
+| `0x7C` | 4 | CRC-32 of bytes `[0x00, 0x7C)` |
+
+Descriptor values are little-endian:
+
+| Relative offset | Width | Field |
+|---|---:|---|
+| `+0x00` | 2 | Component type |
+| `+0x02` | 2 | Value `0x0010`; consistent with a 16-byte descriptor payload |
+| `+0x04` | 4 | Component package offset |
+| `+0x08` | 4 | Component byte length |
+| `+0x0C` | 4 | Component CRC-32 |
+| `+0x10` | 4 | Version/auxiliary value; not populated uniformly |
+
+All six descriptors and the header CRC were checked against the three listed packages. CRC is an integrity check; it is not the cryptographic firmware approval.
+
+### Revision 1831 component map
+
+| Type | Package start | Package end | Bytes | Directory version | CRC-32 | Identification |
+|---|---|---|---:|---:|---|---|
+| 1 | `0x00000080` | `0x000C3120` | 798,880 | 1831 | `0xDB92DB1B` | Main application |
+| 4 | `0x000C3120` | `0x000CB120` | 32,768 | 6 | `0x52B21604` | Bootloader image A |
+| 9 | `0x000CB120` | `0x000D3120` | 32,768 | 0 | `0x08430D9F` | Bootloader image B |
+| 11 | `0x000D3120` | `0x00136DA8` | 408,712 | 0 | `0xA24F17C4` | Secondary application; display/graphics routines identified |
+| 13 | `0x00136DA8` | `0x001A1A3C` | 437,396 | 0 | `0x2ABEEC19` | Broadcom/Cypress 43430A1-family Wi-Fi firmware (SDIO) |
+| 15 | `0x001A1A3C` | `0x001A1A43` | 7 | 0 | `0x15F94D97` | Product-family marker / metadata |
+
+Component 15 declares seven bytes: `WBS15` followed by two NUL bytes. A final zero padding byte follows it. Its directory CRC matches the **eight-byte padded extent**, whereas the other five component CRCs match their declared payload lengths. The complete package therefore ends one byte after the declared component-15 payload.
+
+Component 11 contains the graphics renderer, palettes, font/icon tables and secondary-device protocol routines. Describing it as the secondary application with display support is supported; assigning an exact MCU part or board function to every component is not established. Component 13 is identified as Broadcom/Cypress 43430A1-family Wi-Fi firmware by its internal build banner, Broadcom wireless-controller strings, SDIO driver strings and CLM data block. This identifies the firmware target family; the exact board-level module and silicon marking have not been independently confirmed.
+
+### Component relocation across revisions
+
+Each cell gives package start and byte length. Runtime addresses must not be calculated using another revision's package offset.
+
+| Type | 1781: start / length | 1811: start / length | 1831: start / length |
+|---|---|---|---|
+| 1 | `0x00000080` / `0x000C2DF8` | `0x00000080` / `0x000C2F28` | `0x00000080` / `0x000C30A0` |
+| 4 | `0x000C2E78` / `0x00008000` | `0x000C2FA8` / `0x00008000` | `0x000C3120` / `0x00008000` |
+| 9 | `0x000CAE78` / `0x00008000` | `0x000CAFA8` / `0x00008000` | `0x000CB120` / `0x00008000` |
+| 11 | `0x000D2E78` / `0x00063C00` | `0x000D2FA8` / `0x00063C00` | `0x000D3120` / `0x00063C88` |
+| 13 | `0x00136A78` / `0x0006AC94` | `0x00136BA8` / `0x0006AC94` | `0x00136DA8` / `0x0006AC94` |
+| 15 | `0x001A170C` / `0x00000007` | `0x001A183C` / `0x00000007` | `0x001A1A3C` / `0x00000007` |
+
+Components 4, 9, 13 and 15 are byte-identical across the three packages. Component 11 is identical between 1781 and 1811, and changes in 1831. The main application changes in each revision.
+
+### Runtime mappings and reset vectors
+
+The main and secondary applications have link addresses consistent with base `0x08008000`. The two bootloader images have reset vectors in the `0x08000000` region. Initial stack pointers are `0x20040000` in each executable image; that value alone does not establish the complete RAM size, bank layout or every valid RAM region.
+
+| Type | Runtime base used for interpretation | 1831 initial MSP | 1831 reset vector, including Thumb bit |
+|---|---|---|---|
+| 1 | `0x08008000` | `0x20040000` | `0x08015939` |
+| 4 | `0x08000000` | `0x20040000` | `0x080008FD` |
+| 9 | `0x08000000` | `0x20040000` | `0x08000691` |
+| 11 | `0x08008000` | `0x20040000` | `0x0800B95D` |
+
+For the main application in all three packages:
+
+```text
+runtime_address = 0x08008000 + package_offset - 0x00000080
+package_offset  = runtime_address - 0x08008000 + 0x00000080
+```
+
+For the secondary application in **1831 only**:
+
+```text
+runtime_address = 0x08008000 + package_offset - 0x000D3120
+package_offset  = runtime_address - 0x08008000 + 0x000D3120
+```
+
+These are image/link mappings, not a claim that every payload is simultaneously resident in one processor's internal flash. Main-application initialized-data load images and runtime `.data`/`.bss` boundaries have not been completely mapped here.
+
+### Public cryptographic objects
+
+#### WBS15 CA certificate
+
+This is a complete **230-byte DER X.509 certificate**, self-issued and self-signed, Ed25519, `CA:TRUE`, subject/issuer `CN=WBS15`, serial 19. Validity is August 7, 2025 through August 6, 2125 UTC. The certificate self-signature has been verified. Its public key is not a separate private-key object.
+
+Certificate DER SHA-256: `c3d1661bc625ec15b5f0a350716668befb5492bda7f197a482457a6e0209465b`.
+
+| Revision | DER package offset | Main-application runtime address | DER length |
+|---|---|---|---:|
+| 1781 | `0x000C1C45` | `0x080C9BC5` | 230 |
+| 1811 | `0x000C1D76` | `0x080C9CF6` | 230 |
+| 1831 | `0x000C1EEC` | `0x080C9E6C` | 230 |
+
+The 44-byte Ed25519 SubjectPublicKeyInfo object begins 91 bytes into this certificate; it is embedded inside the same DER object, not an independent second key. The common issuer name alone does not prove a particular leaf certificate chains to this CA. This CA public key is **not** the firmware-approval public key below.
+
+#### Firmware-approval verification key
+
+This is a **32-byte raw Ed25519 public key**, referenced by the secure-update verifier. It is public verification material; no corresponding private key is identified in the firmware image. Its bytes are identical across these revisions.
+
+| Revision | Raw-key package offset | Main-application runtime address | Length |
+|---|---|---|---:|
+| 1781 | `0x000B5A6F` | `0x080BD9EF` | 32 |
+| 1811 | `0x000B5BA0` | `0x080BDB20` | 32 |
+| 1831 | `0x000B5D16` | `0x080BDC96` | 32 |
+
+Cryptographically confirmed approved-message layout:
+
+```text
+SHA512_bytes[64] || stored_device_MAC_bytes[6] || current_update_challenge[32]
+```
+
+The resulting 102 binary bytes are verified with Ed25519. A firmware 1831 approval signature was successfully verified with this key and the corresponding message; the firmware file's SHA-512 matched the authenticated hash. A signature over this structure is not a signature directly over the whole firmware file. The key can verify approvals, not create them.
+
+### Persistent objects: not package offsets
+
+| Logical record | Size / role established | Location interpretation |
+|---|---|---|
+| `0x0001` (1) | Stored MAC-address text, read into an 18-byte buffer | Persistent database record; physical bank/address unresolved here |
+| `0x0003` (3) | Factory secret; 16 characters plus terminator in identified handling | Persistent state; no contents published |
+| `0x012C` (300) | 64-byte Ed25519 key material loaded by device-proof handler | Persistent state, not the account BLE certificate or the embedded approval key |
+
+The proof handler uses the record-300 material to sign a fresh host challenge concatenated with 32 bytes of device-generated randomness. This requires private signing material available locally. Internal record access is distinct from remote WPP access: no WPP export command for this private key has been identified. Firmware-download contents are not a backup of a particular scale's persistent records. A record ID such as `0x012C` must never be treated as a raw flash offset.
+
+No complete, confirmed private-key object is identified in the mapped package. This is a bounded finding, not proof that every possible raw, wrapped or obfuscated secret representation has been excluded.
+
+### Identified main-application routines and state, revision 1831
+
+Routine addresses below omit the Thumb bit; function pointers normally add 1. RAM locations are transient runtime state and **not file offsets**.
+
+| Runtime address / range | Kind | Identified role |
+|---|---|---|
+| `0x080404C8` | Code | Generates/stores the 32-byte secure-update challenge |
+| `0x080404F8` | Code | Verifies update approval over hash, stored MAC and current challenge |
+| `0x08041710` | Code | WPP `0x09C1` secure-update negotiation response |
+| `0x0804176C` | Code | WPP `0x09C2` approval argument validation and result handling |
+| `0x0804B11C` | Code | WPP `0x09B2` device-proof handler; loads record `0x012C` and signs |
+| `0x0802BC0C` | Code | Dynamic Ed25519 TLS client-certificate initialization |
+| `0x2000DBDD` | RAM | Secure-update challenge-generated flag |
+| `[0x2000DBDE, 0x2000DBFE)` | RAM | Current 32-byte update challenge |
+| `0x2000DBFE` | RAM | Update-approval-valid flag |
+| `[0x2000DBFF, 0x2000DC3F)` | RAM | Accepted 64-byte update hash |
+
+An approval is marked valid only after successful verification. These transient fields are separate from the persistent proof key and from any firmware file contents.
+
+### Secondary application: graphics and display assets, revision 1831
+
+The following addresses belong to **component 11**, not the main application, despite overlapping numeric address ranges.
+
+| Secondary runtime address | Component offset | Package offset | Identified role |
+|---|---|---|---|
+| `0x0800E6EC` | `0x000066EC` | `0x000D980C` | Select graphics/font table |
+| `0x0800EB7C` | `0x00006B7C` | `0x000D9C9C` | Glyph rendering entry |
+| `0x0801C45C` | `0x0001445C` | `0x000E757C` | Rectangle drawing primitive |
+| `0x0802DC10` | `0x00025C10` | `0x000F8D30` | Unsupported-format diagnostic path |
+
+The identified graphics inventory contains **86 table descriptors**. Descriptor runtime addresses span `0x080392B8` through `0x0803D7EC` (descriptor starting addresses, not a complete asset-region boundary).
+
+The inventory includes text/number fonts, icon glyphs, palette-based layered composites and gradient-logo segments. Palettes use RGB565 in the identified drawing paths. Several glyphs combine into a single colored image; table or glyph count is not image count. Wi-Fi, Bluetooth and QR-like symbols are present in the identified collections. Birthday/New Year fireworks are procedurally drawn rather than one stored fireworks image. Asset addresses do not by themselves establish new or enabled medical capabilities.
+
+### Component 13: Wi-Fi firmware identification
+
+Component 13 is executable Wi-Fi subsystem firmware rather than an unidentified graphics or configuration blob. Its unchanged payload is 437,396 bytes (`0x6AC94`) across 1781, 1811 and 1831.
+
+The following offsets are **relative to component 13**. For 1831, add package base `0x00136DA8` to obtain the file offset.
+
+| Component offset | Evidence |
+|---|---|
+| `0x00042598` | `7.45.96_TOB (test)` version string |
+| `0x00059660` | `wlc_bmac_info_init` |
+| `0x0005A6A1` | `SDIODEV` |
+| `0x0005A6FB` | Broadcom SDPCMD CDC driver diagnostic |
+| `0x0005B7C1` | Broadcom BCM 802.11 Wireless Controller diagnostic |
+| `0x0005D204` | `CLM DATA` marker |
+| `0x0006AB3A` | Full `43430a1-roml/sdio-g-...` build banner |
+
+The build banner specifies version **7.45.96_TOB (test)**, build revision `gc019aadd`, date **Tue 2022-02-22 11:27:48 CST** (timezone text as stored), microcode **1043.20736**, and firmware identifier **01-cb831533**. The `(test)` text is part of the embedded version; it does not establish that the BS2 is operating in an experimental mode.
+
+`43430a1` identifies the target family/revision named by this radio firmware. The feature string includes station/access-point, packet-filter, keepalive and other driver capabilities; compiled-in feature names do not establish that each mode is exposed or enabled by the scale. CLM data is consistent with radio regulatory/channel configuration, not evidence of a medical-feature region selector. No mapping from this data to ECG/SpO2 market eligibility is established.
+
+The zero first vector word should not be interpreted using the main application's Cortex-M initial-stack-pointer assumption; this radio image has a different execution environment. Its physical load address and complete internal segmentation remain unmapped here.
+
+### Glyph contact sheets
+
+The accompanying sheets show **184 identified non-text entries**: 68 reconstructed combined images and 116 standalone glyphs from component 11. Combined images preserve identified palettes; four standalone glyphs use recovered RGB565 foreground colors from direct drawing call sites; the others are explicitly marked monochrome masks, not assertions of white on-device appearance. Table/glyph labels correspond to the extraction inventory. Text/number fonts, empty slots and redundant per-layer masks are excluded. These are identified assets, not proof that every graphic encoding or procedurally drawn screen is included.
+
+[Complete contact sheet](images/body-scan-2/glyphs-complete.png)
+
+![Graphics sheet 1 of 4](images/body-scan-2/glyphs-sheet-1.png)
+
+![Graphics sheet 2 of 4](images/body-scan-2/glyphs-sheet-2.png)
+
+![Graphics sheet 3 of 4](images/body-scan-2/glyphs-sheet-3.png)
+
+![Graphics sheet 4 of 4](images/body-scan-2/glyphs-sheet-4.png)
+
+The artwork remains the property of its respective rights holder. No firmware binary or credentials are included. Asset presence does not establish feature enablement or medical authorization.
+
+### Limits and use
+
+- Verify the package SHA-256 before applying any offset from this document.
+- Component CRCs, a CA certificate, an update-approval public key and a device-proof private key have distinct purposes.
+- Certificate/key bytes are not reproduced here; proprietary artwork appears only in the accompanying labeled contact sheets.
+- No complete external-flash partition map, physical persistent-record placement, hardware debug unlock procedure or full peripheral-register map is asserted.
+- Setup, provisioning and update behavior are covered in the preceding sections of this document.
+
+### Serial debug interface
+
+A serial debug interface is present. Its physical location and usage on the production scale are currently under investigation. Connection details and access instructions are intentionally deferred until confirmed.
+
 
 ## Completion, limitations and remaining questions
 
