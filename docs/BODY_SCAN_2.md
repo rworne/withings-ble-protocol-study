@@ -4,8 +4,8 @@ Updated: December 2, 2026
 
 - [Scope and version coverage](#scope-and-version-coverage)
 - [Architecture and ordered setup](#architecture-and-ordered-setup)
-- [TLS transport, certificates and offline access](#tls-transport-certificates-and-offline-access)
 - [BLE transport and WPP framing](#ble-transport-and-wpp-framing)
+- [TLS transport, certificates and offline access](#tls-transport-certificates-and-offline-access)
 - [Connection authentication and credential roles](#connection-authentication-and-credential-roles)
 - [Association and session transfer](#association-and-session-transfer)
 - [Network, locale, region and units](#network-locale-region-and-units)
@@ -16,9 +16,10 @@ Updated: December 2, 2026
 - [Authenticated local measurement retrieval](#authenticated-local-measurement-retrieval)
 - [Recorded ECG and risk-result fields](#recorded-ecg-and-risk-result-fields)
 - [Firmware revision history](#firmware-revision-history)
-- [Firmware implementation details](#firmware-implementation-details)
-- [Inline JSON configuration examples](#inline-json-configuration-examples)
-- [Firmware memory map and graphics](#firmware-memory-map-and-graphics)
+- [Measurement algorithms and sensor calibration](#measurement-algorithms-and-sensor-calibration)
+- [Firmware package and memory map](#firmware-package-and-memory-map)
+- [Display firmware and glyphs](#display-firmware-and-glyphs)
+- [Serial debug interface](#serial-debug-interface)
 - [Completion, limitations and remaining questions](#completion-limitations-and-remaining-questions)
 
 ## Scope and version coverage
@@ -113,53 +114,6 @@ Notable consequences:
 
 Do not send an entire feature endpoint response as the session document, or send screen JSON verbatim as a screen-list payload. The client transforms these objects into different wire structures.
 
-## TLS transport, certificates and offline access
-
-An accepted certificate in the documented authentication context had these properties:
-
-| Property | Observed value |
-| --- | --- |
-| Format | X.509 v3 |
-| Subject | Account-specific identity |
-| Issuer | `WBS15` |
-| Public key | Ed25519 |
-| Certificate signature | Ed25519 |
-| Validity | Approximately 99 years |
-| Basic constraints | `CA:FALSE` |
-| Extended key usage | TLS server and client authentication |
-
-The subject identifies an account rather than a particular scale. The issuer name is observable in the certificate; the certificate issuance process and trust-anchor implementation have not been established.
-
-### Certificate acceptance outcomes
-
-Three configurations were presented to both a previously paired device and a fully factory-reset device:
-
-| Presented certificate | Result |
-| --- | --- |
-| Previously accepted certificate | TLS handshake completed |
-| Reconstructed certificate with a new keypair, preserving identity fields and extensions | Rejected |
-| Reconstructed certificate retaining the accepted public key, but with a different certificate signature | Rejected |
-
-Rejected certificates produced the TLS fatal alert **`bad_certificate` (42 / `0x2A`)**. The alternative certificates retained the subject, issuer, serial number, validity period, and extensions of the accepted certificate.
-
-These results show that matching certificate metadata—or even reusing the accepted public key—is not sufficient. They are consistent with validation against a persistent manufacturer trust anchor, but **do not distinguish issuer-signature verification from certificate pinning or another trust policy**.
-
-### Handshake and offline behavior
-
-1. Connect over BLE, discover the appropriate GATT attributes and enable notifications.
-2. Send pre-TLS initialization with account context.
-3. Receive the scale's TLS `ClientHello`.
-4. Complete the application's TLS-server handshake with an accepted certificate and matching private key.
-5. Exchange WPP inside TLS application records.
-
-The documented successful negotiation was TLS 1.3 with `TLS_CHACHA20_POLY1305_SHA256`. An unacceptable certificate was rejected before encrypted provisioning commands could proceed.
-
-An already accepted account certificate completed TLS without internet connectivity, including after a full factory reset. This demonstrates offline **TLS authentication**, not complete offline account association or setup. The long certificate validity does not establish indefinite access or an unlimited credential lifetime.
-
-On macOS, CoreBluetooth peripheral identifiers changed between discovery sessions. Discover the device afresh and use the resulting peripheral object. Advertised names are not authenticated device identities.
-
-Earlier uncertainty about whether session configuration used text or binary structures is superseded by the session and TLV formats below. Credential origin, certificate issuance and complete offline enrollment remain separate unresolved questions.
-
 ## BLE transport and WPP framing
 
 The application side acts as the TLS server; the scale acts as TLS client. Account-context selection precedes protected WPP communication. The TLS transport characteristic is:
@@ -218,6 +172,66 @@ This is a command index, not a universal packet order. Operations may recur duri
 
 Command and TLV identifiers have separate namespaces. Command `0x0112` is not session-chunk TLV `0x0112`; command `0x0135` is not automatically ownership TLV `0x0135`. TLV `0x0145` targets a profile in feature configuration but has a different meaning in other command contexts.
 
+## TLS transport, certificates and offline access
+
+An accepted certificate in the documented authentication context had these properties:
+
+| Property | Observed value |
+| --- | --- |
+| Format | X.509 v3 |
+| Subject | Account-specific identity |
+| Issuer | `WBS15` |
+| Public key | Ed25519 |
+| Certificate signature | Ed25519 |
+| Validity | Approximately 99 years |
+| Basic constraints | `CA:FALSE` |
+| Extended key usage | TLS server and client authentication |
+
+The subject identifies an account rather than a particular scale. The issuer name is observable in the certificate; the certificate issuance process and trust-anchor implementation have not been established.
+
+### Certificate acceptance outcomes
+
+Three configurations were presented to both a previously paired device and a fully factory-reset device:
+
+| Presented certificate | Result |
+| --- | --- |
+| Previously accepted certificate | TLS handshake completed |
+| Reconstructed certificate with a new keypair, preserving identity fields and extensions | Rejected |
+| Reconstructed certificate retaining the accepted public key, but with a different certificate signature | Rejected |
+
+Rejected certificates produced the TLS fatal alert **`bad_certificate` (42 / `0x2A`)**. The alternative certificates retained the subject, issuer, serial number, validity period, and extensions of the accepted certificate.
+
+These results show that matching certificate metadata—or even reusing the accepted public key—is not sufficient. They are consistent with validation against a persistent manufacturer trust anchor, but **do not distinguish issuer-signature verification from certificate pinning or another trust policy**.
+
+### Handshake and offline behavior
+
+1. Connect over BLE, discover the appropriate GATT attributes and enable notifications.
+2. Send pre-TLS initialization with account context.
+3. Receive the scale's TLS `ClientHello`.
+4. Complete the application's TLS-server handshake with an accepted certificate and matching private key.
+5. Exchange WPP inside TLS application records.
+
+The documented successful negotiation was TLS 1.3 with `TLS_CHACHA20_POLY1305_SHA256`. An unacceptable certificate was rejected before encrypted provisioning commands could proceed.
+
+An already accepted account certificate completed TLS without internet connectivity, including after a full factory reset. This demonstrates offline **TLS authentication**, not complete offline account association or setup. The long certificate validity does not establish indefinite access or an unlimited credential lifetime.
+
+On macOS, CoreBluetooth peripheral identifiers changed between discovery sessions. Discover the device afresh and use the resulting peripheral object. Advertised names are not authenticated device identities.
+
+Earlier uncertainty about whether session configuration used text or binary structures is superseded by the session and TLV formats below. Credential origin, certificate issuance and complete offline enrollment remain separate unresolved questions.
+
+### Embedded WBS15 CA certificate
+
+This is a complete **230-byte DER X.509 certificate**, self-issued and self-signed, Ed25519, `CA:TRUE`, subject/issuer `CN=WBS15`, serial 19. Validity is August 7, 2025 through August 6, 2125 UTC. The certificate self-signature has been verified. Its public key is not a separate private-key object.
+
+Certificate DER SHA-256: `c3d1661bc625ec15b5f0a350716668befb5492bda7f197a482457a6e0209465b`.
+
+| Revision | DER package offset | Main-application runtime address | DER length |
+|---|---|---|---:|
+| 1781 | `0x000C1C45` | `0x080C9BC5` | 230 |
+| 1811 | `0x000C1D76` | `0x080C9CF6` | 230 |
+| 1831 | `0x000C1EEC` | `0x080C9E6C` | 230 |
+
+The 44-byte Ed25519 SubjectPublicKeyInfo object begins 91 bytes into this certificate; it is embedded inside the same DER object, not an independent second key. The common issuer name alone does not prove a particular leaf certificate chains to this CA. This CA public key is **not** the [firmware-approval public key](#embedded-firmware-approval-verification-key).
 
 ## Connection authentication and credential roles
 
@@ -261,6 +275,18 @@ The certificate-retrieval operation uses the account service with `action=getcer
 
 During account association, a response can provide `associationid`, `accountid`, `kl` and `advertise_key`. Those fields establish association material, not the presence of the separate factory secret or device signing key. Real values and identities are intentionally omitted.
 
+### Persistent objects: not package offsets
+
+| Logical record | Size / role established | Location interpretation |
+|---|---|---|
+| `0x0001` (1) | Stored MAC-address text, read into an 18-byte buffer | Persistent database record; physical bank/address unresolved here |
+| `0x0003` (3) | Factory secret; 16 characters plus terminator in identified handling | Persistent state; no contents published |
+| `0x012C` (300) | 64-byte Ed25519 key material loaded by device-proof handler | Persistent state, not the account BLE certificate or the embedded approval key |
+
+The proof handler uses the record-300 material to sign a fresh host challenge concatenated with 32 bytes of device-generated randomness. This requires private signing material available locally. Internal record access is distinct from remote WPP access: no WPP export command for this private key has been identified. Firmware-download contents are not a backup of a particular scale's persistent records. A record ID such as `0x012C` must never be treated as a raw flash offset.
+
+No complete, confirmed private-key object is identified in the mapped package. This is a bounded finding, not proof that every possible raw, wrapped or obfuscated secret representation has been excluded.
+
 ## Association and session transfer
 
 Command **`0x0134`** installs the separate association and advertiser values.
@@ -284,6 +310,22 @@ For those lengths, the TLV values occupy 37 and 33 bytes; with both TLV headers 
 
 The credential owner field must not be confused with the target user ID in a feature-setting message. The exact upstream owner-ID correspondence for a particular installation is not asserted without a matching transaction.
 
+### Association response example
+
+This is a partial structural illustration with synthetic identifiers and redacted credentials, not a complete replay payload.
+
+```json
+{
+  "status": 0,
+  "body": {
+    "accountid": 200001,
+    "associationid": 300001,
+    "kl": "<REDACTED_ASSOCIATION_KEY>",
+    "advertise_key": "<REDACTED_ADVERTISER_KEY>"
+  }
+}
+```
+
 ### Session/profile document transfer
 
 Each session data structure is TLV `0x0112` with a length-prefixed text chunk:
@@ -305,9 +347,44 @@ The logical sequence is:
 
 The receiver maintains document parsing state across chunks and finalizes it at completion. Session data can include owner/session information, user profiles, classification region, locale, time settings and other configuration. Actual credentials, profile contents and personal values are omitted.
 
-A partial session/profile JSON illustration appears in the inline examples. Preserve real field types and unknown fields in authorized documents; the feature response is not interchangeable with the session document.
+A partial session/profile JSON illustration appears in [Partial session document](#partial-session-document) in this section. Preserve real field types and unknown fields in authorized documents; the feature response is not interchangeable with the session document.
 
 The client fragments the session text and sends the completion marker after the data chunks. This describes a logical transfer, not a required BLE notification size. A complete session document still requires the authorized profile fields and values; the inline illustration is not a replacement payload.
+
+### Partial session document
+
+This partial structural example uses synthetic identifiers and is not a complete session replay payload.
+
+```json
+{
+  "status": 0,
+  "body": {
+    "sessionid": "<REDACTED_SESSION_TOKEN>",
+    "ind": {
+      "mcr": 1
+    },
+    "sp": {
+      "users": [
+        {
+          "id": 100001,
+          "fn": "Example User A",
+          "sn": "A"
+        },
+        {
+          "id": 100002,
+          "fn": "Example User B",
+          "sn": "B"
+        },
+        {
+          "id": 100003,
+          "fn": "Example User C",
+          "sn": "C"
+        }
+      ]
+    }
+  }
+}
+```
 
 ## Network, locale, region and units
 
@@ -536,643 +613,9 @@ Representative checked cases:
 
 These describe the software cap, not a physical load test or personal measurements.
 
-## Per-user menus and screen configuration
+### Device and named-user feature JSON example
 
-Before sending menu content, the screen system can query command `0x050D`.
-
-The established scale response supplies:
-
-| TLV | Value | Meaning |
-|---|---|---|
-| `0x0206` | `BE32(16)` | Maximum screen count advertised by this handler |
-| `0x0961` | `u8(1)` | Partner-screen protocol version |
-
-The client reads both values. Its structured screen-list branch is selected when the required settings are present and the returned version is `1`; there is also an older data-list branch. The version field is a screen protocol version, not firmware revision 1.
-
-The screen system can skip a transfer when it considers device screens already synchronized. After successful work, a supported pending-screen-sync flag is cleared. Therefore, a missing screen transfer during a later connection is not proof that menu provisioning has ceased to exist.
-
-### Structured menu records and replacement
-
-Command **`0x050C`**, repeated TLV **`0x0516`**, each with exactly **18 value bytes**:
-
-| Offset | Width | Field |
-|---:|---:|---|
-| 0 | 4 | Screen/app identifier, big-endian unsigned 32-bit |
-| 4 | 4 | Target user identifier, big-endian unsigned 32-bit |
-| 8 | 4 | Start timestamp, big-endian unsigned 32-bit |
-| 12 | 4 | End timestamp, big-endian unsigned 32-bit |
-| 16 | 1 | Embedded screen identifier |
-| 17 | 1 | Screen source |
-
-The client-side screen objects carry these six fields. Missing optional start/end dates become zero in the structured-record builder. Supplied dates are converted to Unix seconds and then unsigned integers; fractions are truncated. Identifiers must fit the corresponding widths. The structured builder skips objects missing the required web-service identifier, embedded identifier or screen-source value.
-
-**Version scope:** the 18-byte receiver format is established for 1811 and the same decoder is present in 1831. The detailed replacement and persistence behavior below is established for the reviewed 1811 handler; matching decoder bytes alone do not establish every surrounding behavior in another release.
-
-### Example with invented identity
-
-Screen 66, embedded screen 11, source 1, target user 100001, no time bounds:
-
-```text
-Screen ID:   00000042
-User ID:     000186A1
-Start:       00000000
-End:         00000000
-Embedded ID: 0B
-Source:      01
-```
-
-Complete constructed WPP frame:
-
-```hex
-01 05 0C 00 16
-   05 16 00 12
-      00 00 00 42 00 01 86 A1
-      00 00 00 00 00 00 00 00 0B 01
-```
-
-Completion is a separate logical marker:
-
-```hex
-01 05 0C 00 04 01 00 00 00
-```
-
-These are encoding examples, not sufficient instructions to install a factory-reset scale. No real user is represented. The complete selected 11-entry screen list appears in the inline JSON examples.
-
-### Where rank, status and parent information go
-
-There are **no separate rank, activation-status or parent-ID fields** in this 18-byte structure. Screen order is represented by record order in the submitted list. Selection/status handling, dependencies and ordering must occur before this serialization boundary. Their exact complete upstream policy is not established merely by the record format.
-
-Do not append `rank`, `parent_screen_id` or `deactivable_status` to the wire structure. In particular, `deactivable_status: 6` is not embedded screen 6, nor a six-byte field.
-
-### Receiver behavior
-
-1. Create a working copy of the current user/configuration table when processing the first screen record.
-2. Match the target user against an existing user slot.
-3. The first record for a matched user clears that user's working screen list.
-4. Append subsequent records for that user in arrival order, including across complete WPP payload/frame boundaries.
-5. Retain at most 16 screen entries for the matched profile in this handler.
-6. Preserve the existing embedded-screen lists of profiles not touched by the transfer.
-7. At the empty `0x0100` marker, perform the configuration commit and release the working transfer state.
-
-The working user table has eight user slots in this path. Do not confuse that with the separate feature table's nine slots, which include profile-0 handling.
-
-For `source == 1`, the stored screen entry retains the **embedded screen byte**. For other sources, it retains the **32-bit screen/app identifier**. Nonembedded records also participate in separate custom-content bookkeeping. An arbitrary non-1 source is not thereby established as a valid, supported custom-screen type.
-
-An omitted profile is not an instruction to erase its menu. An explicit protocol for clearing a profile to a genuinely empty list is not established here; do not assume that sending only a completion marker does that. Likewise, a screen-list record is not a substitute for installing the corresponding user/profile first.
-
-### JSON structure
-
-The complete inline screen configuration below preserves all screen records, field values and ordering for three profiles. Only the user identifiers are replaced, using the same aliases as the other examples. This is a sanitized configuration example, rather than a constructed list of hypothetical selections.
-
-| Field | Meaning and limits |
-|---|---|
-| `body.user_screens` | Separate menu configuration for each user |
-| `userid` | Target user; synthetic aliases 100001–100003 in this document |
-| `screens` | Ordered screen records belonging to that user |
-| `id` | Screen/configuration identifier; distinct from `embeddedid` |
-| `source` | Screen-source discriminator; all records in this example use 1 |
-| `embeddedid` | Embedded screen identifier consumed with its source; not a feature tag |
-| `rank` | Explicit display ordering; contiguous ranks beginning at 1 in these lists |
-| `parent_screen_id` | Relationship to another screen's `id`; not its embedded ID |
-| `deactivable_status` | Optional activation/deactivation status code; values 2 and 6 occur here, but their exact flag meanings are not established |
-| `body.device_screens` | Separate device-level list; empty in this configuration |
-
-An omitted optional status is not an explicit zero or an explicit enabled flag. Do not reinterpret `deactivable_status: 2` or `6` as a Boolean. Similarly, an empty device-level list does not mean that the users have no screens. Some screen responses can contain empty user lists; their interpretation requires the operation's context and cannot automatically be treated as a command to erase a menu.
-
-### Actual ordering by profile
-
-Each row below identifies the screen at that rank, using `id / embeddedid`. All have `source: 1`. A dash means that the profile has no entry at that rank.
-
-| Rank | Profile 100001 | Profile 100002 | Profile 100003 |
-|---|---|---|---|
-| 1 | 66 / 11 | 66 / 11 | 66 / 11 |
-| 2 | 109 / 2 | 116 / 1 | 116 / 1 |
-| 3 | 116 / 1 | 54 / 16 | 54 / 16 |
-| 4 | 54 / 16 | 41 / 15 | 58 / 12 |
-| 5 | 302 / 22 | 253 / 20 | 118 / 3 |
-| 6 | 253 / 20 | 466 / 26 | 65 / 10 |
-| 7 | 466 / 26 | 58 / 12 | — |
-| 8 | 58 / 12 | 118 / 3 | — |
-| 9 | 118 / 3 | 465 / 25 | — |
-| 10 | 465 / 25 | 464 / 23 | — |
-| 11 | 464 / 23 | 65 / 10 | — |
-
-The first two example profiles each have 11 records; the third has 6. The first profile includes screens 109/2 and 302/22, while the second instead includes 41/15 and 65/10. Screen 58/12 explicitly names screen 118 as its parent in all three lists. The child precedes that parent in rank order; do not reorder the list merely to put parents first.
-
-Screen 66/11 has `deactivable_status: 6` for all three profiles. Screen 65/10, present in profiles 100002 and 100003, has status 2. These are configuration status values, not the feature IDs 6 and 2.
-
-### Scale-side behavior
-
-The per-user screen representation has separate source and screen-value fields. In the embedded-source path (`source: 1`), the scale uses the embedded screen value in its measurement-selection logic. It also has an explicit no-screen-list path that skips measurements in that selection routine. Consequently, the menu participates in measurement selection as well as display selection; it is not safe to describe every entry as purely cosmetic. Other feature, user and measurement conditions still apply.
-
-The reviewed profile representation reserves 16 eight-byte screen entries. This is an internal representation limit for that version, not a claim that the application's picker always offers 16 choices or that every source has the same identifier width. The embedded-source path reads a byte-sized screen value; another source path handles a wider value.
-
-The application separately models scale screens, embedded screen IDs, screen sources and activation status. These distinctions support keeping the JSON fields separate. A generic device-screen-type label refers to a different concept and must not be used as a shortcut to name scale metric screens.
-
-### User-visible menu labels and selected-profile alignment
-
-The supplied full menu, in its displayed order, is:
-
-1. Weight
-2. BMI
-3. Fat Mass
-4. Muscle Mass
-5. Visceral Fat
-6. Body Water
-7. Bone Mass
-8. ECG 6-Lead
-9. SpO2
-10. Pulse Wave Velocity
-11. Heart Rate
-12. Vascular Age
-13. Nerve Response
-14. Weather
-15. Air Quality
-
-The supplied selected menu has 11 entries, matching the first profile's record count and order. The table below aligns those labels positionally with profile alias **100001**. The selections and labels are user-confirmed; the ID-to-name associations are inferred from that ordered alignment, rather than independently verified for each identifier.
-
-| Selected rank | Screen ID | Embedded ID | User-visible label |
-|---|---|---|---|
-| 1 | 66 | 11 | Weight |
-| 2 | 109 | 2 | BMI |
-| 3 | 116 | 1 | Fat Mass |
-| 4 | 54 | 16 | Muscle Mass |
-| 5 | 302 | 22 | Visceral Fat |
-| 6 | 253 | 20 | ECG 6-Lead |
-| 7 | 466 | 26 | SpO2 |
-| 8 | 58 | 12 | Pulse Wave Velocity |
-| 9 | 118 | 3 | Heart Rate |
-| 10 | 465 | 25 | Vascular Age |
-| 11 | 464 | 23 | Nerve Response |
-
-Body Water, Bone Mass, Weather and Air Quality are not selected in the supplied menu. Their IDs cannot be assigned from this list alone. In particular, the remaining pairs 41/15 and 65/10 in other profiles must not be arbitrarily assigned to those four labels.
-
-Under this alignment, the explicit parent relationship connects Pulse Wave Velocity (screen 58) to Heart Rate (screen 118). This is consistent with a cardiovascular grouping, but the relationship does not by itself establish all display or measurement dependencies.
-
-The JSON example deliberately keeps its original field structure. This label table is explanatory metadata, not an additional field that the scale is known to accept.
-
-## Device authentication for server sessions
-
-Body Scan 2 also contains a direct network-session path using its own stored factory secret:
-
-```text
-authentication_hash = SHA256(MAC + ":" + stored_secret + ":" + server_nonce)
-```
-
-That request specifies `hashmethod=sha256`. It is separate from both the legacy MD5 calculation and the newer BLE challenge/proof path described below. A model can contain more than one authentication path; “newer device” does not mean “only one authentication mechanism.”
-
-The stored factory secret uses persistent record `0x0003`, with space for 16 characters plus a terminator. A separate factory-personalization handler accepts supplied secret material, including a wrapped representation with auxiliary data at `0x0099`. The personalization erase path explicitly preserves the secret, MAC identity and client-TLS keys.
-
-No write of this factory secret has been established as part of the normal account-association sequence documented here. That supports treating it separately from keys installed during ordinary pairing. The manufacturing process that originally chooses it is not established.
-
-This path identifies a possible standalone authentication route **if the correct stored secret and any other applicable connection requirements are available**. It does not establish that an arbitrary client can obtain the secret, or that this device-side path has already been reproduced independently end to end.
-
-### Device-generated proof
-
-The newer device-session request supplies challenge data, a device-produced signature and a signature-method identifier. An illustrative partial request is:
-
-```json
-{
-  "action": "new",
-  "auth": "<REDACTED_DEVICE_MAC>",
-  "hash": "<BASE64_DEVICE_SIGNATURE>",
-  "challenge": "<BASE64_CHALLENGE_DATA>",
-  "hashmethod": "2055",
-  "mfgid": "<REDACTED_MANUFACTURING_ID>",
-  "currentfw": "1831",
-  "httpslink": "3",
-  "appname": "wiscaleNG",
-  "apppfm": "ios",
-  "appliver": "202611052",
-  "callctx": "foreground,syncForSCALEInstall"
-}
-```
-
-In the BS2 path covered here:
-
-1. The client sends platform-random challenge material using WPP command `0x09B2`.
-2. The device adds its own random material.
-3. The device signs the combined challenge data using its stored client-TLS signing key.
-4. The response carries challenge metadata and signature material in the corresponding WPP structures.
-5. The client submits the encoded challenge/signature in the server-session request.
-
-The method identifier is `0x0807`, decimal **2055**. The signature is supplied in the request's `hash` field; that field name does not mean it is the same type of hash as the legacy MD5 value.
-
-The BS2 stores the key material used by this handler under persistent record `0x012C`. The handler loads it locally and signs the fresh challenge on the scale; it reports missing client-TLS keys if that material cannot be loaded. This establishes a **private signing key available on the device**, rather than a public-key-only record whose signing operation must be performed by a server. The firmware's client-TLS naming does not make this key interchangeable with the account/client certificate used for BLE access.
-
-### Confirmed distinction between BLE TLS and device proof
-
-Additional protocol observations on December 1, 2026 establish the following:
-
-- The examined account-specific certificate and matching Ed25519 private key were accepted for BLE TLS client authentication by the official application. Identity, connection-reason and battery exchanges then proceeded over the protected channel.
-- The application subsequently requested a separate device proof using `0x09B2` / `0x09C2`. Acceptance at the TLS layer therefore does not satisfy this later stage.
-- Three previously observed BS2 device-session proofs, each comprising a 64-byte signed message and a 64-byte signature, did **not** verify against that same account certificate's public key. This is direct evidence that those device proofs were signed with a different key.
-- A response signed with the account key and using the identified proof structures, including the completion marker, did not advance setup. The application repeated its proof requests and eventually reported an error. Complete encrypted response records were observed arriving at the application's Bluetooth interface, so an omitted BLE fragment is not supported as the explanation for that exchange. These observations do not expose the exact server-side rejection reason.
-
-The resulting credential distinction is: **BLE TLS access credential** authenticates the protected connection; **device-proof private key** produces the scale's later device-identity signature. A certificate permitting both TLS client and server authentication does not establish that its key is registered for device proof.
-
-No WPP command exporting the private key in record `0x012C` has been identified in the documented work. Loading a persistent record internally is not evidence that it can be read remotely. The distributed firmware image does not supply the individual scale's persistent key. Whether the manufacturer retains another copy of the private key is unknown; the established fact is that the scale can sign locally. Key bytes, credentials and device-identifying proof values are not published here.
-
-A standalone client would obtain the real device's proof and submit it when creating the session. Generating a fresh valid proof without the device, using only the credentials examined here, has not been established. Replay lifetime, nonce reuse and server enforcement are not assumed.
-
-### Device-proof WPP structures
-
-| TLV | Wire-level contents |
-|---|---|
-| `0x09C2`, request | Length-prefixed host challenge |
-| `0x09C3`, response | Length-prefixed host challenge, length-prefixed 32-byte device-generated value, four-byte metadata field |
-| `0x09C4`, response | Length-prefixed 64-byte signature |
-| `0x0100`, response completion | Empty TLV marking the end of the logical proof response |
-
-For the 32-byte challenge form, the length prefix is `20` (hex). A 64-byte signature uses prefix `40`. Prefix bytes are framing and are not part of the signed challenge message. The identified response ends with the four bytes `01 00 00 00`: TLV type `0x0100`, length zero. This is a completion structure inside command `0x09B2`, not command `0x0100`.
-
-For a 32-byte host challenge and a 32-byte device-generated value, the complete response has:
-
-| Structure | Value bytes | Including TLV header |
-|---|---:|---:|
-| `0x09C3`: host length + host bytes + device length + device bytes + metadata | 70 | 74 |
-| `0x09C4`: signature length + signature bytes | 65 | 69 |
-| `0x0100`: completion | 0 | 4 |
-| Total WPP payload | | **147** |
-
-With the five-byte WPP header, the complete frame is **152 bytes**. The application parser stores the challenge reply and signature fields, and marks the exchange finished when it encounters `0x0100`. An omitted completion marker can leave the logical exchange unfinished even when both data fields have arrived.
-
-The identified proof is Ed25519 over:
-
-```text
-host_challenge_bytes || device_generated_bytes_32
-```
-
-The metadata field has the value `0x00000807` in the identified response construction; its complete meaning is unresolved. It must not be relabeled as a feature ID, firmware version or server authentication-method identifier without further evidence.
-
-This device proof is separate from the account certificate used in TLS, the KL-based existing-association proof and the firmware-update challenge. The exact conversion of these response fields into every upstream provisioning request is outside the established WPP mapping here.
-
-## Firmware requests, approval and update transfer
-
-Firmware handling has four independent layers: connection authentication, device-session creation, update approval, and transfer/image validation. Satisfying one is not proof that the others have succeeded.
-
-### Firmware offer request
-
-```http
-POST https://scalews.withings.net/cgi-bin/v2/firmware
-Content-Type: application/x-www-form-urlencoded
-```
-
-JSON below is a readable representation of **URL-encoded form fields**, not a JSON HTTP-body requirement:
-
-```json
-{
-  "action": "getupdate",
-  "sessionid": "<REDACTED_DEVICE_SESSION>",
-  "currentfw": "1830",
-  "httpslink": "1",
-  "final": "0",
-  "challenge": "<REDACTED_DEVICE_UPDATE_CHALLENGE>",
-  "callctx": "foreground,Upgrade,WBS15",
-  "appname": "wiscaleNG",
-  "apppfm": "ios",
-  "appliver": "<APPLICATION_BUILD>"
-}
-```
-
-This is an illustrative field arrangement. Operation context varies; use the actual challenge and session required by the authorized operation. `final=0` occurs in documented requests, but its complete semantics are unresolved. Some other device paths use different `httpslink` values; do not generalize this example across transports.
-
-The authenticated device session selects the device. Lowering `currentfw` can cause an available offer, but does not select an arbitrary historical version. Changing the `WBS15` context token while keeping a session is not established as a target-model override. Status 0 without a usable URL is not a download offer.
-
-### Firmware response
-
-```json
-{
-  "status": 0,
-  "body": {
-    "url": "https://cdnfw.withings.net/wbs15/wbs15_1831_REDACTED.bin",
-    "version": "1831",
-    "md5": "<MD5_HEX>",
-    "sha1": "<SHA1_HEX>",
-    "signature": "<FIRMWARE_SIGNATURE_HEX>",
-    "sha512": "<SHA512_HEX>"
-  }
-}
-```
-
-The final filename component is access information and is intentionally redacted. The corresponding earlier names are `wbs15_1811_REDACTED.bin` and `wbs15_1781_REDACTED.bin`. These are identified revisions, not a continuously maintained latest-version list. Checksums and authorization signatures have different purposes.
-
-### Secure-update negotiation
-
-The response uses mode/status-like TLV `0x0961` and a length-prefixed 32-byte field in TLV `0x09D3`. Its purpose and lifecycle are separate from `0x09B2`.
-
-```text
-0x09D3 value:
-    20 | <32_CHALLENGE_BYTES_REDACTED>
-```
-
-Do not substitute the challenge from one operation for another merely because both have 32 bytes. A firmware-availability check is not proof that an image was transferred or installed. Download URLs, access tokens and actual challenge/signature values are not part of this publication.
-
-The secure-update sequence is:
-
-1. Initial device/server authentication negotiation uses `0x09B2`.
-2. Secure-update negotiation uses `0x09C1`; the response includes `0x09D3`, carrying a length byte and a 32-byte random challenge.
-3. The client submits `0x09C2` with structure `0x09D4`, containing two length-prefixed 64-byte fields: update hash material and signature material.
-4. The device verifies the approval and responds with status in `0x0918`.
-5. After acceptance, the client announces firmware and transfers chunks with `0x0967` / `0x0968`.
-
-The firmware approval uses **Ed25519 over exactly 102 binary bytes**, concatenated in this order:
-
-```text
-SHA512_bytes[64] || device_MAC_bytes[6] || update_challenge_bytes[32]
-```
-
-| Offset | Length | Contents |
-|---|---:|---|
-| `0x00` | 64 | Binary SHA-512 value supplied with the firmware offer |
-| `0x40` | 6 | Stored device MAC address, as six bytes in displayed address order |
-| `0x46` | 32 | Update challenge generated for this negotiation |
-
-Hexadecimal text, address colons, TLV headers and length-prefix bytes are **not** part of this signed message. The MAC here is the stored device identity, not a randomized BLE advertising address. The verifier requires an existing generated challenge and records approval only after successful verification.
-
-This construction was cryptographically confirmed for a BS2 firmware 1831 approval: Ed25519 verification succeeded using the corresponding 102-byte message, the supplied 64-byte signature and the embedded firmware-approval public key. The downloaded firmware file's computed SHA-512 also matched the first 64 bytes of that authenticated message. The approval public key is identical in the examined 1811 and 1831 firmware images, and is **different from the public key in the WBS15 CA certificate**. BLE TLS certificate trust and firmware approval must therefore not be treated as one interchangeable key role.
-
-The file-authentication chain is:
-
-```text
-embedded approval public key
-    -> verifies Ed25519 signature over hash || MAC || challenge
-    -> authenticates the supplied SHA-512 value for that device/challenge
-    -> matching SHA-512 authenticates the downloaded firmware bytes
-```
-
-Consequently, verifying this signature directly over the firmware file, or using the WBS15 CA public key, is not the verification operation performed by this approval path. The `signature` field is an update authorization bound to the hash, device identity and challenge; it is not a signature over the firmware file alone. Actual device identifiers, challenges and approval signatures are intentionally omitted.
-
-Observed failure handling includes:
-
-| Condition | Handling |
-|---|---|
-| Missing `0x09D4` | `SIGN mandatory in SECURE FWUPDATE SIGN cmd` |
-| Incorrect field lengths | `Sign info size mismatch` |
-| Verification failure | `Hash sign mismatch`; status `2` |
-| No generated challenge | `Secure update no random generated`; status `3` |
-| Successful verification | Approval recorded; observed response status `0` |
-
-The BS2 handler family has the same field-size requirements and error handling as the documented secure-update sequence. Its use in the encrypted live BS2 exchange is inferred from the matching implementation; a complete plaintext BS2 update transcript is not asserted here.
-
-The signature verification and signed-message construction above are confirmed; the signing service implementation and the location or custody of its private key remain unknown. The embedded public key permits verification, not creation of approvals. The device identity and challenge are both covered by the signature, so an earlier approval must not be assumed reusable for another device or a fresh challenge. This cryptographic verification does not assert a complete plaintext recording of the entire BS2 installation process.
-
-
-### Chunk transfer and resumption
-
-| Command / TLV | Purpose |
-|---|---|
-| `0x0967` / `0x096E` | Announce image and transfer metadata |
-| `0x0967` / `0x096F` | Obtain transfer position and chunk parameters |
-| `0x0968` / `0x0970` | Send image chunks and exchange progress |
-| `0x0151` | Associated reboot operation; state-dependent |
-
-Transfer resumption is separate from approval. Approval from an earlier challenge must not be assumed reusable after a new challenge. Stored image/header/component consistency checks do not replace vendor authorization. CRC repairs alone do not satisfy the BS2 secure-update approval path.
-
-### Older-device comparison
-
-Older streaming implementations use `0x0401` to start/negotiate a transfer, raw data for image content, `0x0402` acknowledgements and `0x0403` completion. Body Smart has a demonstrated application-image path based on package/component CRC checks; that result must not be carried over to Body Scan 2. Presence of older handlers or the newer chunking commands does not establish an alternative BS2 installation path without secure approval.
-
-### Standalone client and hardware dependence
-
-A standalone client can authenticate to the owned scale, request a fresh device proof, establish its own authenticated device session, and request an offer. An existing account certificate is not established as sufficient to sign a fresh device proof. Having a firmware image does not provide the device's separate persistent factory secret or private signing key.
-
-A direct network-session route may be possible with the correct stored secret, subject to the documented limitations. No model-only firmware-discovery endpoint, hardware-free arbitrary-device enrollment, or general credential-extraction WPP command has been established.
-
-Handle expired sessions by authenticating again. Status 501 with an invalid-session error means the session was rejected; it is not evidence about whether a requested model or revision exists. Avoid repeated identical requests after rejection. Preserve the offered filename, use `-2`, `-3`, etc. on collisions, finish downloads through temporary files, and keep account/session credentials out of CDN download requests.
-
-Downloading an image is not installing it. Cross-model firmware compatibility is not established.
-
-## Authenticated local measurement retrieval
-
-Authenticated local retrieval has been demonstrated on a previously provisioned Body Scan 2, model 19, using existing legitimate authentication material.
-
-The documented conversation established TLS 1.3 with `TLS_CHACHA20_POLY1305_SHA256`, completed the existing-association WPP authentication exchange, and retrieved stored measurements through **`0x010F` GET_STATE and GET_ALL** operations.
-
-Returned records included session metadata (`0x0116`), numerical measurements (`0x0117`), additional attributes, and transfer completion (`0x0100`). A completion TLV must not be confused with a command to acknowledge, delete or permanently consume the returned records.
-
-No explicit measurement acknowledgment, synchronization-completion or deletion command was sent in that retrieval. Persistence of the retrieved records was not independently established. This finding establishes access to an already provisioned scale; it does not establish replacement credential installation or independent enrollment of a factory-reset device.
-
-## Recorded ECG and risk-result fields
-
-The following result enumeration applies to diagnosis type **`0x82` (130)** in the documented 1811 result path. It is a classification, not a score out of 100.
-
-| Code | Firmware label |
-|---|---|
-| -3 | Hidden |
-| -2 | Undefined |
-| -1 | Not processed |
-| 0 | Negative |
-| 1 | Positive |
-| 2 | Inconclusive |
-| 3 | No signal |
-| 4 | Other |
-| 5 | Noise |
-| 6 | Low Heart rate |
-| 7 | high heart rate |
-| 8 | Inconclusive US |
-| 9 | Negative normal HR |
-| 10 | Negative high HR |
-| 11 | Positive normal HR |
-| 12 | Positive high HR |
-| 13 | No diagnosis |
-
-These are stored result classifications, not a 0–100 score. The device result path carries handle ECG diagnosis and heart rate separately. This establishes a result path on the device, not the internal detection formula.
-
-### Other risk fields
-
-No trustworthy enum or producer-to-export mapping is established for **Checked Atrial Fibrillation** or **Hypertension Risk Notification**.
-
-Do not apply type-130's meaning of code 4 (Other) to Checked Atrial Fibrillation: it is a separate exported measurement type. Likewise no conclusion that hypertension result 0 means normal follows from this mapping.
-
-The existing CSV metadata description of Checked Atrial Fibrillation, and earlier comments calling it feature enablement, remain provisional pending a verified mapping.
-
-## Firmware revision history
-
-### 1831
-
-Compared with 1811:
-
-- Revised force-sensor temperature calibration, including additional calibration checks and failure handling.
-- Added clock validation before scheduling temperature calibration.
-- Retains the segment-level body-composition smoothing correction introduced in 1811.
-- No additional body-composition formula adjustment has been identified.
-- No change has been identified in the reviewed provisioning behavior.
-
-**Expected relevance:** Weight measurement and temperature compensation. Changes in measured weight can indirectly influence body-composition estimates, but this should not be described as a confirmed BIA accuracy improvement.
-
-### 1811
-
-Compared with 1781:
-
-- **Corrected fat-free mass versus muscle mass handling in segment-level body-composition smoothing.** These are distinct quantities: fat-free mass includes muscle and other non-fat tissue.
-- **Corrected the normalization basis from fat mass + muscle mass to fat mass + fat-free mass.** The corresponding muscle proportion now uses muscle mass rather than fat-free mass as its numerator.
-- **Corrected coordinated result handling.** Updates how the smoothing process places and reads fat-free and muscle values for individual segments, including the remaining segment derived from the totals. This is more than a change to display labels.
-- No broader recalibration of the whole-body composition model has been established.
-
-**Expected relevance:** Segment-level fat, fat-free mass and muscle results. This correction does not establish that whole-body estimates became more accurate or that all reported body-composition discrepancies were resolved.
-
-### 1781
-
-Baseline for this comparison; no earlier firmware is covered.
-
-- Uses the earlier segment-level smoothing behavior corrected in 1811.
-- Predates the additional force-sensor temperature-calibration handling identified in 1831.
-
-**Interpretation:** The later segment-smoothing correction does not mean that every measurement recorded with 1781 is incorrect, or that every body-composition metric is affected.
-
-
-These are unofficial, non-exhaustive differences. They do not establish better accuracy against reference measurements.
-
-## Firmware implementation details
-
-### Proprietary BIA equations
-
-The actual BIA measurement and body-composition prediction equations, coefficients, and complete algorithm implementations are proprietary and will not be published, just as credentials and other secrets will not be published. This document limits its discussion to high-level behavior, data flow, metric definitions, and identified changes between firmware revisions. The normalization ratios below explain fat, fat-free and muscle bookkeeping; they do not disclose the impedance-to-composition prediction equations.
-
-### Package and component changes in 1831
-
-| Item | 1811 | 1831 |
-|---|---:|---:|
-| Total package bytes | 1,710,148 | 1,710,660 |
-| Main application component, type 1 | 798,504 | 798,880 |
-| Component type 11 | 408,576 | 408,712 |
-
-The 512-byte growth comprises 376 bytes in the main application and 136 in component 11. Components 4, 9, 13 and 15 are identical after accounting for their relocated package positions. Component numbers are package identifiers; no unverified hardware-role name is assigned to component 11.
-
-The changed components have October 30, 2026 build timestamps; corresponding earlier components have October 12 and September 9 timestamps. These are build timestamps, not release dates.
-
-The SHA-256 identifier of the documented 1831 package is:
-
-```text
-0add0af1bcf825c4c1c23996d017449c5550edee2bbc62606332393e86c1a519
-```
-
-This package checksum is not a credential or a download-access suffix.
-
-### Force-sensor temperature calibration
-
-1831 rejects a time before **December 18, 2024 at 00:00 UTC** when scheduling its temperature-calibration alarm. The diagnostic is:
-
-```text
-[FORCE] Invalid time, temp calib alarm not set
-```
-
-The corresponding 1811 scheduler lacks that check. Avoiding an uninitialized clock is a plausible purpose, not a documented product requirement.
-
-Internal calibration command **`0x57`** retains the four-byte request `01 00 0F 00`, while its expected response grows from **28 to 32 bytes**. This is an internal subsystem exchange, not WPP command `0x0057`.
-
-Both success and failure diagnostics add `init_std`, alongside standard error, temperature delta and initial sensor temperature. Component 11 adds the corresponding `Init_std` field. Its precise physical unit and numerical acceptance threshold remain unresolved; it is not a new body-temperature reading or a statement about displayed weight precision.
-
-1831 checks an additional condition before calibration and after a nominally successful response; the second check can reject the result. It handles transport failure separately and initializes failure-report fields. The exact physical condition represented by the additional check remains unresolved. The persistent calibration-record size in this path remains **24 bytes**.
-
-The standard-error diagnostic changes from signed `%ld` to unsigned `%lu`. That formatting change does not establish different CSV precision.
-
-### Body-composition algorithm identifiers
-
-| Firmware | Local algorithm identifier |
-|---|---|
-| 1781 | `0x0D040105` |
-| 1811 | `0x0D040106` |
-| 1831 | `0x0D040106` |
-
-The identifier's encoding is not assumed to be a public semantic version.
-
-### Segment smoothing correction in 1811
-
-The correction concerns **historical post-calculation smoothing**, rather than an established replacement of the base BIA prediction model. The historical buffer has capacity for 16 records. Capacity does not mean 16 days or that all 16 records are present and usable.
-
-The per-segment input triple represents **fat mass, fat-free mass, muscle mass**. The associated measurement identifiers are:
-
-| ID | Meaning |
-|---|---|
-| 174 / `0xAE` | Segment fat mass in mass units |
-| 173 / `0xAD` | Segment fat-free mass |
-| 175 / `0xAF` | Segment muscle mass |
-
-The normalization changes are:
-
-```text
-1781:
-    denominator       = fat + muscle
-    fat proportion    = fat / denominator
-    muscle-path ratio = fat-free / denominator
-
-1811 and retained in 1831:
-    denominator       = fat + fat-free
-    fat proportion    = fat / denominator
-    muscle proportion = muscle / denominator
-```
-
-The corresponding reconstruction and caller change their second/third-field interpretation together. Segment fat is reconstructed from its fat proportion, fat-free mass is the remaining segment mass, and muscle is reconstructed from its muscle proportion. Four segments are processed in a loop; the fifth is derived from residual totals. The correction includes the fifth segment's fat-free/muscle destinations.
-
-This is more than a display-label change. It also does not mean that two exported metric names were simply exchanged or that every measurement from 1781 is invalid. No numerical correction factor for historical user measurements is established.
-
-### Body composition in 1831 versus 1811
-
-The corresponding input/output path retains its arithmetic, field handling, error masks, output scaling and rounding in the examined regions. Inputs include sex, body mode, age, height, weight and impedance/phase values. Athlete-mode selection remains present without an identified new correction.
-
-The result path covers fat mass, fat-free mass, water, muscle mass, bone mass, skeletal muscle, visceral-fat index, BMR, metabolic age, fat-mass index, muscle index and skeletal-muscle index. No new formula change is established in this path between 1811 and 1831.
-
-In the corresponding 23,676-byte calculation region, differences are accounted for by branch/address relocation and pointers to matching data. The corresponding 6,400-byte numeric/data region retains its non-pointer words. These are bounded findings, not proof that every helper or coefficient anywhere in the image is unchanged.
-
-The corresponding provisioning behavior retains the ten accepted feature IDs, ECG variant precedence, exact-user lookup, first-occurrence cross-profile lookup, missing-versus-off distinction and Japan-mode cap. The feature table remains nine 52-byte slots with twelve tag positions per slot. This does not establish every authorization/display workflow or every menu behavior in 1831.
-
-No additional BIA accuracy improvement is established for 1831. Temperature-dependent weight changes can indirectly alter composition results because weight is an input; that dependency does not demonstrate a new fat/muscle model or corrected accuracy against reference measurements.
-
-## Inline JSON configuration examples
-
-These examples are not interchangeable: association, session, features and screens have different consumers. Tokens and keys are placeholders. The session and association examples are partial structural illustrations, not complete replay payloads. The feature and screen lists preserve the documented configuration states while replacing user identities with the synthetic aliases used throughout this reference.
-
-
-### Association response
-
-```json
-{
-  "status": 0,
-  "body": {
-    "accountid": 200001,
-    "associationid": 300001,
-    "kl": "<REDACTED_ASSOCIATION_KEY>",
-    "advertise_key": "<REDACTED_ADVERTISER_KEY>"
-  }
-}
-```
-
-### Partial session document
-
-```json
-{
-  "status": 0,
-  "body": {
-    "sessionid": "<REDACTED_SESSION_TOKEN>",
-    "ind": {
-      "mcr": 1
-    },
-    "sp": {
-      "users": [
-        {
-          "id": 100001,
-          "fn": "Example User A",
-          "sn": "A"
-        },
-        {
-          "id": 100002,
-          "fn": "Example User B",
-          "sn": "B"
-        },
-        {
-          "id": 100003,
-          "fn": "Example User C",
-          "sn": "C"
-        }
-      ]
-    }
-  }
-}
-```
-
-### Device and named-user features
+This example preserves the documented feature configuration while using synthetic profile aliases. Session fields and feature values must not be merged by an assumed universal inheritance rule.
 
 ```json
 {
@@ -1321,7 +764,184 @@ These examples are not interchangeable: association, session, features and scree
 }
 ```
 
-### Ordered user menus
+## Per-user menus and screen configuration
+
+Before sending menu content, the screen system can query command `0x050D`.
+
+The established scale response supplies:
+
+| TLV | Value | Meaning |
+|---|---|---|
+| `0x0206` | `BE32(16)` | Maximum screen count advertised by this handler |
+| `0x0961` | `u8(1)` | Partner-screen protocol version |
+
+The client reads both values. Its structured screen-list branch is selected when the required settings are present and the returned version is `1`; there is also an older data-list branch. The version field is a screen protocol version, not firmware revision 1.
+
+The screen system can skip a transfer when it considers device screens already synchronized. After successful work, a supported pending-screen-sync flag is cleared. Therefore, a missing screen transfer during a later connection is not proof that menu provisioning has ceased to exist.
+
+### Structured menu records and replacement
+
+Command **`0x050C`**, repeated TLV **`0x0516`**, each with exactly **18 value bytes**:
+
+| Offset | Width | Field |
+|---:|---:|---|
+| 0 | 4 | Screen/app identifier, big-endian unsigned 32-bit |
+| 4 | 4 | Target user identifier, big-endian unsigned 32-bit |
+| 8 | 4 | Start timestamp, big-endian unsigned 32-bit |
+| 12 | 4 | End timestamp, big-endian unsigned 32-bit |
+| 16 | 1 | Embedded screen identifier |
+| 17 | 1 | Screen source |
+
+The client-side screen objects carry these six fields. Missing optional start/end dates become zero in the structured-record builder. Supplied dates are converted to Unix seconds and then unsigned integers; fractions are truncated. Identifiers must fit the corresponding widths. The structured builder skips objects missing the required web-service identifier, embedded identifier or screen-source value.
+
+**Version scope:** the 18-byte receiver format is established for 1811 and the same decoder is present in 1831. The detailed replacement and persistence behavior below is established for the reviewed 1811 handler; matching decoder bytes alone do not establish every surrounding behavior in another release.
+
+### Example with invented identity
+
+Screen 66, embedded screen 11, source 1, target user 100001, no time bounds:
+
+```text
+Screen ID:   00000042
+User ID:     000186A1
+Start:       00000000
+End:         00000000
+Embedded ID: 0B
+Source:      01
+```
+
+Complete constructed WPP frame:
+
+```hex
+01 05 0C 00 16
+   05 16 00 12
+      00 00 00 42 00 01 86 A1
+      00 00 00 00 00 00 00 00 0B 01
+```
+
+Completion is a separate logical marker:
+
+```hex
+01 05 0C 00 04 01 00 00 00
+```
+
+These are encoding examples, not sufficient instructions to install a factory-reset scale. No real user is represented. The complete selected 11-entry screen list appears in the [ordered user-menu JSON example](#ordered-user-menu-json-example) in this section.
+
+### Where rank, status and parent information go
+
+There are **no separate rank, activation-status or parent-ID fields** in this 18-byte structure. Screen order is represented by record order in the submitted list. Selection/status handling, dependencies and ordering must occur before this serialization boundary. Their exact complete upstream policy is not established merely by the record format.
+
+Do not append `rank`, `parent_screen_id` or `deactivable_status` to the wire structure. In particular, `deactivable_status: 6` is not embedded screen 6, nor a six-byte field.
+
+### Receiver behavior
+
+1. Create a working copy of the current user/configuration table when processing the first screen record.
+2. Match the target user against an existing user slot.
+3. The first record for a matched user clears that user's working screen list.
+4. Append subsequent records for that user in arrival order, including across complete WPP payload/frame boundaries.
+5. Retain at most 16 screen entries for the matched profile in this handler.
+6. Preserve the existing embedded-screen lists of profiles not touched by the transfer.
+7. At the empty `0x0100` marker, perform the configuration commit and release the working transfer state.
+
+The working user table has eight user slots in this path. Do not confuse that with the separate feature table's nine slots, which include profile-0 handling.
+
+For `source == 1`, the stored screen entry retains the **embedded screen byte**. For other sources, it retains the **32-bit screen/app identifier**. Nonembedded records also participate in separate custom-content bookkeeping. An arbitrary non-1 source is not thereby established as a valid, supported custom-screen type.
+
+An omitted profile is not an instruction to erase its menu. An explicit protocol for clearing a profile to a genuinely empty list is not established here; do not assume that sending only a completion marker does that. Likewise, a screen-list record is not a substitute for installing the corresponding user/profile first.
+
+### JSON structure
+
+The complete inline screen configuration below preserves all screen records, field values and ordering for three profiles. Only the user identifiers are replaced, using the same aliases as the other examples. This is a sanitized configuration example, rather than a constructed list of hypothetical selections.
+
+| Field | Meaning and limits |
+|---|---|
+| `body.user_screens` | Separate menu configuration for each user |
+| `userid` | Target user; synthetic aliases 100001–100003 in this document |
+| `screens` | Ordered screen records belonging to that user |
+| `id` | Screen/configuration identifier; distinct from `embeddedid` |
+| `source` | Screen-source discriminator; all records in this example use 1 |
+| `embeddedid` | Embedded screen identifier consumed with its source; not a feature tag |
+| `rank` | Explicit display ordering; contiguous ranks beginning at 1 in these lists |
+| `parent_screen_id` | Relationship to another screen's `id`; not its embedded ID |
+| `deactivable_status` | Optional activation/deactivation status code; values 2 and 6 occur here, but their exact flag meanings are not established |
+| `body.device_screens` | Separate device-level list; empty in this configuration |
+
+An omitted optional status is not an explicit zero or an explicit enabled flag. Do not reinterpret `deactivable_status: 2` or `6` as a Boolean. Similarly, an empty device-level list does not mean that the users have no screens. Some screen responses can contain empty user lists; their interpretation requires the operation's context and cannot automatically be treated as a command to erase a menu.
+
+### Actual ordering by profile
+
+Each row below identifies the screen at that rank, using `id / embeddedid`. All have `source: 1`. A dash means that the profile has no entry at that rank.
+
+| Rank | Profile 100001 | Profile 100002 | Profile 100003 |
+|---|---|---|---|
+| 1 | 66 / 11 | 66 / 11 | 66 / 11 |
+| 2 | 109 / 2 | 116 / 1 | 116 / 1 |
+| 3 | 116 / 1 | 54 / 16 | 54 / 16 |
+| 4 | 54 / 16 | 41 / 15 | 58 / 12 |
+| 5 | 302 / 22 | 253 / 20 | 118 / 3 |
+| 6 | 253 / 20 | 466 / 26 | 65 / 10 |
+| 7 | 466 / 26 | 58 / 12 | — |
+| 8 | 58 / 12 | 118 / 3 | — |
+| 9 | 118 / 3 | 465 / 25 | — |
+| 10 | 465 / 25 | 464 / 23 | — |
+| 11 | 464 / 23 | 65 / 10 | — |
+
+The first two example profiles each have 11 records; the third has 6. The first profile includes screens 109/2 and 302/22, while the second instead includes 41/15 and 65/10. Screen 58/12 explicitly names screen 118 as its parent in all three lists. The child precedes that parent in rank order; do not reorder the list merely to put parents first.
+
+Screen 66/11 has `deactivable_status: 6` for all three profiles. Screen 65/10, present in profiles 100002 and 100003, has status 2. These are configuration status values, not the feature IDs 6 and 2.
+
+### Scale-side behavior
+
+The per-user screen representation has separate source and screen-value fields. In the embedded-source path (`source: 1`), the scale uses the embedded screen value in its measurement-selection logic. It also has an explicit no-screen-list path that skips measurements in that selection routine. Consequently, the menu participates in measurement selection as well as display selection; it is not safe to describe every entry as purely cosmetic. Other feature, user and measurement conditions still apply.
+
+The reviewed profile representation reserves 16 eight-byte screen entries. This is an internal representation limit for that version, not a claim that the application's picker always offers 16 choices or that every source has the same identifier width. The embedded-source path reads a byte-sized screen value; another source path handles a wider value.
+
+The application separately models scale screens, embedded screen IDs, screen sources and activation status. These distinctions support keeping the JSON fields separate. A generic device-screen-type label refers to a different concept and must not be used as a shortcut to name scale metric screens.
+
+### User-visible menu labels and selected-profile alignment
+
+The supplied full menu, in its displayed order, is:
+
+1. Weight
+2. BMI
+3. Fat Mass
+4. Muscle Mass
+5. Visceral Fat
+6. Body Water
+7. Bone Mass
+8. ECG 6-Lead
+9. SpO2
+10. Pulse Wave Velocity
+11. Heart Rate
+12. Vascular Age
+13. Nerve Response
+14. Weather
+15. Air Quality
+
+The supplied selected menu has 11 entries, matching the first profile's record count and order. The table below aligns those labels positionally with profile alias **100001**. The selections and labels are user-confirmed; the ID-to-name associations are inferred from that ordered alignment, rather than independently verified for each identifier.
+
+| Selected rank | Screen ID | Embedded ID | User-visible label |
+|---|---|---|---|
+| 1 | 66 | 11 | Weight |
+| 2 | 109 | 2 | BMI |
+| 3 | 116 | 1 | Fat Mass |
+| 4 | 54 | 16 | Muscle Mass |
+| 5 | 302 | 22 | Visceral Fat |
+| 6 | 253 | 20 | ECG 6-Lead |
+| 7 | 466 | 26 | SpO2 |
+| 8 | 58 | 12 | Pulse Wave Velocity |
+| 9 | 118 | 3 | Heart Rate |
+| 10 | 465 | 25 | Vascular Age |
+| 11 | 464 | 23 | Nerve Response |
+
+Body Water, Bone Mass, Weather and Air Quality are not selected in the supplied menu. Their IDs cannot be assigned from this list alone. In particular, the remaining pairs 41/15 and 65/10 in other profiles must not be arbitrarily assigned to those four labels.
+
+Under this alignment, the explicit parent relationship connects Pulse Wave Velocity (screen 58) to Heart Rate (screen 118). This is consistent with a cardiovascular grouping, but the relationship does not by itself establish all display or measurement dependencies.
+
+The JSON example deliberately keeps its original field structure. This label table is explanatory metadata, not an additional field that the scale is known to accept.
+
+### Ordered user-menu JSON example
+
+This example retains the documented screen ordering with synthetic profile aliases.
 
 ```json
 {
@@ -1525,9 +1145,416 @@ These examples are not interchangeable: association, session, features and scree
 }
 ```
 
-The association ID must not automatically be substituted for the wire owner ID. Session fields and feature values must not be merged by an assumed universal inheritance rule. Menu ordering must be preserved independently of parent relationships.
+Menu ordering must be preserved independently of parent relationships.
 
-## Firmware memory map and graphics
+## Device authentication for server sessions
+
+Body Scan 2 also contains a direct network-session path using its own stored factory secret:
+
+```text
+authentication_hash = SHA256(MAC + ":" + stored_secret + ":" + server_nonce)
+```
+
+That request specifies `hashmethod=sha256`. It is separate from both the legacy MD5 calculation and the newer BLE challenge/proof path described below. A model can contain more than one authentication path; “newer device” does not mean “only one authentication mechanism.”
+
+The stored factory secret uses persistent record `0x0003`, with space for 16 characters plus a terminator. A separate factory-personalization handler accepts supplied secret material, including a wrapped representation with auxiliary data at `0x0099`. The personalization erase path explicitly preserves the secret, MAC identity and client-TLS keys.
+
+No write of this factory secret has been established as part of the normal account-association sequence documented here. That supports treating it separately from keys installed during ordinary pairing. The manufacturing process that originally chooses it is not established.
+
+This path identifies a possible standalone authentication route **if the correct stored secret and any other applicable connection requirements are available**. It does not establish that an arbitrary client can obtain the secret, or that this device-side path has already been reproduced independently end to end.
+
+### Device-generated proof
+
+The newer device-session request supplies challenge data, a device-produced signature and a signature-method identifier. An illustrative partial request is:
+
+```json
+{
+  "action": "new",
+  "auth": "<REDACTED_DEVICE_MAC>",
+  "hash": "<BASE64_DEVICE_SIGNATURE>",
+  "challenge": "<BASE64_CHALLENGE_DATA>",
+  "hashmethod": "2055",
+  "mfgid": "<REDACTED_MANUFACTURING_ID>",
+  "currentfw": "1831",
+  "httpslink": "3",
+  "appname": "wiscaleNG",
+  "apppfm": "ios",
+  "appliver": "202611052",
+  "callctx": "foreground,syncForSCALEInstall"
+}
+```
+
+In the BS2 path covered here:
+
+1. The client sends platform-random challenge material using WPP command `0x09B2`.
+2. The device adds its own random material.
+3. The device signs the combined challenge data using its stored client-TLS signing key.
+4. The response carries challenge metadata and signature material in the corresponding WPP structures.
+5. The client submits the encoded challenge/signature in the server-session request.
+
+The method identifier is `0x0807`, decimal **2055**. The signature is supplied in the request's `hash` field; that field name does not mean it is the same type of hash as the legacy MD5 value.
+
+The BS2 stores the key material used by this handler under persistent record `0x012C`. The handler loads it locally and signs the fresh challenge on the scale; it reports missing client-TLS keys if that material cannot be loaded. This establishes a **private signing key available on the device**, rather than a public-key-only record whose signing operation must be performed by a server. The firmware's client-TLS naming does not make this key interchangeable with the account/client certificate used for BLE access.
+
+### Confirmed distinction between BLE TLS and device proof
+
+Additional protocol observations on December 1, 2026 establish the following:
+
+- The examined account-specific certificate and matching Ed25519 private key were accepted for BLE TLS client authentication by the official application. Identity, connection-reason and battery exchanges then proceeded over the protected channel.
+- The application subsequently requested a separate device proof using `0x09B2` / `0x09C2`. Acceptance at the TLS layer therefore does not satisfy this later stage.
+- Three previously observed BS2 device-session proofs, each comprising a 64-byte signed message and a 64-byte signature, did **not** verify against that same account certificate's public key. This is direct evidence that those device proofs were signed with a different key.
+- A response signed with the account key and using the identified proof structures, including the completion marker, did not advance setup. The application repeated its proof requests and eventually reported an error. Complete encrypted response records were observed arriving at the application's Bluetooth interface, so an omitted BLE fragment is not supported as the explanation for that exchange. These observations do not expose the exact server-side rejection reason.
+
+The resulting credential distinction is: **BLE TLS access credential** authenticates the protected connection; **device-proof private key** produces the scale's later device-identity signature. A certificate permitting both TLS client and server authentication does not establish that its key is registered for device proof.
+
+No WPP command exporting the private key in record `0x012C` has been identified in the documented work. Loading a persistent record internally is not evidence that it can be read remotely. The distributed firmware image does not supply the individual scale's persistent key. Whether the manufacturer retains another copy of the private key is unknown; the established fact is that the scale can sign locally. Key bytes, credentials and device-identifying proof values are not published here.
+
+A standalone client would obtain the real device's proof and submit it when creating the session. Generating a fresh valid proof without the device, using only the credentials examined here, has not been established. Replay lifetime, nonce reuse and server enforcement are not assumed.
+
+### Device-proof WPP structures
+
+| TLV | Wire-level contents |
+|---|---|
+| `0x09C2`, request | Length-prefixed host challenge |
+| `0x09C3`, response | Length-prefixed host challenge, length-prefixed 32-byte device-generated value, four-byte metadata field |
+| `0x09C4`, response | Length-prefixed 64-byte signature |
+| `0x0100`, response completion | Empty TLV marking the end of the logical proof response |
+
+For the 32-byte challenge form, the length prefix is `20` (hex). A 64-byte signature uses prefix `40`. Prefix bytes are framing and are not part of the signed challenge message. The identified response ends with the four bytes `01 00 00 00`: TLV type `0x0100`, length zero. This is a completion structure inside command `0x09B2`, not command `0x0100`.
+
+For a 32-byte host challenge and a 32-byte device-generated value, the complete response has:
+
+| Structure | Value bytes | Including TLV header |
+|---|---:|---:|
+| `0x09C3`: host length + host bytes + device length + device bytes + metadata | 70 | 74 |
+| `0x09C4`: signature length + signature bytes | 65 | 69 |
+| `0x0100`: completion | 0 | 4 |
+| Total WPP payload | | **147** |
+
+With the five-byte WPP header, the complete frame is **152 bytes**. The application parser stores the challenge reply and signature fields, and marks the exchange finished when it encounters `0x0100`. An omitted completion marker can leave the logical exchange unfinished even when both data fields have arrived.
+
+The identified proof is Ed25519 over:
+
+```text
+host_challenge_bytes || device_generated_bytes_32
+```
+
+The metadata field has the value `0x00000807` in the identified response construction; its complete meaning is unresolved. It must not be relabeled as a feature ID, firmware version or server authentication-method identifier without further evidence.
+
+This device proof is separate from the account certificate used in TLS, the KL-based existing-association proof and the firmware-update challenge. The exact conversion of these response fields into every upstream provisioning request is outside the established WPP mapping here.
+
+## Firmware requests, approval and update transfer
+
+Firmware handling has four independent layers: connection authentication, device-session creation, update approval, and transfer/image validation. Satisfying one is not proof that the others have succeeded.
+
+### Firmware offer request
+
+```http
+POST https://scalews.withings.net/cgi-bin/v2/firmware
+Content-Type: application/x-www-form-urlencoded
+```
+
+JSON below is a readable representation of **URL-encoded form fields**, not a JSON HTTP-body requirement:
+
+```json
+{
+  "action": "getupdate",
+  "sessionid": "<REDACTED_DEVICE_SESSION>",
+  "currentfw": "1830",
+  "httpslink": "1",
+  "final": "0",
+  "challenge": "<REDACTED_DEVICE_UPDATE_CHALLENGE>",
+  "callctx": "foreground,Upgrade,WBS15",
+  "appname": "wiscaleNG",
+  "apppfm": "ios",
+  "appliver": "<APPLICATION_BUILD>"
+}
+```
+
+This is an illustrative field arrangement. Operation context varies; use the actual challenge and session required by the authorized operation. `final=0` occurs in documented requests, but its complete semantics are unresolved. Some other device paths use different `httpslink` values; do not generalize this example across transports.
+
+The authenticated device session selects the device. Lowering `currentfw` can cause an available offer, but does not select an arbitrary historical version. Changing the `WBS15` context token while keeping a session is not established as a target-model override. Status 0 without a usable URL is not a download offer.
+
+### Firmware response
+
+```json
+{
+  "status": 0,
+  "body": {
+    "url": "https://cdnfw.withings.net/wbs15/wbs15_1831_REDACTED.bin",
+    "version": "1831",
+    "md5": "<MD5_HEX>",
+    "sha1": "<SHA1_HEX>",
+    "signature": "<FIRMWARE_SIGNATURE_HEX>",
+    "sha512": "<SHA512_HEX>"
+  }
+}
+```
+
+The final filename component is access information and is intentionally redacted. The corresponding earlier names are `wbs15_1811_REDACTED.bin` and `wbs15_1781_REDACTED.bin`. These are identified revisions, not a continuously maintained latest-version list. Checksums and authorization signatures have different purposes.
+
+### Embedded firmware-approval verification key
+
+This is a **32-byte raw Ed25519 public key**, referenced by the secure-update verifier. It is public verification material; no corresponding private key is identified in the firmware image. Its bytes are identical across these revisions.
+
+| Revision | Raw-key package offset | Main-application runtime address | Length |
+|---|---|---|---:|
+| 1781 | `0x000B5A6F` | `0x080BD9EF` | 32 |
+| 1811 | `0x000B5BA0` | `0x080BDB20` | 32 |
+| 1831 | `0x000B5D16` | `0x080BDC96` | 32 |
+
+Cryptographically confirmed approved-message layout:
+
+```text
+SHA512_bytes[64] || stored_device_MAC_bytes[6] || current_update_challenge[32]
+```
+
+The resulting 102 binary bytes are verified with Ed25519. A firmware 1831 approval signature was successfully verified with this key and the corresponding message; the firmware file's SHA-512 matched the authenticated hash. A signature over this structure is not a signature directly over the whole firmware file. The key can verify approvals, not create them.
+
+### Secure-update negotiation
+
+The response uses mode/status-like TLV `0x0961` and a length-prefixed 32-byte field in TLV `0x09D3`. Its purpose and lifecycle are separate from `0x09B2`.
+
+```text
+0x09D3 value:
+    20 | <32_CHALLENGE_BYTES_REDACTED>
+```
+
+Do not substitute the challenge from one operation for another merely because both have 32 bytes. A firmware-availability check is not proof that an image was transferred or installed. Download URLs, access tokens and actual challenge/signature values are not part of this publication.
+
+The secure-update sequence is:
+
+1. Initial device/server authentication negotiation uses `0x09B2`.
+2. Secure-update negotiation uses `0x09C1`; the response includes `0x09D3`, carrying a length byte and a 32-byte random challenge.
+3. The client submits `0x09C2` with structure `0x09D4`, containing two length-prefixed 64-byte fields: update hash material and signature material.
+4. The device verifies the approval and responds with status in `0x0918`.
+5. After acceptance, the client announces firmware and transfers chunks with `0x0967` / `0x0968`.
+
+The firmware approval uses **Ed25519 over exactly 102 binary bytes**, concatenated in this order:
+
+```text
+SHA512_bytes[64] || device_MAC_bytes[6] || update_challenge_bytes[32]
+```
+
+| Offset | Length | Contents |
+|---|---:|---|
+| `0x00` | 64 | Binary SHA-512 value supplied with the firmware offer |
+| `0x40` | 6 | Stored device MAC address, as six bytes in displayed address order |
+| `0x46` | 32 | Update challenge generated for this negotiation |
+
+Hexadecimal text, address colons, TLV headers and length-prefix bytes are **not** part of this signed message. The MAC here is the stored device identity, not a randomized BLE advertising address. The verifier requires an existing generated challenge and records approval only after successful verification.
+
+This construction was cryptographically confirmed for a BS2 firmware 1831 approval: Ed25519 verification succeeded using the corresponding 102-byte message, the supplied 64-byte signature and the embedded firmware-approval public key. The downloaded firmware file's computed SHA-512 also matched the first 64 bytes of that authenticated message. The approval public key is identical in the examined 1811 and 1831 firmware images, and is **different from the public key in the WBS15 CA certificate**. BLE TLS certificate trust and firmware approval must therefore not be treated as one interchangeable key role.
+
+The file-authentication chain is:
+
+```text
+embedded approval public key
+    -> verifies Ed25519 signature over hash || MAC || challenge
+    -> authenticates the supplied SHA-512 value for that device/challenge
+    -> matching SHA-512 authenticates the downloaded firmware bytes
+```
+
+Consequently, verifying this signature directly over the firmware file, or using the WBS15 CA public key, is not the verification operation performed by this approval path. The `signature` field is an update authorization bound to the hash, device identity and challenge; it is not a signature over the firmware file alone. Actual device identifiers, challenges and approval signatures are intentionally omitted.
+
+Observed failure handling includes:
+
+| Condition | Handling |
+|---|---|
+| Missing `0x09D4` | `SIGN mandatory in SECURE FWUPDATE SIGN cmd` |
+| Incorrect field lengths | `Sign info size mismatch` |
+| Verification failure | `Hash sign mismatch`; status `2` |
+| No generated challenge | `Secure update no random generated`; status `3` |
+| Successful verification | Approval recorded; observed response status `0` |
+
+The BS2 handler family has the same field-size requirements and error handling as the documented secure-update sequence. Its use in the encrypted live BS2 exchange is inferred from the matching implementation; a complete plaintext BS2 update transcript is not asserted here.
+
+The signature verification and signed-message construction above are confirmed; the signing service implementation and the location or custody of its private key remain unknown. The embedded public key permits verification, not creation of approvals. The device identity and challenge are both covered by the signature, so an earlier approval must not be assumed reusable for another device or a fresh challenge. This cryptographic verification does not assert a complete plaintext recording of the entire BS2 installation process.
+
+
+### Chunk transfer and resumption
+
+| Command / TLV | Purpose |
+|---|---|
+| `0x0967` / `0x096E` | Announce image and transfer metadata |
+| `0x0967` / `0x096F` | Obtain transfer position and chunk parameters |
+| `0x0968` / `0x0970` | Send image chunks and exchange progress |
+| `0x0151` | Associated reboot operation; state-dependent |
+
+Transfer resumption is separate from approval. Approval from an earlier challenge must not be assumed reusable after a new challenge. Stored image/header/component consistency checks do not replace vendor authorization. CRC repairs alone do not satisfy the BS2 secure-update approval path.
+
+### Older-device comparison
+
+Older streaming implementations use `0x0401` to start/negotiate a transfer, raw data for image content, `0x0402` acknowledgements and `0x0403` completion. Body Smart has a demonstrated application-image path based on package/component CRC checks; that result must not be carried over to Body Scan 2. Presence of older handlers or the newer chunking commands does not establish an alternative BS2 installation path without secure approval.
+
+### Standalone client and hardware dependence
+
+A standalone client can authenticate to the owned scale, request a fresh device proof, establish its own authenticated device session, and request an offer. An existing account certificate is not established as sufficient to sign a fresh device proof. Having a firmware image does not provide the device's separate persistent factory secret or private signing key.
+
+A direct network-session route may be possible with the correct stored secret, subject to the documented limitations. No model-only firmware-discovery endpoint, hardware-free arbitrary-device enrollment, or general credential-extraction WPP command has been established.
+
+Handle expired sessions by authenticating again. Status 501 with an invalid-session error means the session was rejected; it is not evidence about whether a requested model or revision exists. Avoid repeated identical requests after rejection. Preserve the offered filename, use `-2`, `-3`, etc. on collisions, finish downloads through temporary files, and keep account/session credentials out of CDN download requests.
+
+Downloading an image is not installing it. Cross-model firmware compatibility is not established.
+
+## Authenticated local measurement retrieval
+
+Authenticated local retrieval has been demonstrated on a previously provisioned Body Scan 2, model 19, using existing legitimate authentication material.
+
+The documented conversation established TLS 1.3 with `TLS_CHACHA20_POLY1305_SHA256`, completed the existing-association WPP authentication exchange, and retrieved stored measurements through **`0x010F` GET_STATE and GET_ALL** operations.
+
+Returned records included session metadata (`0x0116`), numerical measurements (`0x0117`), additional attributes, and transfer completion (`0x0100`). A completion TLV must not be confused with a command to acknowledge, delete or permanently consume the returned records.
+
+No explicit measurement acknowledgment, synchronization-completion or deletion command was sent in that retrieval. Persistence of the retrieved records was not independently established. This finding establishes access to an already provisioned scale; it does not establish replacement credential installation or independent enrollment of a factory-reset device.
+
+## Recorded ECG and risk-result fields
+
+The following result enumeration applies to diagnosis type **`0x82` (130)** in the documented 1811 result path. It is a classification, not a score out of 100.
+
+| Code | Firmware label |
+|---|---|
+| -3 | Hidden |
+| -2 | Undefined |
+| -1 | Not processed |
+| 0 | Negative |
+| 1 | Positive |
+| 2 | Inconclusive |
+| 3 | No signal |
+| 4 | Other |
+| 5 | Noise |
+| 6 | Low Heart rate |
+| 7 | high heart rate |
+| 8 | Inconclusive US |
+| 9 | Negative normal HR |
+| 10 | Negative high HR |
+| 11 | Positive normal HR |
+| 12 | Positive high HR |
+| 13 | No diagnosis |
+
+These are stored result classifications, not a 0–100 score. The device result path carries handle ECG diagnosis and heart rate separately. This establishes a result path on the device, not the internal detection formula.
+
+### Other risk fields
+
+No trustworthy enum or producer-to-export mapping is established for **Checked Atrial Fibrillation** or **Hypertension Risk Notification**.
+
+Do not apply type-130's meaning of code 4 (Other) to Checked Atrial Fibrillation: it is a separate exported measurement type. Likewise no conclusion that hypertension result 0 means normal follows from this mapping.
+
+The existing CSV metadata description of Checked Atrial Fibrillation, and earlier comments calling it feature enablement, remain provisional pending a verified mapping.
+
+## Firmware revision history
+
+### 1831
+
+Compared with 1811:
+
+- Revised force-sensor temperature calibration, including additional calibration checks and failure handling.
+- Added clock validation before scheduling temperature calibration.
+- Retains the segment-level body-composition smoothing correction introduced in 1811.
+- No additional body-composition formula adjustment has been identified.
+- No change has been identified in the reviewed provisioning behavior.
+
+**Expected relevance:** Weight measurement and temperature compensation. Changes in measured weight can indirectly influence body-composition estimates, but this should not be described as a confirmed BIA accuracy improvement.
+
+### 1811
+
+Compared with 1781:
+
+- **Corrected fat-free mass versus muscle mass handling in segment-level body-composition smoothing.** These are distinct quantities: fat-free mass includes muscle and other non-fat tissue.
+- **Corrected the normalization basis from fat mass + muscle mass to fat mass + fat-free mass.** The corresponding muscle proportion now uses muscle mass rather than fat-free mass as its numerator.
+- **Corrected coordinated result handling.** Updates how the smoothing process places and reads fat-free and muscle values for individual segments, including the remaining segment derived from the totals. This is more than a change to display labels.
+- No broader recalibration of the whole-body composition model has been established.
+
+**Expected relevance:** Segment-level fat, fat-free mass and muscle results. This correction does not establish that whole-body estimates became more accurate or that all reported body-composition discrepancies were resolved.
+
+### 1781
+
+Baseline for this comparison; no earlier firmware is covered.
+
+- Uses the earlier segment-level smoothing behavior corrected in 1811.
+- Predates the additional force-sensor temperature-calibration handling identified in 1831.
+
+**Interpretation:** The later segment-smoothing correction does not mean that every measurement recorded with 1781 is incorrect, or that every body-composition metric is affected.
+
+
+These are unofficial, non-exhaustive differences. They do not establish better accuracy against reference measurements.
+
+## Measurement algorithms and sensor calibration
+
+### Proprietary BIA equations
+
+The actual BIA measurement and body-composition prediction equations, coefficients, and complete algorithm implementations are proprietary and will not be published, just as credentials and other secrets will not be published. This document limits its discussion to high-level behavior, data flow, metric definitions, and identified changes between firmware revisions. The normalization ratios below explain fat, fat-free and muscle bookkeeping; they do not disclose the impedance-to-composition prediction equations.
+
+### Force-sensor temperature calibration
+
+1831 rejects a time before **December 18, 2024 at 00:00 UTC** when scheduling its temperature-calibration alarm. The diagnostic is:
+
+```text
+[FORCE] Invalid time, temp calib alarm not set
+```
+
+The corresponding 1811 scheduler lacks that check. Avoiding an uninitialized clock is a plausible purpose, not a documented product requirement.
+
+Internal calibration command **`0x57`** retains the four-byte request `01 00 0F 00`, while its expected response grows from **28 to 32 bytes**. This is an internal subsystem exchange, not WPP command `0x0057`.
+
+Both success and failure diagnostics add `init_std`, alongside standard error, temperature delta and initial sensor temperature. Component 11 adds the corresponding `Init_std` field. Its precise physical unit and numerical acceptance threshold remain unresolved; it is not a new body-temperature reading or a statement about displayed weight precision.
+
+1831 checks an additional condition before calibration and after a nominally successful response; the second check can reject the result. It handles transport failure separately and initializes failure-report fields. The exact physical condition represented by the additional check remains unresolved. The persistent calibration-record size in this path remains **24 bytes**.
+
+The standard-error diagnostic changes from signed `%ld` to unsigned `%lu`. That formatting change does not establish different CSV precision.
+
+### Body-composition algorithm identifiers
+
+| Firmware | Local algorithm identifier |
+|---|---|
+| 1781 | `0x0D040105` |
+| 1811 | `0x0D040106` |
+| 1831 | `0x0D040106` |
+
+The identifier's encoding is not assumed to be a public semantic version.
+
+### Segment smoothing correction in 1811
+
+The correction concerns **historical post-calculation smoothing**, rather than an established replacement of the base BIA prediction model. The historical buffer has capacity for 16 records. Capacity does not mean 16 days or that all 16 records are present and usable.
+
+The per-segment input triple represents **fat mass, fat-free mass, muscle mass**. The associated measurement identifiers are:
+
+| ID | Meaning |
+|---|---|
+| 174 / `0xAE` | Segment fat mass in mass units |
+| 173 / `0xAD` | Segment fat-free mass |
+| 175 / `0xAF` | Segment muscle mass |
+
+The normalization changes are:
+
+```text
+1781:
+    denominator       = fat + muscle
+    fat proportion    = fat / denominator
+    muscle-path ratio = fat-free / denominator
+
+1811 and retained in 1831:
+    denominator       = fat + fat-free
+    fat proportion    = fat / denominator
+    muscle proportion = muscle / denominator
+```
+
+The corresponding reconstruction and caller change their second/third-field interpretation together. Segment fat is reconstructed from its fat proportion, fat-free mass is the remaining segment mass, and muscle is reconstructed from its muscle proportion. Four segments are processed in a loop; the fifth is derived from residual totals. The correction includes the fifth segment's fat-free/muscle destinations.
+
+This is more than a display-label change. It also does not mean that two exported metric names were simply exchanged or that every measurement from 1781 is invalid. No numerical correction factor for historical user measurements is established.
+
+### Body composition in 1831 versus 1811
+
+The corresponding input/output path retains its arithmetic, field handling, error masks, output scaling and rounding in the examined regions. Inputs include sex, body mode, age, height, weight and impedance/phase values. Athlete-mode selection remains present without an identified new correction.
+
+The result path covers fat mass, fat-free mass, water, muscle mass, bone mass, skeletal muscle, visceral-fat index, BMR, metabolic age, fat-mass index, muscle index and skeletal-muscle index. No new formula change is established in this path between 1811 and 1831.
+
+In the corresponding 23,676-byte calculation region, differences are accounted for by branch/address relocation and pointers to matching data. The corresponding 6,400-byte numeric/data region retains its non-pointer words. These are bounded findings, not proof that every helper or coefficient anywhere in the image is unchanged.
+
+The corresponding provisioning behavior retains the ten accepted feature IDs, ECG variant precedence, exact-user lookup, first-occurrence cross-profile lookup, missing-versus-off distinction and Japan-mode cap. The feature table remains nine 52-byte slots with twelve tag positions per slot. This does not establish every authorization/display workflow or every menu behavior in 1831.
+
+No additional BIA accuracy improvement is established for 1831. Temperature-dependent weight changes can indirectly alter composition results because weight is an input; that dependency does not demonstrate a new fat/muscle model or corrected accuracy against reference measurements.
+
+## Firmware package and memory map
 
 The following map covers package revisions 1781, 1811 and 1831, with runtime details primarily for 1831. File offsets, processor addresses and persistent record IDs are separate namespaces.
 
@@ -1605,6 +1632,26 @@ Each cell gives package start and byte length. Runtime addresses must not be cal
 
 Components 4, 9, 13 and 15 are byte-identical across the three packages. Component 11 is identical between 1781 and 1811, and changes in 1831. The main application changes in each revision.
 
+### Package and component changes in 1831
+
+| Item | 1811 | 1831 |
+|---|---:|---:|
+| Total package bytes | 1,710,148 | 1,710,660 |
+| Main application component, type 1 | 798,504 | 798,880 |
+| Component type 11 | 408,576 | 408,712 |
+
+The 512-byte growth comprises 376 bytes in the main application and 136 in component 11. Components 4, 9, 13 and 15 are identical after accounting for their relocated package positions. Component numbers are package identifiers; component 11 is identified below as the secondary application containing display/graphics routines.
+
+The changed components have October 30, 2026 build timestamps; corresponding earlier components have October 12 and September 9 timestamps. These are build timestamps, not release dates.
+
+The SHA-256 identifier of the documented 1831 package is:
+
+```text
+0add0af1bcf825c4c1c23996d017449c5550edee2bbc62606332393e86c1a519
+```
+
+This package checksum is not a credential or a download-access suffix.
+
 ### Runtime mappings and reset vectors
 
 The main and secondary applications have link addresses consistent with base `0x08008000`. The two bootloader images have reset vectors in the `0x08000000` region. Initial stack pointers are `0x20040000` in each executable image; that value alone does not establish the complete RAM size, bank layout or every valid RAM region.
@@ -1632,52 +1679,6 @@ package_offset  = runtime_address - 0x08008000 + 0x000D3120
 
 These are image/link mappings, not a claim that every payload is simultaneously resident in one processor's internal flash. Main-application initialized-data load images and runtime `.data`/`.bss` boundaries have not been completely mapped here.
 
-### Public cryptographic objects
-
-#### WBS15 CA certificate
-
-This is a complete **230-byte DER X.509 certificate**, self-issued and self-signed, Ed25519, `CA:TRUE`, subject/issuer `CN=WBS15`, serial 19. Validity is August 7, 2025 through August 6, 2125 UTC. The certificate self-signature has been verified. Its public key is not a separate private-key object.
-
-Certificate DER SHA-256: `c3d1661bc625ec15b5f0a350716668befb5492bda7f197a482457a6e0209465b`.
-
-| Revision | DER package offset | Main-application runtime address | DER length |
-|---|---|---|---:|
-| 1781 | `0x000C1C45` | `0x080C9BC5` | 230 |
-| 1811 | `0x000C1D76` | `0x080C9CF6` | 230 |
-| 1831 | `0x000C1EEC` | `0x080C9E6C` | 230 |
-
-The 44-byte Ed25519 SubjectPublicKeyInfo object begins 91 bytes into this certificate; it is embedded inside the same DER object, not an independent second key. The common issuer name alone does not prove a particular leaf certificate chains to this CA. This CA public key is **not** the firmware-approval public key below.
-
-#### Firmware-approval verification key
-
-This is a **32-byte raw Ed25519 public key**, referenced by the secure-update verifier. It is public verification material; no corresponding private key is identified in the firmware image. Its bytes are identical across these revisions.
-
-| Revision | Raw-key package offset | Main-application runtime address | Length |
-|---|---|---|---:|
-| 1781 | `0x000B5A6F` | `0x080BD9EF` | 32 |
-| 1811 | `0x000B5BA0` | `0x080BDB20` | 32 |
-| 1831 | `0x000B5D16` | `0x080BDC96` | 32 |
-
-Cryptographically confirmed approved-message layout:
-
-```text
-SHA512_bytes[64] || stored_device_MAC_bytes[6] || current_update_challenge[32]
-```
-
-The resulting 102 binary bytes are verified with Ed25519. A firmware 1831 approval signature was successfully verified with this key and the corresponding message; the firmware file's SHA-512 matched the authenticated hash. A signature over this structure is not a signature directly over the whole firmware file. The key can verify approvals, not create them.
-
-### Persistent objects: not package offsets
-
-| Logical record | Size / role established | Location interpretation |
-|---|---|---|
-| `0x0001` (1) | Stored MAC-address text, read into an 18-byte buffer | Persistent database record; physical bank/address unresolved here |
-| `0x0003` (3) | Factory secret; 16 characters plus terminator in identified handling | Persistent state; no contents published |
-| `0x012C` (300) | 64-byte Ed25519 key material loaded by device-proof handler | Persistent state, not the account BLE certificate or the embedded approval key |
-
-The proof handler uses the record-300 material to sign a fresh host challenge concatenated with 32 bytes of device-generated randomness. This requires private signing material available locally. Internal record access is distinct from remote WPP access: no WPP export command for this private key has been identified. Firmware-download contents are not a backup of a particular scale's persistent records. A record ID such as `0x012C` must never be treated as a raw flash offset.
-
-No complete, confirmed private-key object is identified in the mapped package. This is a bounded finding, not proof that every possible raw, wrapped or obfuscated secret representation has been excluded.
-
 ### Identified main-application routines and state, revision 1831
 
 Routine addresses below omit the Thumb bit; function pointers normally add 1. RAM locations are transient runtime state and **not file offsets**.
@@ -1696,21 +1697,6 @@ Routine addresses below omit the Thumb bit; function pointers normally add 1. RA
 | `[0x2000DBFF, 0x2000DC3F)` | RAM | Accepted 64-byte update hash |
 
 An approval is marked valid only after successful verification. These transient fields are separate from the persistent proof key and from any firmware file contents.
-
-### Secondary application: graphics and display assets, revision 1831
-
-The following addresses belong to **component 11**, not the main application, despite overlapping numeric address ranges.
-
-| Secondary runtime address | Component offset | Package offset | Identified role |
-|---|---|---|---|
-| `0x0800E6EC` | `0x000066EC` | `0x000D980C` | Select graphics/font table |
-| `0x0800EB7C` | `0x00006B7C` | `0x000D9C9C` | Glyph rendering entry |
-| `0x0801C45C` | `0x0001445C` | `0x000E757C` | Rectangle drawing primitive |
-| `0x0802DC10` | `0x00025C10` | `0x000F8D30` | Unsupported-format diagnostic path |
-
-The identified graphics inventory contains **86 table descriptors**. Descriptor runtime addresses span `0x080392B8` through `0x0803D7EC` (descriptor starting addresses, not a complete asset-region boundary).
-
-The inventory includes text/number fonts, icon glyphs, palette-based layered composites and gradient-logo segments. Palettes use RGB565 in the identified drawing paths. Several glyphs combine into a single colored image; table or glyph count is not image count. Wi-Fi, Bluetooth and QR-like symbols are present in the identified collections. Birthday/New Year fireworks are procedurally drawn rather than one stored fireworks image. Asset addresses do not by themselves establish new or enabled medical capabilities.
 
 ### Component 13: Wi-Fi firmware identification
 
@@ -1734,6 +1720,31 @@ The build banner specifies version **7.45.96_TOB (test)**, build revision `gc019
 
 The zero first vector word should not be interpreted using the main application's Cortex-M initial-stack-pointer assumption; this radio image has a different execution environment. Its physical load address and complete internal segmentation remain unmapped here.
 
+### Limits and use
+
+- Verify the package SHA-256 before applying any offset from this document.
+- Component CRCs, a CA certificate, an update-approval public key and a device-proof private key have distinct purposes.
+- Certificate/key bytes are not reproduced here; proprietary artwork appears only in the accompanying labeled contact sheets.
+- No complete external-flash partition map, physical persistent-record placement, hardware debug unlock procedure or full peripheral-register map is asserted.
+- Setup, provisioning and update behavior are covered in the preceding sections of this document.
+
+## Display firmware and glyphs
+
+### Secondary application: graphics and display assets, revision 1831
+
+The following addresses belong to **component 11**, not the main application, despite overlapping numeric address ranges.
+
+| Secondary runtime address | Component offset | Package offset | Identified role |
+|---|---|---|---|
+| `0x0800E6EC` | `0x000066EC` | `0x000D980C` | Select graphics/font table |
+| `0x0800EB7C` | `0x00006B7C` | `0x000D9C9C` | Glyph rendering entry |
+| `0x0801C45C` | `0x0001445C` | `0x000E757C` | Rectangle drawing primitive |
+| `0x0802DC10` | `0x00025C10` | `0x000F8D30` | Unsupported-format diagnostic path |
+
+The identified graphics inventory contains **86 table descriptors**. Descriptor runtime addresses span `0x080392B8` through `0x0803D7EC` (descriptor starting addresses, not a complete asset-region boundary).
+
+The inventory includes text/number fonts, icon glyphs, palette-based layered composites and gradient-logo segments. Palettes use RGB565 in the identified drawing paths. Several glyphs combine into a single colored image; table or glyph count is not image count. Wi-Fi, Bluetooth and QR-like symbols are present in the identified collections. Birthday/New Year fireworks are procedurally drawn rather than one stored fireworks image. Asset addresses do not by themselves establish new or enabled medical capabilities.
+
 ### Glyph contact sheets
 
 The accompanying sheets show **184 identified non-text entries**: 68 reconstructed combined images and 116 standalone glyphs from component 11. Combined images preserve identified palettes; four standalone glyphs use recovered RGB565 foreground colors from direct drawing call sites; the others are explicitly marked monochrome masks, not assertions of white on-device appearance. Table/glyph labels correspond to the extraction inventory. Text/number fonts, empty slots and redundant per-layer masks are excluded. These are identified assets, not proof that every graphic encoding or procedurally drawn screen is included.
@@ -1750,18 +1761,9 @@ The accompanying sheets show **184 identified non-text entries**: 68 reconstruct
 
 The artwork remains the property of its respective rights holder. No firmware binary or credentials are included. Asset presence does not establish feature enablement or medical authorization.
 
-### Limits and use
-
-- Verify the package SHA-256 before applying any offset from this document.
-- Component CRCs, a CA certificate, an update-approval public key and a device-proof private key have distinct purposes.
-- Certificate/key bytes are not reproduced here; proprietary artwork appears only in the accompanying labeled contact sheets.
-- No complete external-flash partition map, physical persistent-record placement, hardware debug unlock procedure or full peripheral-register map is asserted.
-- Setup, provisioning and update behavior are covered in the preceding sections of this document.
-
-### Serial debug interface
+## Serial debug interface
 
 A serial debug interface is present. Its physical location and usage on the production scale are currently under investigation. Connection details and access instructions are intentionally deferred until confirmed.
-
 
 ## Completion, limitations and remaining questions
 
