@@ -29,6 +29,7 @@ The research focuses on documenting actual protocol exchanges and distinguishing
 |---|---|
 | Withings BeamO | Authentication, regional provisioning, ECG/stethoscope retrieval, signed updates, firmware memory map, graphics and hidden-menu findings |
 | Withings BPM Vision | Pairing, provisioning, regional BP classification, per-user features, signed updates, firmware memory map, Sonix controller and display graphics |
+| Withings Sleep (WSM02) | Firmware memory map, interval-data cross-reference, settings, status LED, native events, certificates and update integrity; live provisioning trace pending |
 | Withings BPM Connect | Pairing, existing-association authentication, ownership provisioning, configuration |
 | Withings Body Smart | Authentication, provisioning, user configuration, measurement-related settings |
 | Withings Body Scan 2 | TLS-over-BLE, provisioning and menus, measurement retrieval, signed updates, firmware revision comparisons, memory maps and display graphics |
@@ -142,6 +143,7 @@ The device's internal queue-pointer implementation has not been established.
 | Body Scan 2 | [Protocol, provisioning, menus and firmware](docs/BODY_SCAN_2.md) | Revision-specific findings identified in the reference |
 | BeamO | [Protocol, provisioning and firmware](docs/BEAMO.md) | 781 |
 | BPM Vision | [Protocol, provisioning and firmware](docs/BPM_VISION.md) | 221 |
+| Sleep (WSM02) | [Protocol, configuration and firmware](docs/SLEEP.md) | 6201 |
 
 Each reference groups the device’s setup, configuration and firmware findings in one place. Graphics catalogs distinguish glyph masks from confirmed color rendering; firmware capabilities do not establish availability on every retail unit or user profile.
 
@@ -202,6 +204,18 @@ Firmware and protocol coverage includes:
 
 [View the complete graphics sheet](docs/images/body-scan-2/glyphs-complete.png) · [View firmware revision history](docs/BODY_SCAN_2.md#firmware-revision-history) · [View memory map](docs/BODY_SCAN_2.md#firmware-package-and-memory-map)
 
+
+### Sleep: protocol, configuration and firmware
+
+[Withings Sleep firmware 6201](docs/SLEEP.md) covers the main application, Wi-Fi/Bluetooth components, bootloader, WPP interval retrieval, regional apnea configuration, Sound Sensor and Increase Sensitivity settings, native synchronization/events and IFTTT responsibilities, RGB status-LED behavior, certificates and update integrity checks. CSV/database cross-references confirm one-minute intervals and ten timestamp-aligned metric mappings; unresolved encoding and eligibility details remain explicit.
+
+A complete Sleep BLE provisioning trace remains pending; firmware-supported paths are distinguished from verified live exchanges.
+
+**Example: Anonymized Sleep intervals**
+
+![Anonymized 20-minute Sleep interval excerpt](docs/images/sleep/interval-example.png)
+
+This randomly selected continuous excerpt retains original values but replaces original dates/times with elapsed minutes and omits user/device identifiers. Sleep-state codes are shown as stored. [Anonymized CSV](docs/images/sleep/interval-example.csv).
 
 ### Body Scan 2: authenticated local measurement retrieval (October 2026)
 

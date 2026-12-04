@@ -1,0 +1,55 @@
+{
+  "model": "WSM02",
+  "firmware": 6201,
+  "size": 914360,
+  "sha256": "d33481f3a0f6987c8e3f28182ccd5ecb87c6cea471e8ae21e6baf22716a413a3",
+  "main_runtime_base": 16384,
+  "main_file_offset": 132,
+  "components": [
+    {
+      "type": 1,
+      "attributes": 16,
+      "offset": 132,
+      "length": 498260,
+      "crc32": "47333D53",
+      "version": 6201,
+      "crc_matches": true,
+      "crc_covered_length": 498260
+    },
+    {
+      "type": 2,
+      "attributes": 16,
+      "offset": 498392,
+      "length": 363805,
+      "crc32": "8DC2465E",
+      "version": 0,
+      "crc_matches": true,
+      "crc_covered_length": 363808
+    },
+    {
+      "type": 3,
+      "attributes": 16,
+      "offset": 862200,
+      "length": 35769,
+      "crc32": "37E5FFFE",
+      "version": 0,
+      "crc_matches": true,
+      "crc_covered_length": 35772
+    },
+    {
+      "type": 4,
+      "attributes": 16,
+      "offset": 897972,
+      "length": 16384,
+      "crc32": "9F1656E3",
+      "version": 6,
+      "crc_matches": true,
+      "crc_covered_length": 16384
+    }
+  ],
+  "checks": {
+    "legacy_header_crc": true,
+    "directory_crc": true,
+    "package_crc": true
+  }
+}
