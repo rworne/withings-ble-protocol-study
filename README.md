@@ -19,6 +19,7 @@ The investigation explores several aspects of the Withings BLE protocol:
 - **Binary signals:** Downloading ECG recordings and digital stethoscope audio.
 - **Synchronization:** Understanding how devices track and acknowledge downloaded recordings.
 - **Protocol analysis:** Reconstructing application-level messages from Bluetooth packet captures.
+- **Firmware:** Component memory maps, update authorization, configuration storage, and display graphics with recovered colors.
 
 The research focuses on documenting actual protocol exchanges and distinguishing verified behavior from hypotheses and unresolved questions.
 
@@ -26,11 +27,11 @@ The research focuses on documenting actual protocol exchanges and distinguishing
 
 | Device | Research Areas |
 |---|---|
-| Withings BeamO | Authentication, provisioning, measurements, ECG, digital stethoscope, signal synchronization |
-| Withings BPM Vision | Pairing, authentication, provisioning, configuration, feature negotiation |
+| Withings BeamO | Authentication, regional provisioning, ECG/stethoscope retrieval, signed updates, firmware memory map, graphics and hidden-menu findings |
+| Withings BPM Vision | Pairing, provisioning, regional BP classification, per-user features, signed updates, firmware memory map, Sonix controller and display graphics |
 | Withings BPM Connect | Pairing, existing-association authentication, ownership provisioning, configuration |
 | Withings Body Smart | Authentication, provisioning, user configuration, measurement-related settings |
-| Withings Body Scan 2 | TLS 1.3 authentication over BLE, existing-credential authentication, WPP communication, stored measurement retrieval, provisioning investigation |
+| Withings Body Scan 2 | TLS-over-BLE, provisioning and menus, measurement retrieval, signed updates, firmware revision comparisons, memory maps and display graphics |
 
 Protocol behavior may vary by device model, firmware version, and configuration.
 
@@ -134,6 +135,18 @@ The device's internal queue-pointer implementation has not been established.
 
 ## Technical Documentation
 
+### Device references
+
+| Device | Consolidated reference | Firmware covered |
+|---|---|---|
+| Body Scan 2 | [Protocol, provisioning, menus and firmware](docs/BODY_SCAN_2.md) | Revision-specific findings identified in the reference |
+| BeamO | [Protocol, provisioning and firmware](docs/BEAMO.md) | 781 |
+| BPM Vision | [Protocol, provisioning and firmware](docs/BPM_VISION.md) | 221 |
+
+Each reference groups the device’s setup, configuration and firmware findings in one place. Graphics catalogs distinguish glyph masks from confirmed color rendering; firmware capabilities do not establish availability on every retail unit or user profile.
+
+### Shared protocol references
+
 **[Read the complete BLE protocol research report](docs/PROTOCOL.md)**
 
 The report contains protocol structures, command identifiers, TLV definitions, authentication details, provisioning sequences, measurement formats, binary signal decoding, and reproduction guidance.
@@ -148,13 +161,47 @@ A quick-reference guide to commands, data structures, authentication, provisioni
 
 [BeamO protocol, provisioning and firmware](docs/BEAMO.md) documents the complete captured setup and refresh flows, regional feature lists, per-profile activation, feature-name mappings and firmware-781 precedence rules. It distinguishes Guest settings from inherited defaults and separates ECG Requires Review from user ECG activation.
 
+Firmware 781 coverage includes:
+
+- Component and memory maps, certificate/key roles, device proof and signed update approval.
+- Regional and per-user provisioning, including the distinction between review requirements and ECG activation.
+- Glyph tables, recovered color heart composites, symbol colors and animation/composite groupings.
+- The hidden Extra menu, credits/T-Rex assets and renderer findings, with illustrative reconstructions clearly distinguished from confirmed on-device behavior.
+- Audio support and its remaining uncertainties.
+
+[View recovered color composites](docs/images/beamo/color-composites.png) · [View colored symbols](docs/images/beamo/color-symbols.png) · [View menu/intro reconstruction](docs/images/beamo/extra-menu-intro-reconstruction.png)
+
+
 ### BPM Vision: protocol, provisioning and firmware
 
-[BPM Vision: protocol, provisioning and firmware](docs/BPM_VISION.md) covers the setup sequence, association and session transfers, supported device feature tags, per-user ECG selection, and the distinction between BP classification region, Wi-Fi country and language. Three sanitized JSON examples accompany the report, with application feature lists distinguished from device permissions. The consolidated reference also covers firmware 221’s component/memory map, Sonix controller, challenge-bound update signatures, certificate/key roles, and complete glyph sheets with recovered color composites.
+[BPM Vision: protocol, provisioning and firmware](docs/BPM_VISION.md) covers the setup sequence, association and session transfers, supported device feature tags, per-user ECG selection, and the distinction between BP classification region, Wi-Fi country and language. Three sanitized JSON examples accompany the report, with application feature lists distinguished from device permissions.
+
+Firmware 221 coverage includes:
+
+- Five component images, their memory/file mapping, the Sonix controller image, and shared Wi-Fi/auxiliary payloads.
+- Separate device-proof signing and firmware-update approval, including the signature binding to firmware hash, device identity and a fresh challenge.
+- Certificate and public-key locations and roles, with secret contents omitted.
+- US/EU BP classification tables and the distinction between firmware ECG/Afib capabilities and profile eligibility.
+- **1,580 nonempty glyphs**, including **171 symbols/image layers**, complete contact sheets, and recovered color composites.
+
+[View the color heart reconstruction](docs/images/bpm-vision/color-composites.png) · [View symbol and status glyphs](docs/images/bpm-vision/icons-1.png) · [View illustration layers](docs/images/bpm-vision/icons-2.png)
+
+The earlier BPM Vision provisioning document now redirects to this consolidated reference.
 
 ### Body Scan 2: consolidated reference
 
 [Body Scan 2: protocol, provisioning, menus and firmware](docs/BODY_SCAN_2.md) is the consolidated reference for TLS authentication, ordered setup, association and session transfers, device/user features, per-user menus, authenticated measurement retrieval, firmware approval and updates, ECG result codes, and revision-specific BIA/calibration findings. JSON examples are inline. Version scope and remaining gaps are explicit; proprietary BIA equations, credentials and other secrets are not published.
+
+Firmware and protocol coverage includes:
+
+- TLS-over-BLE transport, device proof, association, configuration delivery and ordered per-user menus.
+- Authenticated local measurement retrieval and interpretation of recorded ECG/risk fields.
+- Challenge-bound firmware approval, component memory maps, certificate/key roles and shared Wi-Fi components.
+- Revision history for **1781, 1811 and 1831**, including high-level BIA and calibration changes.
+- The separate display firmware, **86 graphics tables**, reconstructed color composites, glyphs and procedural celebration graphics.
+
+[View the complete graphics sheet](docs/images/body-scan-2/glyphs-complete.png) · [View firmware revision history](docs/BODY_SCAN_2.md#firmware-revision-history) · [View memory map](docs/BODY_SCAN_2.md#firmware-package-and-memory-map)
+
 
 ### Body Scan 2: authenticated local measurement retrieval (October 2026)
 
