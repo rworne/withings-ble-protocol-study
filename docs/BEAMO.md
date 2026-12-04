@@ -573,6 +573,8 @@ This establishes a shared bundled Wi-Fi image, not identical main processors, id
 
 ### Identified persistent records
 
+A [sanitized diagnostic database inventory](BEAMO_DATABASE_INVENTORY.md) documents the exported record IDs, layouts, profile settings and runtime snapshots. Credential values and individual identities are omitted.
+
 | Record | Established role | Qualification |
 |---|---|---|
 | `0x0001` | Device MAC identity | Getter uses an 18-byte string buffer |
