@@ -148,9 +148,9 @@ A quick-reference guide to commands, data structures, authentication, provisioni
 
 [BeamO protocol, provisioning and firmware](docs/BEAMO.md) documents the complete captured setup and refresh flows, regional feature lists, per-profile activation, feature-name mappings and firmware-781 precedence rules. It distinguishes Guest settings from inherited defaults and separates ECG Requires Review from user ECG activation.
 
-### BPM Vision: provisioning and feature behavior
+### BPM Vision: protocol, provisioning and firmware
 
-[BPM Vision provisioning and feature behavior](docs/BPM_VISION_PROVISIONING_FEATURES.md) covers the setup sequence, association and session transfers, supported device feature tags, per-user ECG selection, and the distinction between BP classification region, Wi-Fi country and language. Three sanitized JSON examples accompany the report, with application feature lists distinguished from device permissions.
+[BPM Vision: protocol, provisioning and firmware](docs/BPM_VISION.md) covers the setup sequence, association and session transfers, supported device feature tags, per-user ECG selection, and the distinction between BP classification region, Wi-Fi country and language. Three sanitized JSON examples accompany the report, with application feature lists distinguished from device permissions. The consolidated reference also covers firmware 221’s component/memory map, Sonix controller, challenge-bound update signatures, certificate/key roles, and complete glyph sheets with recovered color composites.
 
 ### Body Scan 2: consolidated reference
 

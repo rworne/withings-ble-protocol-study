@@ -1,0 +1,92 @@
+[
+  {
+    "table": 11,
+    "glyph": 81,
+    "color_rgb565": 65194,
+    "callsite": "0x805a9b6"
+  },
+  {
+    "table": 11,
+    "glyph": 80,
+    "color_rgb565": 0,
+    "callsite": "0x805a9cc"
+  },
+  {
+    "table": 11,
+    "glyph": 69,
+    "color_rgb565": 63488,
+    "callsite": "0x805bcca"
+  },
+  {
+    "table": 13,
+    "glyph": 33,
+    "color_rgb565": 10565,
+    "callsite": "0x805c29a"
+  },
+  {
+    "table": 13,
+    "glyph": 34,
+    "color_rgb565": 46486,
+    "callsite": "0x805c2b4"
+  },
+  {
+    "table": 13,
+    "glyph": 35,
+    "color_rgb565": 65535,
+    "callsite": "0x805c2ce"
+  },
+  {
+    "table": 13,
+    "glyph": 39,
+    "color_rgb565": 65535,
+    "callsite": "0x805c2d8"
+  },
+  {
+    "table": 13,
+    "glyph": 40,
+    "color_rgb565": 10565,
+    "callsite": "0x805c2f2"
+  },
+  {
+    "table": 13,
+    "glyph": 33,
+    "color_rgb565": 10565,
+    "callsite": "0x805c3c0"
+  },
+  {
+    "table": 13,
+    "glyph": 34,
+    "color_rgb565": 46486,
+    "callsite": "0x805c3da"
+  },
+  {
+    "table": 13,
+    "glyph": 35,
+    "color_rgb565": 65535,
+    "callsite": "0x805c3f4"
+  },
+  {
+    "table": 13,
+    "glyph": 36,
+    "color_rgb565": 65535,
+    "callsite": "0x805c3fe"
+  },
+  {
+    "table": 13,
+    "glyph": 48,
+    "color_rgb565": 65535,
+    "callsite": "0x805cbd6"
+  },
+  {
+    "table": 13,
+    "glyph": 49,
+    "color_rgb565": 0,
+    "callsite": "0x805cbec"
+  },
+  {
+    "table": 13,
+    "glyph": 50,
+    "color_rgb565": 21130,
+    "callsite": "0x805cc06"
+  }
+]
