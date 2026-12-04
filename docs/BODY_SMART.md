@@ -229,11 +229,15 @@ The filter at `0x0802B478` reads a seven-entry supported-ID list. Its RAM pointe
 | 49 | Eyes-Closed Mode | Explicit branch announcing Eyes-Closed Mode |
 | 50 | Pacemaker Mode | Explicit measurement-mode consumer; complete acquisition effects require confirmation |
 | 67 | Athlete Mode | Queried while constructing body-composition inputs |
-| 59 | Japan Mode | Supported by the profile filter; full downstream policy unresolved |
-| 78 | WBS Sudo Instant Result | Supported by the profile filter; exact complete result/eligibility behavior unresolved |
-| 87 | PWV Instant Result | Supported by the profile filter; **not proof that Body Smart provides an enabled PWV measurement** |
+| 59 | Japan Mode | Shared ID meaning established in BS2; Body Smart accepts the ID. BS2’s specific weight-cap behavior is not independently assigned to Body Smart here |
+| 78 | WBS Sudo Instant Result | Shared ID meaning: immediate-result control associated with Sudoscan/EDA. Body Smart accepts the ID; its actual sensor/result path is not established by that fact |
+| 87 | PWV Instant Result | Shared ID meaning: immediate-result control associated with PWV/vascular results. Body Smart accepts the ID; **this is not proof of an enabled PWV measurement** |
 
-Labels are separate from demonstrated behavior. Shared code, a label or retained tag does not establish sensor hardware, medical clearance or a consumer feature unlock.
+Feature IDs use the shared Withings vocabulary: where supported, their established meanings carry across scale models. The labels above therefore use the [BS2 feature reference](BODY_SCAN_2.md#accepted-profile-tags), including its referenced Pregnancy and Eyes-Closed IDs. What varies by model is acceptance, storage format and consumer behavior—not an otherwise established ID’s name.
+
+Body Smart accepts 48 and 49 in its seven-ID filter, while the reviewed BS2 insertion filter excludes them despite having consumers for those IDs. Conversely, BS2 accepts additional ECG/EDA/automatic-measurement IDs absent from Body Smart’s supported set. Body Smart’s legacy presence lists also differ from BS2’s tag/value records. None of these differences requires treating the common feature labels as unknown.
+
+The shared name establishes feature identity, not sensor hardware, medical clearance or an enabled consumer measurement.
 
 ### 5.3 Profile storage and isolation
 
@@ -242,6 +246,19 @@ Persistent record **`0x013B`** stores **180 bytes**: nine 20-byte slots. Each sl
 Selecting a target clears/rebuilds its list in the identified writer. Unsupported entries are filtered, and capacity limits apply. The getter at `0x0802B29C` searches the matching target and its eight IDs, returning false when no matching retained feature is found. It does not establish automatic inheritance from target zero.
 
 Firmware support, list retention and actual consumer behavior must be evaluated separately. An acknowledgment is not a guarantee that every supplied feature ID survived filtering.
+
+### 5.4 Owner-confirmed application modes
+
+The owner confirms these Body Smart modes in the application:
+
+| Mode | Relationship to identified firmware |
+|---|---|
+| Athlete | Supported profile tag 67; queried when constructing composition inputs |
+| Eyes-Closed | Supported profile tag 49; explicit measurement/UI mode branch |
+| Weight-Only | User-facing mode confirmed; exact feature ID or combination of screen/measurement settings remains unresolved |
+| Pregnancy | Supported profile tag 48; explicit measurement/UI mode consumer |
+
+This list describes modes exposed by the application, not every supported firmware tag. Pacemaker Mode and the other retained IDs above must not be presented as additional user-selectable modes merely because they exist in code. Weight-Only must not be equated with Pacemaker Mode, Eyes-Closed Mode or an invented numeric tag.
 
 ## 6. Ordered screens and custom content
 
@@ -264,24 +281,54 @@ The previously unresolved Body Smart records can be aligned with the identified 
 
 The firmware parses the record into this structure and separates embedded-source entries from other screen/content sources. A list can contain multiple profiles, and transmission order matters. The complete source/parent/dependency policy must still be traced before treating every list as a flat set of enabled measurements.
 
-One supplied profile's ordered pairs are:
+#### Shared screen mappings established by BS2
 
-| Screen/app ID | Embedded ID | Source |
-|---:|---:|---:|
-| 66 | 11 | 1 |
-| 68 | 6 | 1 |
-| 116 | 1 | 1 |
-| 54 | 16 | 1 |
-| 40 | 14 | 1 |
-| 302 | 22 | 1 |
+Screen/app IDs and embedded screen IDs also have shared meanings where the same pair is supported. The following BS2-established mappings occur in the supplied Body Smart exchanges:
 
-Other profiles include additional pairs, including source 2 entries. Names are not assigned solely by copying another product's full menu. Several pairs agree with the established cross-device Weight/Fat Mass/Muscle Mass/Visceral Fat mapping, but this table preserves the observed IDs rather than guessing every remaining label.
+| Screen/app ID | Embedded ID | Source | Shared screen name |
+|---:|---:|---:|---|
+| 66 | 11 | 1 | Weight |
+| 109 | 2 | 1 | BMI |
+| 116 | 1 | 1 | Fat Mass |
+| 54 | 16 | 1 | Muscle Mass |
+| 302 | 22 | 1 | Visceral Fat |
+| 118 | 3 | 1 | Heart Rate |
+
+These are **screen identifiers, not feature tags**. The names come from the [BS2 menu alignment](BODY_SCAN_2.md#user-visible-menu-labels-and-selected-profile-alignment); the occurrence of the same pairs is confirmed in the Body Smart traffic. A profile can omit supported optional screens, so these six entries are not one universal ordered list.
+
+One supplied Body Smart profile has the ordered pairs `66/11`, `68/6`, `116/1`, `54/16`, `40/14`, `302/22`, all with source 1. Other profiles include BMI, Heart Rate and further pairs, including source 2 entries.
+
+The reviewed BS2 evidence does not resolve every remaining label. In particular, it explicitly leaves some Body Water/Bone Mass/Weather/Air Quality associations unresolved. Those IDs must not be assigned by guessing from the picker’s order. The shared namespace lets established mappings transfer; it does not supply mappings that were never established.
 
 ### 6.3 Custom content is distinct
 
 The firmware supports separate custom-screen/content handling, including image type, dimensions, depth, content identifier, user context and start/end dates. It bounds transferred data and dimensions and has explicit store/failure paths.
 
 A built-in glyph, a downloaded custom image, a configured screen record and a permitted measurement are different entities. A later synchronized connection can omit content already available; missing transfer traffic is not evidence that the screen system is absent.
+
+### 6.4 Owner-confirmed selectable menu
+
+The owner confirms the following application menu, in this order. **Weight**, **Body Composition**, **Heart** and **Lifestyle** are category headings, not separate selectable screens. Every listed screen can be toggled except **Weight**, which is required.
+
+| Category | Screen, in displayed order | Can be turned off? |
+|---|---|---|
+| Weight | Weight | **No** |
+| Weight | Weight Trend | Yes |
+| Weight | BMI | Yes |
+| Body Composition | Fat Mass | Yes |
+| Body Composition | Muscle Mass | Yes |
+| Body Composition | Body Water | Yes |
+| Body Composition | Bone Mass | Yes |
+| Body Composition | Visceral Fat | Yes |
+| Heart | Heart Rate | Yes |
+| Lifestyle | Weather | Yes |
+| Lifestyle | Air Quality | Yes |
+| Lifestyle | Personalized Insights | Yes |
+| Lifestyle | Steps | Yes |
+
+This confirms user-visible names, grouping, order and toggle availability. Established common screen IDs are mapped in section 6.2. The owner-confirmed picker does not alone resolve the remaining numerical pairs; unmatched labels must not be assigned by position because the recorded profiles can have different selections and ordering.
+
+The user-facing requirement to retain Weight is not, by itself, proof that every low-level firmware list writer enforces the same constraint. Likewise, the Weight-Only mode and manually disabling optional screens are not assumed to be the same wire operation.
 
 ## 7. Measurement and body-composition paths
 
@@ -443,7 +490,8 @@ The [package inventory](examples/BODY_SMART_FIRMWARE_1311_INVENTORY.json) contai
 
 - Exact per-profile visual behavior and measurement dependencies across all retained mode combinations.
 - Complete semantics of the leading `0x099C` fields and every legacy/new feature protocol compatibility choice.
-- Full mapping of Body Smart's embedded screen IDs and source values to displayed pages, including custom-content dependencies.
+- Complete mapping between the owner-confirmed menu names and Body Smart screen/app IDs, embedded IDs and source values, including custom-content dependencies.
+- Exact protocol representation and acquisition effects of the owner-confirmed Weight-Only mode.
 - Complete native session/configuration schema and service-side regional/product eligibility decisions.
 - Per-component update/install policy and all streamed-envelope details.
 - Opaque type-12 payload target/format.
