@@ -31,7 +31,7 @@ The research focuses on documenting actual protocol exchanges and distinguishing
 | Withings BPM Vision | Pairing, provisioning, regional BP classification, per-user features, signed updates, firmware memory map, Sonix controller and display graphics |
 | Withings Sleep (WSM02) | Firmware memory map, interval-data cross-reference, settings, status LED, native events, certificates and update integrity; live provisioning trace pending |
 | Withings BPM Connect | Pairing, existing-association authentication, ownership provisioning, configuration |
-| Withings Body Smart | Authentication, provisioning, user configuration, measurement-related settings |
+| Withings Body Smart | Provisioning, legacy feature lists, ordered screens, BIA processing, update paths, firmware memory map and color graphics |
 | Withings Body Scan 2 | TLS-over-BLE, provisioning and menus, measurement retrieval, signed updates, firmware revision comparisons, memory maps and display graphics |
 
 Protocol behavior may vary by device model, firmware version, and configuration.
@@ -144,6 +144,7 @@ The device's internal queue-pointer implementation has not been established.
 | BeamO | [Protocol, provisioning and firmware](docs/BEAMO.md) | 781 |
 | BPM Vision | [Protocol, provisioning and firmware](docs/BPM_VISION.md) | 221 |
 | Sleep (WSM02) | [Protocol, configuration and firmware](docs/SLEEP.md) | 6201 |
+| Body Smart | [Protocol, provisioning and firmware](docs/BODY_SMART.md) | 1311 |
 
 Each reference groups the device’s setup, configuration and firmware findings in one place. Graphics catalogs distinguish glyph masks from confirmed color rendering; firmware capabilities do not establish availability on every retail unit or user profile.
 
@@ -204,6 +205,20 @@ Firmware and protocol coverage includes:
 
 [View the complete graphics sheet](docs/images/body-scan-2/glyphs-complete.png) · [View firmware revision history](docs/BODY_SCAN_2.md#firmware-revision-history) · [View memory map](docs/BODY_SCAN_2.md#firmware-package-and-memory-map)
 
+
+### Body Smart: protocol, provisioning and firmware
+
+[Body Smart firmware 1311](docs/BODY_SMART.md) combines captured setup behavior with the firmware component/memory map, authentication, retained feature profiles, ordered screens, local composition processing, update paths and display assets.
+
+Coverage includes:
+
+- The **legacy `0x0987` feature-list transfer** used after rejected `0x09C3` attempts, with seven supported profile IDs and target-specific storage.
+- Decoded 18-byte screen records, screen capability/version negotiation and separate custom-content transfers.
+- MAX30009 acquisition, BIA error/retry handling and high-level composition outputs; proprietary equations and calibration contents are omitted.
+- Device-proof signing, certificate roles, older streaming updates and native integrity checks, with their limits stated explicitly.
+- **93 graphics/font tables**, **423 nonempty glyphs** and **89 reconstructed color images**, using a 16-color RGB444 palette.
+
+[View color illustrations](docs/images/body-smart/color-composites-1.png) · [More color illustrations](docs/images/body-smart/color-composites-2.png) · [View memory map](docs/BODY_SMART.md#2-package-and-memory-map) · [View feature protocol](docs/BODY_SMART.md#5-feature-configuration-and-retained-profiles)
 
 ### Sleep: protocol, configuration and firmware
 

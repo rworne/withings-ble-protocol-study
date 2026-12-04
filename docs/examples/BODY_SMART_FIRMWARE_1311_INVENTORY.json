@@ -1,0 +1,47 @@
+{
+  "model": "WBS13",
+  "firmware": 1311,
+  "size": 1213984,
+  "sha256": "e9a98ceb50f18b5dc2e439296b6133fec9f33ae5362785763da232b9e92b6217",
+  "main_file_offset": 88,
+  "main_runtime_base": 134250496,
+  "components": [
+    {
+      "type": 1,
+      "attributes": 16,
+      "offset": 88,
+      "length": 665680,
+      "crc32": "5B40B042",
+      "version": 1311,
+      "crc_matches": true
+    },
+    {
+      "type": 4,
+      "attributes": 16,
+      "offset": 665768,
+      "length": 32768,
+      "crc32": "227FB5E4",
+      "version": 2,
+      "crc_matches": true
+    },
+    {
+      "type": 12,
+      "attributes": 16,
+      "offset": 698536,
+      "length": 78052,
+      "crc32": "BDE7C6D0",
+      "version": 17694977,
+      "crc_matches": true
+    },
+    {
+      "type": 13,
+      "attributes": 16,
+      "offset": 776588,
+      "length": 437396,
+      "crc32": "2ABEEC19",
+      "version": 0,
+      "crc_matches": true
+    }
+  ],
+  "header_crc_matches": true
+}
