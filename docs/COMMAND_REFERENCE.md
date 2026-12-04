@@ -2,7 +2,7 @@
 
 > **Project:** `withings-ble-protocol-study`  
 > **Status:** Independent research notes; incomplete, model/firmware-dependent  
-> **Updated:** 2026-10-26  
+> **Updated:** 2026-12-04\
 > **Companion:** [Protocol research report](PROTOCOL.md)
 
 This reference is a **developer lookup table**, not an official protocol specification. It summarizes the provided BLE capture analysis, provisioning experiments, and BeamO Explorer source. Command meanings are **context-specific**: a command number and a TLV number occupy separate namespaces. No identifying data, device keys, passwords, or personal measurements are reproduced here.
@@ -95,14 +95,16 @@ This encodes inventory command `0x010F` with TLV `0x0114 = 01 00`.
 | `0x011A` | Host → device | Language configuration | Captured |
 | `0x0128` | Host ↔ device | Existing-association challenge/response | Offline verified / implemented; see §3 |
 | `0x0134` | Host → device | Association / owner key installation | Tested; sensitive payload |
+| `0x014D` | Host ↔ device | Get BP classification region | BPM Vision 221 firmware; see §4 |
+| `0x014E` | Host → device | Set BP classification region | BPM Vision 221 firmware; accepts 0/1 |
 | `0x0147` | Host ↔ device | Fetch current pending binary signal | Implemented; see §6 |
 | `0x0148` | Host ↔ device | Acknowledge signal; advance pending queue | Implemented; see §6 |
 | `0x0501` | Host ↔ device | Set time | External; not characterized here |
 | `0x0502` | Host ↔ device | Clock drift information | External; not characterized here |
-| `0x050C` | Host → device | Configure enabled display screens | Captured on Body Smart; partially decoded |
-| `0x050D` | Host ↔ device | Query display-screen configuration | Captured on Body Smart; response layout unresolved |
-| `0x09B2` | Host ↔ device | Initial-setup challenge/negotiation | Captured; cryptographic role unresolved |
-| `0x09C1` | Host ↔ device | Initial-setup negotiation continuation | Captured; semantics unresolved |
+| `0x050C` | Host → device | Configure ordered display screens | Body Smart partially decoded; BS2 structured records decoded |
+| `0x050D` | Host ↔ device | Query screen capability/protocol | Body Smart partially decoded; BS2 count/version decoded |
+| `0x09B2` | Host ↔ device | Device challenge/proof | Ed25519 construction established on BS2, BeamO and BPM Vision; see §3 |
+| `0x09C1` | Host ↔ device | Secure-update negotiation | Mode and length-prefixed fresh challenge; see §3 |
 | `0x09C3` | Host → device | Secondary target-specific settings | Captured / tested; see §4 |
 
 **Do not infer direction or precise payload structure from the name alone.** For commands not expanded below, consult the full report and original captures.
@@ -215,17 +217,38 @@ Both errors were returned promptly. The official application remained on its con
 
 A later connection in the longer BPM Connect capture successfully completed provisioning without a visible repeat of this `0x0128` exchange on that connection.
 
-### `0x09B2` / `0x09C1` — initial provisioning negotiation
+### `0x09B2` / `0x09C1` — device proof and secure-update negotiation
 
-| Exchange | TLV | Observed structure | Status |
-|---|---|---|---|
-| `0x09B2` request | `0x09C2` | Byte `0x20` + 32 fresh nonce bytes | Captured |
-| `0x09B2` response | `0x09C3` | Host challenge echo and device-generated material | Captured; exact semantics unresolved |
-| `0x09B2` response | `0x09C4` | 64-byte opaque field | Captured; purpose unresolved |
-| `0x09C1` response | `0x0961` | Observed byte `01` | Captured; meaning unresolved |
-| `0x09C1` response | `0x09D3` | 32 opaque bytes | Captured; purpose unresolved |
+The firmware-backed device-proof paths on Body Scan 2, BeamO and BPM Vision use **Ed25519 over `host_challenge || device_random_32`**, with signing material read from persistent record `0x012C`. This persistent record is not wire TLV `0x012C`. The individual device's private signing material is not supplied by the distributed firmware image.
 
-The official BPM Vision Wi-Fi setup capture included three `0x09B2` stages; the working independent BLE-only path used two. **These are not `0x0128` exchanges.** Avoid asserting a cryptographic primitive for the opaque fields without proof.
+For the 32-byte host-challenge form:
+
+| TLV | Value layout | Value length |
+|---|---|---:|
+| `0x09C2`, request | `20` followed by 32 host-challenge bytes | 33 |
+| `0x09C3`, response | Host length + host bytes + device length + 32 device bytes + four-byte metadata | 70 |
+| `0x09C4`, response | `40` followed by 64 signature bytes | 65 |
+| `0x0100`, response | Empty completion marker | 0 |
+
+Prefixes `20` and `40` above are hexadecimal length bytes. Neither the prefixes nor the four-byte metadata belong to the identified signed message. Including TLV headers, the complete response payload is 147 bytes; the five-byte WPP header makes a **152-byte frame**. The metadata value `0x00000807` is identified in these response paths; its complete interpretation remains unresolved. Do not conflate the metadata field with an upstream method identifier merely because their numeric values match.
+
+The completion marker is a TLV inside `0x09B2`, not command `0x0100`. Likewise, response TLV `0x09C3` is not feature-configuration command `0x09C3`.
+
+`0x09C1` is a **secure firmware-update negotiation**, separate from device proof. Its identified response carries TLV `0x0961` with observed byte `01`, and TLV `0x09D3` containing a length byte `20` plus a 32-byte fresh update challenge (**33 value bytes**). The full semantics of every mode/status value are not established.
+
+### Firmware approval: distinct from device proof
+
+The identified newer update verifiers on Body Scan 2, BeamO and BPM Vision verify a 64-byte Ed25519 signature over:
+
+```text
+firmware_sha512_binary_64 || device_mac_binary_6 || fresh_update_challenge_32
+```
+
+This is a **102-byte message**, not the firmware file or its hexadecimal hash text. The embedded public update-verification key has a different role from the device's private proof-signing material and the BLE TLS access credential. A valid file checksum alone does not establish approval, and an approval from another device/challenge does not authorize the new context. Firmware download negotiation and image installation remain distinct stages.
+
+This is model/firmware-specific evidence, not a declaration that all older Withings devices use this mechanism. Body Smart's observed error response below remains a separate finding. See the consolidated [Body Scan 2](BODY_SCAN_2.md), [BeamO](BEAMO.md) and [BPM Vision](BPM_VISION.md) references for evidence, address maps and limits. Secrets and identifying message contents are omitted.
+
+The documented BPM Vision Wi-Fi setup includes three `0x09B2` stages; the independent BLE-only path used two. These are not `0x0128` existing-association exchanges. The reason for every repeat is not established.
 
 ---
 
@@ -335,7 +358,7 @@ Target selection can span WPP frames. Preserve the current target across frames 
 | TLV | Length | Interpretation | Evidence |
 |---|---:|---|---|
 | `0x0145` | 4 | Target ID, BE `uint32`; `0` Guest on BeamO firmware 781; nonzero per-user; other models require verification | Captured / tested |
-| `0x09D5` | 12 | Eight `00` bytes + BE `uint16` feature ID + BE `uint16` value | Captured / tested |
+| `0x09D5` | 12 | Two leading BE32 fields (zero in documented examples), BE16 feature ID, BE16 value | Captured / firmware-backed; leading-field semantics unresolved |
 | `0x0100` | 0 | Marker/status | Captured |
 
 **Constructed encoding example (not from a capture):** set feature 27 (`0x001B`) to 1 for target 0 (Guest in the inspected BeamO path):
@@ -348,11 +371,11 @@ Target selection can span WPP frames. Preserve the current target across frames 
 
 `0x0018` is the 24-byte TLV payload length (8 + 16). This example illustrates the observed field encoding; it does **not** claim that one command alone enables a device feature. Primary `ind.ft`, any per-user JSON feature lists, and secondary target-specific values are distinct layers. The analyzed BeamO session JSON has no named-user `ft` fields; effective profile tags arrive later over WPP.
 
-### BeamO feature IDs resolved from app and firmware analysis
+### BeamO feature IDs and firmware behavior
 
-The app's `FeatureID.name` lookup identifies the following codes. Names establish intended labels; firmware traces and owner observations establish behavior separately.
+The following feature labels and device behaviors are distinguished: a label alone does not establish retention, activation or eligibility.
 
-| ID | App name | BeamO qualification |
+| ID | Feature label | BeamO qualification |
 |---|---|---|
 | 3 / 15 | SpO2 Non-Medical / SpO2 Medical | Tag 3 takes precedence when present; otherwise tag 15 is checked |
 | 4 / 27 | ECG SW1 / ECG SW2 | Legacy/newer ECG algorithm paths; activation precedence differs by consumer |
@@ -367,8 +390,21 @@ The app's `FeatureID.name` lookup identifies the following codes. Names establis
 
 Firmware 781's inspected per-profile filter accepts only **3, 12, 15, 27, 49, 80, 81 and 82**. An acknowledgment does not prove that unsupported IDs were retained. A selected user's missing tag does not inherit Guest's value; missing and explicitly off are distinct states. The device-level `body.ind.ft` list is not a proven firmware default/override mechanism.
 
-See [BeamO US/EU provisioning](BEAMO_US_EU_PROVISIONING.md) for capture comparisons, profile-specific settings, precedence rules, firmware addresses and evidence limitations.
+See [BeamO consolidated reference](BEAMO.md) for capture comparisons, profile-specific settings, precedence rules, firmware addresses and evidence limitations.
 
+
+### BPM Vision feature-profile qualification
+
+Firmware 221 accepts profile tags **12, 27, 95, 96 and 97**. ECG selection can still check legacy tag 4 before fallback 80; a consumer checking a tag does not prove the profile writer accepts it. The documented target-0 transfer contained a target and completion marker, with **no `0x09D5` feature entries**. Do not infer that the session indicator list `57, 83, 84, 85, 106, 107` was sent as device-profile tags. See [BPM Vision provisioning](BPM_VISION.md).
+
+### BPM Vision: classification-region commands
+
+| Command | Direction | Purpose |
+|---|---|---|
+| `0x014D` | Host ↔ device | Get stored BP classification region |
+| `0x014E` | Host → device | Set BP classification region; accepts 0 (EU) or 1 (US) |
+
+These handler meanings are firmware-established for BPM Vision 221; a standalone exchange is not demonstrated by the documented setup capture. The setting is persistent record `0x011F`, not wire TLV `0x011F`. Session JSON `body.ind.mcr` can update the same selection. Wi-Fi country and locale are separate settings, and this selection is not an ECG/Afib entitlement or demonstrated retail-market unlock. Full details: [BPM Vision](BPM_VISION.md#7-blood-pressure-classification-region).
 
 ### `0x050C` / `0x050D` — display-screen configuration
 
@@ -409,6 +445,24 @@ These observations are specific to the investigated Body Smart
 configuration and should not be assumed to apply identically
 to other device families.
 
+### Body Scan 2: decoded screen protocol version 1
+
+Do not project the Body Smart uncertainties above onto the separately decoded BS2 path. Its `0x050D` capability response carries `0x0206 = BE32(16)` (maximum screen count) and `0x0961 = u8(1)` (screen protocol version). Here TLV `0x0961` has screen-negotiation context, distinct from its update-negotiation use.
+
+For structured `0x050C` transfers, each repeated `0x0516` has 18 value bytes:
+
+| Value offset | Width | Field |
+|---:|---:|---|
+| 0 | 4 | Screen/app identifier, BE32 |
+| 4 | 4 | Target user identifier, BE32 |
+| 8 | 4 | Start timestamp, BE32 |
+| 12 | 4 | End timestamp, BE32 |
+| 16 | 1 | Embedded screen identifier |
+| 17 | 1 | Screen source |
+
+Optional absent start/end dates become zero in the structured builder. The screen-list order is meaningful. A synchronized later connection may omit this transfer. Screen-list provisioning and feature configuration are different operations; a listed screen alone does not establish authorization to use its measurement. See [BS2 menu provisioning](BODY_SCAN_2.md#structured-menu-records-and-replacement) for replacement behavior, identifiers and custom-content details.
+
+
 ### Captured setup order (representative; not universal)
 
 ```text
@@ -429,6 +483,7 @@ authenticated WPP exchanges. Similar provisioning stages
 do not imply identical command ordering or payload encoding.
 
 The independent provisioning experiment did **not** transmit Wi-Fi provisioning messages or communicate with vendor servers.
+
 
 ## 5. Stored numeric measurements: `0x010F`
 
@@ -542,7 +597,7 @@ External independent documentation describes **command `0x0100`** containing **T
 
 These codes are **externally documented**, not established here as exhaustive or universally applicable. Preserve the original error bytes and command context.
 
-**Open questions:** cryptographic interpretation of `0x09B2` / `0x09C1`; exact per-device identity subfield offsets; some provisioning completion commands; additional signal descriptors; the internal FIFO pointer representation; whether ACK deletes or only marks recordings; arbitrary-ID historical retrieval; meanings of unknown feature IDs and Wi-Fi status bytes.
+**Open questions:** complete device-proof metadata and service validation policies; exact per-device identity subfield offsets; some provisioning completion commands; additional signal descriptors; the internal FIFO pointer representation; whether ACK deletes or only marks recordings; arbitrary-ID historical retrieval; meanings of unknown feature IDs and Wi-Fi status bytes.
 
 Additional unresolved areas include the complete binary layout of Body Smart display configuration (`0x050C`), the mapping of screen identifiers to user-visible screens, cross-device session-configuration serialization, and Body Scan 2 certificate trust-policy requirements.
 
