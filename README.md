@@ -30,7 +30,7 @@ The research focuses on documenting actual protocol exchanges and distinguishing
 | Withings BeamO | Authentication, regional provisioning, ECG/stethoscope retrieval, signed updates, firmware memory map, graphics and hidden-menu findings |
 | Withings BPM Vision | Pairing, provisioning, regional BP classification, per-user features, signed updates, firmware memory map, Sonix controller and display graphics |
 | Withings Sleep (WSM02) | Firmware memory map, interval-data cross-reference, settings, status LED, native events, certificates and update integrity; live provisioning trace pending |
-| Withings BPM Connect | Pairing, existing-association authentication, ownership provisioning, configuration |
+| Withings BPM Connect | Pairing, ownership provisioning, diagnostic export, regional BP classification, signed firmware and component memory map |
 | Withings Body Smart | Provisioning, legacy feature lists, ordered screens, BIA processing, update paths, firmware memory map and color graphics |
 | Withings Body Scan 2 | TLS-over-BLE, provisioning and menus, measurement retrieval, signed updates, firmware revision comparisons, memory maps and display graphics |
 
@@ -94,6 +94,11 @@ Analysis of captured provisioning traffic established that the four-byte identif
 
 The detailed binary structures are documented in `docs/COMMAND_REFERENCE.md`.
 
+### BPM Connect reference
+
+[BPM Connect firmware 1501](docs/BPM_CONNECT.md) covers the completed BLE setup sequence, failed existing-association exchanges, diagnostic database export, session configuration, blood-pressure classification tables and component memory map. Independent verification confirms its older firmware package is Ed25519-signed; the newer challenge-bound update flow is not assumed.
+
+
 ### Measurement Retrieval
 
 Stored measurement records can be retrieved and decoded through the WPP interface.
@@ -143,6 +148,7 @@ The device's internal queue-pointer implementation has not been established.
 | Body Scan 2 | [Protocol, provisioning, menus and firmware](docs/BODY_SCAN_2.md) | Revision-specific findings identified in the reference |
 | BeamO | [Protocol, provisioning and firmware](docs/BEAMO.md) | 781 |
 | BPM Vision | [Protocol, provisioning and firmware](docs/BPM_VISION.md) | 221 |
+| BPM Connect | [Protocol, provisioning and firmware](docs/BPM_CONNECT.md) | 1501 |
 | Sleep (WSM02) | [Protocol, configuration and firmware](docs/SLEEP.md) | 6201 |
 | Body Smart | [Protocol, provisioning and firmware](docs/BODY_SMART.md) | 1311 |
 

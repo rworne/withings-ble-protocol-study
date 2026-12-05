@@ -76,7 +76,7 @@ This encodes inventory command `0x010F` with TLV `0x0114 = 01 00`.
 
 | Command | Direction / role | Description | Evidence / caution |
 |---|---|---|---|
-| `0x0100` | Device → host | General WPP error response | External; see §7 |
+| `0x0100` | Device → host | General WPP error response | Live BeamO −3 response; other codes require context; see §8 |
 | `0x0101` | Host ↔ device | Probe / identification | Captured; identity payload varies |
 | `0x0102` | Host ↔ device | Wi-Fi network scan | Captured; **documentation only** |
 | `0x0103` | Host ↔ device | Wi-Fi credentials / result | Captured; **documentation only** |
@@ -86,12 +86,12 @@ This encodes inventory command `0x010F` with TLV `0x0114 = 01 00`.
 | `0x0109` | Host ↔ device | Post-Wi-Fi operation | Captured, unresolved |
 | `0x010D` | Host → device | Primary configuration JSON | Captured / tested; see §4 |
 | `0x010F` | Host ↔ device | Stored numeric measurement inventory | Implemented; see §5 |
-| `0x0110` | Host ↔ device | Provisioning completion stage | Captured; sequence model-dependent |
+| `0x0110` | Host ↔ device | Disconnect | Captured / firmware; not interchangeable with setup-OK 0x0113 |
 | `0x0111` | Host ↔ device | Connection reason | Captured / external |
-| `0x0112` | Host ↔ device | Setup/settings stage | Captured, partially decoded |
+| `0x0112` | Host ↔ device | User-unit/settings operation | BeamO parser reads TLV 0x0119; other model stages remain context-dependent |
 | `0x0113` | Host ↔ device | Setup completion/acknowledgment | Captured / external |
-| `0x0116` | Host ↔ device | Additional measurement-related operation | Earlier investigation; **not** interchangeable with TLV `0x0116` |
-| `0x0118` | Host ↔ device | Additional data-transfer operation | Captured, partially decoded |
+| `0x0116` | Unverified command role | External dictionaries call this DBLIB dump | No successful standalone exchange established here; not session TLV 0x0116 or verified export command 0x0118 |
+| `0x0118` | Host ↔ device | Diagnostic database/raw/log export | Live BeamO and BS2; see diagnostic section below |
 | `0x011A` | Host → device | Language configuration | Captured |
 | `0x0128` | Host ↔ device | Existing-association challenge/response | Offline verified / implemented; see §3 |
 | `0x0134` | Host → device | Association / owner key installation | Tested; sensitive payload |
@@ -106,6 +106,29 @@ This encodes inventory command `0x010F` with TLV `0x0114 = 01 00`.
 | `0x09B2` | Host ↔ device | Device challenge/proof | Ed25519 construction established on BS2, BeamO and BPM Vision; see §3 |
 | `0x09C1` | Host ↔ device | Secure-update negotiation | Mode and length-prefixed fresh challenge; see §3 |
 | `0x09C3` | Host → device | Secondary target-specific settings | Captured / tested; see §4 |
+
+### Additional indexed operations
+
+| Command | Direction / role | Description | Evidence / caution |
+|---|---|---|---|
+| `0x0117` | Host → device | Set persistent debug category mask | BeamO 781 / BS2 1831 firmware; BPM Connect 1501 capture; not measurement TLV 0x0117 |
+| `0x0135` | Host ↔ device | Diagnostic raw-data acknowledgment | BeamO handler; may advance sent state under compatibility conditions |
+| `0x0144` | Host ↔ device | Get locale information | Registered BeamO handler; not waveform-chunk TLV 0x0144 |
+| `0x0151` | Host → device | Reboot | Registered BeamO / BS2 update path; state-changing |
+| `0x0155` | Host ↔ device | MTU exchange | Registered BeamO handler; payload not expanded here |
+| `0x0156` | Host → device | WUP device setting | Registered BeamO name; complete semantics unresolved |
+| `0x0157` | Host ↔ device | Raw-data operation | Registered BeamO handler; not equivalent to interactive shell |
+| `0x0808` | Host ↔ Sleep | Timestamp-selected interval retrieval | Sleep firmware: timestamp/count request and interval reply |
+| `0x080A` | Sleep → host in inspected path | General-setting response | Reply ID used by Sleep 0x080B handler; not universal request echo |
+| `0x080B` | Host → Sleep | General Sleep setting | Byte argument stored in record 0x007A; bit meanings unresolved |
+| `0x0967` | Host ↔ device | Firmware availability / transfer-position negotiation | Firmware-established modern update path |
+| `0x0968` | Host ↔ device | Firmware chunk transfer/progress | Firmware-established modern update path |
+| `0x0987` | Host → Body Smart | Legacy per-target feature-list transfer | Body Smart 1311: 0x0145 target, 0x099C entries, 0x0100 finish |
+| `0x098B` | Host → device | Bootstrap redirect | Registered BeamO handler; sensitive configuration operation |
+| `0x098C` | Host → device | Bootstrap reboot | Registered BeamO handler; state-changing |
+| `0x0997` | Host ↔ device | Gateway MAC retrieval | Registered BeamO handler; not necessarily device MAC |
+| `0x09BF` | Host → BS2 before TLS | TLS/account-context selection | Mode 0x0961 and context 0x0207; precedes encrypted WPP |
+| `0x09C2` | Host → device | Secure-update approval submission | BS2 0x09D4 approval structure; separate from proof request TLV 0x09C2 |
 
 **Do not infer direction or precise payload structure from the name alone.** For commands not expanded below, consult the full report and original captures.
 
@@ -568,6 +591,95 @@ The signal `0x0116` parent ID (offset 19) matches the numeric inventory `0x0116`
 
 The waveform illustrations in the repository were generated from recovered recordings. The examples are for **binary format demonstration**, not medical interpretation. Other descriptors remain possible.
 
+### Diagnostic export and debug configuration: `0x0117`, `0x0118`, `0x0135`
+
+**Evidence:** live diagnostic export on BeamO 781 and Body Scan 2; BeamO 781 and BS2 1831 handler analysis. The BS2 firmware version for the live captures was not independently read from the supplied transfer log. A live export does not demonstrate an interactive console or every possible debug-mask setting.
+
+| Command | Role | Side effects / scope |
+|---|---|---|
+| `0x0117` | Set debug category mask from TLV `0x011E` | Persistent configuration write; replaces rather than automatically ORs/restores the mask |
+| `0x0118` | Export selected diagnostic categories | Database, raw data and logs selected by existing mask; request `0x0962` explicitly controls raw read mode |
+| `0x0135` | Diagnostic/raw-data acknowledgment | BeamO handler can update sent position depending on application context/version and mask; not required for read-all export |
+
+**Namespaces:** command `0x0117` is not numeric-measurement TLV `0x0117`. Diagnostic TLV `0x011F` is not persistent classification-region record `0x011F`. Command `0x0135` is not association-credential TLV `0x0135`. Dictionary names such as `DBLIB_DUMP` attached to command `0x0116` do not establish a handler on these devices; the verified database path is command `0x0118`.
+
+#### Request and reply structures
+
+| TLV | Value layout | Context |
+|---|---|---|
+| `0x011E` | BE uint32 mask | Debug-mask write via command `0x0117` |
+| `0x0962` | BE uint32 read mode | Export request `0x0118`; omitted input defaults to mode 1 in inspected handlers |
+| `0x011F` | BE uint32 category, BE uint32 announced value (8 bytes total) | Category header within export responses |
+| `0x011D` | Length byte `N`, followed by exactly `N` bytes | Diagnostic chunk; commonly 65 value bytes carrying 64 payload bytes |
+| `0x0100` | Empty value | Overall export completion in the complete BeamO transfer |
+| `0x0110` | BE uint16 rejected command, signed BE int32 error | General error, usually inside command `0x0100` |
+
+For the debug mask, `0x01` selects database export, `0x02` log export, and `0x10` raw data. The observed mask `0x13` selects all three. A command acknowledgment is not evidence that all requested data or every settings bit was applied. Reading an existing mask and restoring it are separate operations; do not silently replace it merely to test command support.
+
+Raw read modes: 0 = **all**, 1 = **not sent**, 2 = **from oldest**. A timestamp-related path is also present, but its complete request encoding is not assigned here. Read-all dumps without advancing the recording FIFO pointer; it is not the pending-head/acknowledge sequence used by `0x0147` / `0x0148`. Avoid applying this guarantee to every other read mode or to command `0x0135`.
+
+Constructed, non-identifying examples (not claimed as verbatim captured packets):
+
+```hex
+# 0x0118 export, explicit read-all mode 0
+01 01 18 00 08  09 62 00 04 00 00 00 00
+
+# 0x0117 set persistent mask to database only (configuration change)
+01 01 17 00 08  01 1E 00 04 00 00 00 01
+
+# Synthetic category-3 header announcing 256 bytes
+01 01 18 00 0C  01 1F 00 08 00 00 00 03 00 00 01 00
+
+# Empty completion TLV inside command 0x0118
+01 01 18 00 04  01 00 00 00
+```
+
+#### Category lengths and completion
+
+| Category | Identified content | Announced-value interpretation |
+|---|---|---|
+| 3 | Database export, including generated diagnostic records | Matches exact received database byte count in the examined exports |
+| 5 | Raw recording data | Announced byte count; zero is possible |
+| 7 | Log stream | Not universally a byte count: examined BeamO header value 5 accompanied 1,455 payload bytes |
+
+Keep category state across WPP frames, and accept multiple TLVs per frame. Check `N == value_length - 1` for every chunk. Keep TLS records, BLE fragments, WPP frames and logical categories separate. Completion of category 3 can be established by its announced byte count even if a subsequent category times out. Do not call the entire export complete until the overall marker arrives. Do not discard a complete database merely because later raw data are incomplete.
+
+Observed results, with contents omitted:
+
+- BeamO: 5,810 database bytes; zero raw-data bytes; 1,455 log bytes; overall completion received.
+- BPM Connect 1501: category 3 announced and transferred 4,112 database bytes during completed setup, followed by an export terminator. The request used TLV `0x0978` with four zero bytes; this is not the `0x0962` read-mode tag. Its exact semantics remain unresolved. See [BPM Connect](BPM_CONNECT.md#4-diagnostic-database-export).
+- BS2: 11,295 database bytes, fully parsed into 107 records; subsequent category-5 header announced 1,618,557 bytes. Two interrupted transfers received 1,120,512 and 1,008,768 raw bytes. The shorter raw segment was an exact prefix of the longer. The stored database records matched; generated runtime entries changed between connections.
+
+These BS2 transfers demonstrate working diagnostic export, not a stalled database, pointer advancement, or full raw-data completion.
+
+#### Inner database encoding
+
+The database payload uses **little-endian** `record_id:u16 | length:u16 | value[length]`, despite WPP/TLV headers and category headers being big-endian. Eight-byte section separators begin with `0xFFFF`; remaining separator fields are not assigned here. Preserve duplicate IDs and section order. Do not guess fixed physical bank addresses from section numbers.
+
+The final section is generated by registered export callbacks rather than copied from another stored flash bank. Runtime counters, scheduler state and storage-usage summaries can therefore change without persistent settings changing. See [the sanitized BeamO inventory](BEAMO_DATABASE_INVENTORY.md) for record structures and per-record evidence.
+
+Raw exports may contain device secrets, account association keys, advertiser keys, bonding data, identities and health information. Public examples must redact those values and derived encodings. A record absent at top level is not proof that every nested structure is free of sensitive material.
+
+### Candidate BLE-shell commands: support is device-specific
+
+External command dictionaries identify `0x096D` as BLE shell, `0x096E` as BLE-shell challenge, and `0x0977` as a challenge TLV. Their complete payload layouts are not established here.
+
+- **BeamO:** after successful identity verification, empty `0x096E` and `0x096D` requests each returned general error **−3**. Those IDs are unknown in the tested state.
+- **BS2:** neither ID was identified in the inspected firmware-1831 WPP-lite registration table. A live result for these two requests has not been supplied, so runtime rejection is not claimed.
+- A firmware occurrence of **TLV** `0x096E` in firmware-info processing is not a handler for **command** `0x096E`.
+
+Diagnostic export is not a console. A serial shell, a component-specific forwarded shell command, or shell-related strings likewise do not establish a general BLE-to-shell bridge. No successful interactive WPP console is documented on these two models.
+
+### Additional cross-device commands and evidence limits
+
+Body Smart 1311 uses legacy command `0x0987`: target TLV `0x0145` (four bytes), repeated `0x099C` entries (ten bytes: two BE32 fields of unresolved meaning, then retained BE16 feature ID), and empty `0x0100` finish marker. This stores presence lists, not the newer `0x09C3` / twelve-byte `0x09D5` tag/value form. See [Body Smart](BODY_SMART.md#5-feature-configuration-and-retained-profiles).
+
+Sleep firmware handles `0x0808` timestamp/count-selected intervals and `0x080B` general settings. The latter extracts a byte, writes persistent record `0x007A`, and replies using command `0x080A` in the inspected path. Do not equate these settings with Sound Sensor or Increase Sensitivity without a verified field mapping. External dictionaries naming `0x080A` LED control do not override the identified response context. See [Sleep](SLEEP.md#52-identified-sleep-specific-operations).
+
+For BS2, `0x09BF` account-context selection precedes TLS on characteristic `00000005-0000-5749-5448-494e47530000`; the host is TLS server and scale TLS client. WPP runs inside TLS after negotiation. The context is `account:<SYNTHETIC_ACCOUNT_ID>`, encoded as a length-prefixed string in TLV `0x0207`, accompanied by one-byte mode TLV `0x0961` with value 1. This is not the later device-signing proof. See [BS2 transport](BODY_SCAN_2.md#ble-transport-and-wpp-framing).
+
+Other registered BeamO names are listed in the command index with conservative labels. Registration proves a handler exists in the inspected build, not that every payload or entitlement is understood. Firmware availability (`0x0967`), chunks (`0x0968`), secure approval (`0x09C2`) and device proof (`0x09B2`) are different operations; consult the device references for verified structures. External SPI-flash dictionary commands are not promoted to device-supported commands without handler or live evidence.
+
 ## 7. Wi-Fi (capture documentation only)
 
 These messages were observed in official-app setup captures; they are **not used by the independent BLE-only provisioning runner**.
@@ -595,7 +707,7 @@ External independent documentation describes **command `0x0100`** containing **T
 | `-8` | Invalid arguments |
 | `-9` | Arguments not set |
 
-These codes are **externally documented**, not established here as exhaustive or universally applicable. Preserve the original error bytes and command context.
+The general-error layout and **−3 unknown/unsupported command** result are now live-observed on BeamO for 0x096D/0x096E. The remaining descriptions derive from external references and are not established as exhaustive or universally applicable. Preserve the original error bytes and command context.
 
 **Open questions:** complete device-proof metadata and service validation policies; exact per-device identity subfield offsets; some provisioning completion commands; additional signal descriptors; the internal FIFO pointer representation; whether ACK deletes or only marks recordings; arbitrary-ID historical retrieval; meanings of unknown feature IDs and Wi-Fi status bytes.
 
