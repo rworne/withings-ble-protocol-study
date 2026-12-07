@@ -668,7 +668,7 @@ External command dictionaries identify `0x096D` as BLE shell, `0x096E` as BLE-sh
 - **BS2:** neither ID was identified in the inspected firmware-1831 WPP-lite registration table. A live result for these two requests has not been supplied, so runtime rejection is not claimed.
 - A firmware occurrence of **TLV** `0x096E` in firmware-info processing is not a handler for **command** `0x096E`.
 
-Diagnostic export is not a console. A serial shell, a component-specific forwarded shell command, or shell-related strings likewise do not establish a general BLE-to-shell bridge. No successful interactive WPP console is documented on these two models.
+Diagnostic export is not a console. A serial shell, a component-specific forwarded shell command, or shell-related strings likewise do not establish a general BLE-to-shell bridge. No successful interactive WPP console is documented on these two models. Interactive **local serial** shells are now confirmed on Body Scan 2 and BeamO; BPM Vision has confirmed serial debug output only. See [USB-C serial debug interface](USB_C_DEBUG_INTERFACE.md) for the wiring schematic and evidence limits. These local results do not change the WPP-console finding.
 
 ### Additional cross-device commands and evidence limits
 
@@ -723,3 +723,10 @@ Additional unresolved areas include the complete binary layout of Body Smart dis
 - Treat `0x0148` as state-changing and potentially irreversible from the perspective of pending synchronization.
 
 See [PROTOCOL.md](PROTOCOL.md) for the full experimental narrative, caveats, and reproduction roadmap. This project is independent educational research; it is not affiliated with Withings, does not defeat encryption, and is provided without warranty. Released code is under the repository's MIT license.
+
+
+## BS2 response framing and unit operations
+
+The [BS2 configuration-response table](PROTOCOL.md#bs2-configuration-responses-and-completion-framing) adds firmware-1831 acknowledgment shapes for `0x0104`, `0x0109`, `0x010D`, `0x011A`, `0x0134`, `0x050D`, `0x09C3`, `0x050C`, `0x0112` and `0x0113`. In particular, five-byte header-only replies and nine-byte replies containing an empty `0x0100` TLV are distinct. Feature and menu transfers retain state across WPP frames until their logical end marker.
+
+For unit command `0x0112`, TLV `0x0119` is six bytes: operation `u8`, status `i8`, category `BE16`, unit code `BE16`. The linked protocol section records accepted categories/codes and contextual error statuses. Empty request command `0x0131` remains unresolved; no correct successful response is claimed.

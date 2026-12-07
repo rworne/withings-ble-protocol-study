@@ -1776,7 +1776,11 @@ The artwork remains the property of its respective rights holder. No firmware bi
 
 ## Serial debug interface
 
-A serial debug interface is present. Its physical location and usage on the production scale are currently under investigation. Connection details and access instructions are intentionally deferred until confirmed.
+Local hardware testing now confirms readable serial debug output and an interactive `shell>` prompt through the USB-C connector. Continuity testing on the detached daughterboard maps `DBG_RX` to USB D+ (A6/B6), `DBG_TX` to D− (A7/B7), and GND to A1/B1. TP105 connects to both SBU contacts, which are tied together on the tested daughterboard.
+
+The working external arrangement uses a 3.3 V TTL UART adapter, common ground, adapter TXD to D+, adapter RXD to D−, and a verified 3.3 V supply through a **10 kΩ resistor** to SBU1. VBUS is left unconnected. Terminal settings are **1,000,000 baud, 8N1, flow control off**. The exact mainboard name and detection logic of TP105 remain unresolved; these observations do not establish a universal bootloader unlock sequence.
+
+See [USB-C serial debug interface](USB_C_DEBUG_INTERFACE.md) for the schematic, wiring precautions, and device-specific confirmation limits. A firmware shell prompt is not evidence of a Linux root account. No secrets or credential extraction procedures are included.
 
 ## Completion, limitations and remaining questions
 

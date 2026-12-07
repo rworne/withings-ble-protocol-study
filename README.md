@@ -74,6 +74,10 @@ The complete certificate validation policy and requirements for independent init
 
 See [Body Scan 2 TLS Authentication](docs/BODY_SCAN_2.md).
 
+### Local USB-C debug interface
+
+Hardware testing confirmed interactive serial debug shells on **Body Scan 2 and BeamO**, and **debug output only on BPM Vision**. The [USB-C serial debug guide](docs/USB_C_DEBUG_INTERFACE.md) includes a wiring schematic, the measured BS2 contact mapping, and terminal settings. This local TTL UART interface uses USB data contacts; it is separate from diagnostic export over WPP.
+
 ### Device Provisioning
 
 The investigation documents observed commands for:

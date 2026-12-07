@@ -573,7 +573,7 @@ Machine-readable companion inventories: [tables](images/bpm-vision/tables.json),
 
 ## 16. Diagnostics and unresolved capabilities
 
-The firmware contains factory-test/calibration handling, ECG diagnostics, a serial diagnostic shell, USB charger/status handling and the internal Sonix programming path. Their presence does not establish an externally accessible connector, a USB console mode or a supported end-user procedure. **Debug-port location and usage remain under investigation.**
+The firmware contains factory-test/calibration handling, ECG diagnostics, a serial diagnostic shell, USB charger/status handling and the internal Sonix programming path. Local hardware testing now confirms **serial debug output through the USB-C connector**, using the external breakout arrangement in [USB-C serial debug interface](USB_C_DEBUG_INTERFACE.md). **Interactive command execution has not been confirmed on BPM Vision.** A “Withings (shell)” display or byte echo alone does not establish an interactive shell. This is TTL UART routing on USB contacts, not USB serial enumeration. The guide separates the confirmed result from the BS2-specific internal continuity measurements and unresolved detection conditions.
 
 No BeamO-style T-Rex asset group, hidden game menu or confirmed game entry path has been established in this firmware. No embedded audio bank or confirmed playback/codec path has been identified in this pass. These are bounded findings, not proof that all possible hidden features or sounds are absent. In particular, opaque type 12 remains unassigned.
 

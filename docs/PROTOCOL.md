@@ -696,6 +696,41 @@ Selected TLVs:
 
 Unknown identifiers must remain visible in decoded reports with raw bytes and source locations. A protocol dictionary is a convenience, not a substitute for validating the capture.
 
+
+### BS2 configuration responses and completion framing
+
+The following response shapes are established from the WBS15 firmware-1831 handlers. They describe local WPP messages; they do not establish every persistence rule, accepted feature ID, or behavior on another model.
+
+| Command | Response / completion behavior | Firmware evidence |
+|---|---|---|
+| `0x0104` | When no stored Wi-Fi settings are available, header-only response | Handler `0x08048D28` |
+| `0x0109` | Interface control acknowledgment is header-only | Callback `0x08048CB0` |
+| `0x010D` | Session/configuration chunks finish with empty TLV `0x0100`; acknowledgment is header-only | Completion `0x0804A978` |
+| `0x011A` | Language acknowledgment includes empty TLV `0x0100` | Handler `0x080479A0` |
+| `0x0134` | Association-setting acknowledgment includes empty TLV `0x0100` | Handler `0x0801B5A4`, acknowledgment `0x0801B634` |
+| `0x050D` | TLV `0x0206` = `BE32(16)` and TLV `0x0961` = `u8(1)` | Handler `0x080496B4` |
+| `0x09C3` | Feature transfer ends with empty TLV `0x0100`; acknowledgment also includes empty `0x0100` | Completion `0x0802EB02` |
+| `0x050C` | Structured screen-list transfer ends with empty TLV `0x0100`; acknowledgment is header-only | Completion `0x08093666` |
+| `0x0112` | Unit operation returns six-byte TLV `0x0119`, described below | Handler `0x08049790`, serializer `0x08090686` |
+| `0x0113` | Completion acknowledgment is header-only | Handler `0x08048380` |
+
+A **header-only** WPP frame is five bytes. A response containing an **empty completion TLV** is nine bytes. These are distinct wire encodings, even though neither carries application data. The direct null-structure reply helper at `0x0804816C` emits the former; the generic builder at `0x080936B2` appends the empty `0x0100` structure for the latter. Do not automatically add a completion TLV to every acknowledgment.
+
+For `0x09C3`, target TLV `0x0145` is a BE32 identifier; each `0x09D5` value contains `start:BE32 | end:BE32 | feature_id:BE16 | value:BE16` (12 bytes). Retain target and transfer state across WPP frames until the logical completion marker. Likewise, the repeated 18-byte `0x0516` menu records in `0x050C` form a logical list across frames; a BLE fragment boundary is not a document boundary. Screen protocol version `1` in `0x050D` is not a firmware version. See [BS2 menus](BODY_SCAN_2.md#per-user-menus-and-screen-configuration) for field layouts and version limits.
+
+#### Unit operation: `0x0112` / TLV `0x0119`
+
+| Offset | Width | Field |
+|---:|---:|---|
+| 0 | 1 | Operation: `0` set, `1` get |
+| 1 | 1 | Signed status |
+| 2 | 2 | Category, BE16: `0` weight, `1` height |
+| 4 | 2 | Unit code, BE16 |
+
+The reviewed handler accepts weight codes `0x0010`, `0x0011`, `0x0012` and height codes `0x0013`, `0x0014`. Status values include `0` success, `−4` invalid category, `−5` invalid unit value and `−3` unsupported operation. These unit-operation statuses must not be assumed to have universal meanings in every WPP command. The response repeats command `0x0112` and TLV `0x0119` with the operation/result fields.
+
+Command `0x0131` has also been observed as an empty request, but its semantics and correct device response remain unresolved. It must not be assigned a fabricated successful acknowledgment or described as a firmware-confirmed unsupported command.
+
 ### Diagnostic export and debug configuration: `0x0117`, `0x0118`, `0x0135`
 
 **Evidence:** live diagnostic export on BeamO 781 and Body Scan 2; BeamO 781 and BS2 1831 handler analysis. The BS2 firmware version for the live captures was not independently read from the supplied transfer log. A live export does not demonstrate an interactive console or every possible debug-mask setting.
@@ -773,7 +808,7 @@ External command dictionaries identify `0x096D` as BLE shell, `0x096E` as BLE-sh
 - **BS2:** neither ID was identified in the inspected firmware-1831 WPP-lite registration table. A live result for these two requests has not been supplied, so runtime rejection is not claimed.
 - A firmware occurrence of **TLV** `0x096E` in firmware-info processing is not a handler for **command** `0x096E`.
 
-Diagnostic export is not a console. A serial shell, a component-specific forwarded shell command, or shell-related strings likewise do not establish a general BLE-to-shell bridge. No successful interactive WPP console is documented on these two models.
+Diagnostic export is not a console. A serial shell, a component-specific forwarded shell command, or shell-related strings likewise do not establish a general BLE-to-shell bridge. No successful interactive WPP console is documented on these two models. Interactive **local serial** shells are now confirmed on Body Scan 2 and BeamO; BPM Vision has confirmed serial debug output only. See [USB-C serial debug interface](USB_C_DEBUG_INTERFACE.md) for the wiring schematic and evidence limits. These local results do not change the WPP-console finding.
 
 ### Additional cross-device commands and evidence limits
 

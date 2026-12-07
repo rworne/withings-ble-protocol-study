@@ -885,3 +885,10 @@ A whole-package signature scan found no recognizable RIFF/WAV, Ogg, FLAC, ID3-ta
 9. Identify the remaining instructional composites and the T21 animation's exact user-visible role.
 
 This document describes interoperability research. It does not establish medical validity, regulatory authorization, or clinical suitability of a function enabled by a configuration change. Withings and BeamO are trademarks of their respective owners; this study is independent and unaffiliated.
+
+
+## Local USB-C serial debug interface
+
+An interactive debug shell has now been confirmed on BeamO using the external USB-C breakout arrangement documented in [USB-C serial debug interface](USB_C_DEBUG_INTERFACE.md). The working setup uses 3.3 V TTL UART, adapter TXD to D+, adapter RXD to D−, common ground, and a 10 kΩ pull-up from verified 3.3 V to SBU1; VBUS is left unconnected. Terminal settings are 1,000,000 baud, 8N1, flow control off.
+
+The detailed pad-to-contact continuity measurements in that guide apply to the BS2 daughterboard. BeamO's corresponding internal routing and exact accessory-detection conditions have not been independently mapped. This confirms a local serial shell, not an interactive shell over WPP. No persistent secrets or credential extraction procedures are published.
