@@ -2,6 +2,16 @@
 
 **Independent research into the Bluetooth Low Energy protocols used by Withings health-monitoring devices.**
 
+## Scope and disclosure policy
+
+This repository documents how Withings devices operate: their protocols, firmware structures, configuration, measurements and diagnostic interfaces. It includes findings from experiments performed on personally owned devices and supports investigation of your own hardware.
+
+Where credentials, certificates, cryptographic keys or firmware-download mechanisms are relevant, the documentation explains their roles and structures. It does **not** publish secret values, certificate contents, usable firmware download URLs, firmware binaries, or instructions for manipulating Withings servers to obtain them. Redacted examples and public metadata may be included to explain a format or mechanism.
+
+**Requests for firmware files, firmware download URLs, certificate contents, private keys or other secrets will not be fulfilled.**
+
+For practical answers about custom firmware, regional features and independent operation, see the [TL;DR / owner FAQ](docs/TLDR.md).
+
 This repository documents an educational investigation into how Withings devices communicate over Bluetooth Low Energy (BLE), including device discovery, authentication, provisioning, user configuration, measurement retrieval, and binary signal transfers.
 
 The objective is to document observed protocol behavior and provide enough technical information for other developers and researchers to reproduce, verify, and extend the findings.
