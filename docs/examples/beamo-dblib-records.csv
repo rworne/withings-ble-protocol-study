@@ -1,0 +1,75 @@
+Decimal ID,Hex ID,Purpose,Confidence,Access sizes (bytes),Operations,Firmware references
+1,0x0001,Device MAC identity,Established,18,read,"0x0801B986,0x0803AA06,0x0803AAAE"
+2,0x0002,Web-service target / hostname buffer,Established,64,read,0x08045F2E
+3,0x0003,Native device/server-session secret; 17-byte buffer permits 16 characters plus NUL,Established,17,read,"0x0806FDCC,0x0806FDE8"
+4,0x0004,Time configuration/constants,Established,12,"read,replace","0x0803D2A2,0x0803D3D6,0x08044FD2,0x08045016,0x08048FFC,0x08049020"
+5,0x0005,User/profile table,Established,544,"add,read,replace","0x08013F72,0x0802B828,0x0802B85A,0x08032146,0x0804014A,0x080466F8,0x08046736,0x08049108,0x0804921C,0x0804A2E0,0x0804A336,0x0804A3D0,0x0804A400,0x080619D6,0x08079BCE,0x0807E996"
+6,0x0006,User/measurement identifier and attribute table; complete layout unresolved,Partial,288,open,"0x08012222,0x080193BC,0x08046616,0x08046708,0x080467DA,0x08049D46,0x08049E32,0x08049E76,0x08049E82,0x08049F50,0x0804A076"
+7,0x0007,Locale / language preference,Established,6,"read,replace","0x080350B2,0x080350EC"
+9,0x0009,Stored Wi-Fi configuration / SSID structure,Established,108,"read,replace","0x08010A04,0x08033C7C,0x08043294,0x080435DA,0x080435FE,0x08043E76,0x08043EDC,0x08045B24,0x08046064,0x0804663C,0x08079326"
+10,0x000A,Static IPv4 configuration,Established,16,read,0x08044224
+11,0x000B,Manufacturing identifier; user confirms INFO factory-icon value,Established,4,read,0x0801B9AE
+14,0x000E,Last-connection state,Established,36,"read,replace","0x0804A43A,0x0804A4A2"
+15,0x000F,Clock drift / time-delta correction,Established,4,"read,replace","0x0803D1B4,0x0803D234,0x0803D256"
+16,0x0010,Connection-extras configuration,Partial,148,"read,replace","0x0802AFF6,0x0802B062"
+19,0x0013,Debug/trace or update-cleanup record; exact present-build role unresolved,Partial,,"add,read","0x08010944,0x0803EA32,0x0803EA44"
+22,0x0016,Wi-Fi regulatory country; distinct from classification region,Established,4,"add,read","0x0804365E,0x08043A3C,0x080459EA,0x080459F6,0x08045A18"
+24,0x0018,Stored WPA-key material/configuration,Established,80,"read,replace","0x08043EAE,0x08043F06"
+25,0x0019,Battery state,Established,8,"read,replace","0x08021472,0x08030824,0x0804761C"
+27,0x001B,Wi-Fi connection delay,Established,4,replace,0x08046078
+28,0x001C,Bluetooth connection configuration,Partial,22,"add,read","0x080273F6,0x08027566,0x08027574"
+35,0x0023,BeamO persistent operating mode; enum unresolved,Partial,4,"read,replace","0x08011210,0x08011242"
+39,0x0027,RTC backup-register snapshot (existing BeamO export evidence),Established,8,,
+45,0x002D,Connection/device configuration block,Partial,120,"add,read","0x080272CC,0x0802734E,0x080273B2,0x080273E0,0x08027432,0x0802749E"
+49,0x0031,Wake-up alarm-manager serialized state (existing BeamO export evidence),Established,84,,
+51,0x0033,Remembered selected user/profile ID,Established,4,"read,replace","0x0806198A,0x08061BFE"
+55,0x0037,Wake count before installation,Established,4,replace,0x08012FF0
+56,0x0038,LPC trend/log history; acronym not expanded,Established,192,"read,replace","0x08011B6A,0x08011BA8,0x08011C3E,0x08011C80,0x08011CEE"
+57,0x0039,Connectivity mode,Established,4,"read,replace","0x08010A14,0x08010A30"
+68,0x0044,Temperature-unit preference,Established,4,"read,replace","0x08046554,0x0804656A,0x080465A0,0x08049040,0x0804905C,0x08064FEE"
+71,0x0047,32-element uint16 accumulated counter table; individual counters unresolved,Partial,64,"read,replace","0x08010F5A,0x08010F7A"
+76,0x004C,Factory firmware version (existing BeamO export evidence),Established,4,,
+88,0x0058,Remembered bootloader version,Established,1,"read,replace","0x0801BA34,0x0801BA44"
+89,0x0059,Finger force-gauge factory calibration table,Established,160,"read,replace-default","0x080153A6,0x08015564,0x08017DC2,0x08031730,0x08031B7C"
+91,0x005B,Diagnostic/debug category mask,Established,4,"read,replace","0x08030292,0x080302DE"
+92,0x005C,Thermometer room-temperature state,Established,16,"add,read","0x08012A04,0x08012A28"
+102,0x0066,Optical-sensor crosstalk calibration on BeamO; BS2 meaning unresolved,Model-dependent,68,"add-default,read","0x08015240,0x08017C14,0x08036E1C,0x08036E38,0x08036ED0,0x080370E0,0x080370FC"
+110,0x006E,Versioned per-user measurement settings; layouts differ,Partial,260,"read,replace","0x0804015C,0x08040220"
+118,0x0076,32 kHz quartz calibration/frequency,Established,4,"read,replace-default","0x08019BE4,0x08019C04"
+119,0x0077,Reset-context history,Established,364,"read,replace","0x08039254,0x08077730,0x080777AE"
+121,0x0079,Advertiser key,Established,33,"read,replace","0x08020680,0x080206DE,0x0802AC74,0x0802AF82,0x080453DC,0x080483CE"
+125,0x007D,PLS station-ID / timestamp table,Established,2048,replace-default,0x0803758E
+153,0x0099,Auxiliary material in alternate device-secret transformation,Partial,8,"read,replace-default","0x0803BC46,0x0806FDFA"
+161,0x00A1,16-byte persistent Bluetooth random material; exact key role unresolved,Partial,16,"read,replace","0x080726C6,0x080726E4"
+162,0x00A2,Factory/installation state flag,Established,1,"read,replace","0x08032122,0x0803215C,0x0803217C"
+164,0x00A4,Thermopile emissivity setting,Established,4,"read,replace-default","0x0803E30A,0x080785F4"
+167,0x00A7,"Event state/list, including user-deletion handling",Partial,20,"add,open","0x080474F6,0x0804750E,0x08047518,0x08049D62,0x08079560,0x080795A0"
+168,0x00A8,Charging target / hysteresis parameters,Established,4,"read,replace","0x08021612,0x08021662"
+181,0x00B5,Battery calibration,Established,8,read,0x08021270
+206,0x00CE,Bluetooth SMP bonding storage,Established,380,"read,replace","0x08027224,0x08072712,0x08072810"
+207,0x00CF,Account-association/KL slots; eight 40-byte entries,Established,320,"read,replace","0x08020618,0x08070BF2,0x08070C3A,0x08070C72,0x08070CC4,0x08070CE4,0x08070D32"
+227,0x00E3,Hardware part identifier,Established,22,"add-default,open","0x0803B58E,0x0803B5B0,0x0803B626"
+235,0x00EB,Log display/store level configuration,Established,2,"read,replace","0x08034B2E,0x08034E70"
+237,0x00ED,WFTL format/version state,Established,4,"read,replace","0x0804231E,0x08042338,0x08042602"
+246,0x00F6,Firmware revision / post-update state,Established,12,"read,replace","0x0801BA7A,0x0801BAB2,0x0801BAD4,0x0806FE48,0x0806FE5E,0x0806FE78,0x0806FE8C"
+255,0x00FF,Connection-manager restore state/sentinel (existing BeamO export evidence),Partial,4,,
+258,0x0102,WFTL persistent state,Established,72,"read,replace","0x080422E8,0x08042354"
+259,0x0103,Vasistas format/version state,Established,4,"read,replace","0x080403D4,0x080403FA,0x0804045A"
+262,0x0106,Raw-recording storage format/geometry,Established,12,"read,replace","0x0803858C,0x08077654"
+278,0x0116,Stored signal/measurement storage-management structure,Partial,16,open,"0x080192B2,0x080192BE,0x08019370,0x08046D70"
+287,0x011F,Classification region; one-byte session-driven persistent setting,Established,1,"read,replace","0x08012DD8,0x08049132,0x0804915C,0x0806EEEC,0x0807EB96"
+289,0x0121,Saved Bluetooth random static address,Established,6,read,0x080299B0
+290,0x0122,Remembered peer operating-system identification,Established,1,"read,replace","0x080255FA,0x0802560A,0x08029AE6"
+299,0x012B,"Client-certificate storage structure; 514-byte request is a container, not necessarily DER length",Established,514,read,"0x0802E638,0x0806FEA2"
+300,0x012C,64-byte device-proof/client signing material,Established,64,read,"0x0802E6A2,0x0803B9C2,0x08047304"
+307,0x0133,Power/boot state used around charger/button handling; exact enum unresolved,Partial,4,"read,replace","0x0801BB3E,0x0801BB66"
+315,0x013B,"Per-profile feature-tag configuration table, cached in RAM and persisted through DBLIB",Established,324,"read,replace","0x080322CA,0x08032380"
+321,0x0141,Bootstrap/redirect configuration,Established,80,read,"0x08037212,0x080372FE"
+322,0x0142,Structured record accessed by generic loader; complete purpose unresolved,Unresolved,282,read,0x080772BA
+336,0x0150,Installation/setup state,Established,1,"read,replace","0x08033C5C,0x08033C8C,0x08033CEC"
+338,0x0152,"Firmware-update statistics/state, NOT WPP command 0x0152",Established,20,"read,replace","0x0803EBDE,0x0803ED02,0x0803EE6E,0x0803EEBA"
+359,0x0167,Update-cleanup marker; zero-length accesses observed,Partial,,"add,read","0x08010958,0x0804707C,0x08047090"
+379,0x017B,Stethoscope volume state,Established,8,"read,replace","0x0801683E,0x08016872,0x0801688A"
+388,0x0184,Thermopile ambient-temperature calibration,Established,8,"read,replace-default","0x0803E38E,0x0803E3A6"
+389,0x0185,Thermopile sensitivity calibration,Established,4,"read,replace-default","0x0803E348,0x0807860C"
+406,0x0196,Force-gauge temperature compensation/calibration,Established,24,read,0x080316DC

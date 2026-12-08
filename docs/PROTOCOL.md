@@ -956,3 +956,10 @@ This is an **independent educational research project**, not affiliated with, en
 ---
 
 *Contributions are welcome when accompanied by a sanitized capture, source reference, reproducible test, or clearly labeled hypothesis. Prefer precise evidence to plausible but unsupported decoding.*
+
+
+## Device-local database and runtime references
+
+DBLIB record IDs are separate from WPP command and TLV namespaces. The expanded catalogues are maintained with their devices: [BeamO records](BEAMO.md#dblib-record-catalogue) and [Body Scan 2 records](BODY_SCAN_2.md#dblib-record-catalogue). They distinguish stored records, RAM caches and generated diagnostic entries. In particular, record `0x013B` is a per-profile feature table; record `0x012B` is a length-prefixed certificate container; record `0x011F` is classification region. Equal numeric values do not establish equivalence to similarly numbered WPP operations.
+
+The [BS2 native-runtime observations](BODY_SCAN_2.md#boot-and-native-synchronization-observations) corroborate separate flash/RAM database exports and log/raw-data maintenance stages. These are native device transfers, not additional WPP commands. Firmware monthly NHS/EDA profile context is documented in the [BS2 reference](BODY_SCAN_2.md#per-user-monthly-nhs-and-eda-context).

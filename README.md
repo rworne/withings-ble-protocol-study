@@ -78,6 +78,12 @@ See [Body Scan 2 TLS Authentication](docs/BODY_SCAN_2.md).
 
 Hardware testing confirmed interactive serial debug shells on **Body Scan 2 and BeamO**, and **debug output only on BPM Vision**. The [USB-C serial debug guide](docs/USB_C_DEBUG_INTERFACE.md) includes a wiring schematic, the measured BS2 contact mapping, and terminal settings. This local TTL UART interface uses USB data contacts; it is separate from diagnostic export over WPP.
 
+### Device database and native runtime findings
+
+The device references now include separate firmware-derived DBLIB catalogues: [BeamO](docs/BEAMO.md#dblib-record-catalogue) (74 record IDs) and [Body Scan 2](docs/BODY_SCAN_2.md#dblib-record-catalogue) (78 record IDs), with per-device JSON/CSV companions and explicit confidence limits. The references cover certificate-container record 299, classification-region record 287, and persistent feature-table record 315 with its RAM cache.
+
+The [BS2 monthly NHS/EDA context](docs/BODY_SCAN_2.md#per-user-monthly-nhs-and-eda-context) distinguishes guided/routine and current/previous-month inputs. [Boot observations](docs/BODY_SCAN_2.md#boot-and-native-synchronization-observations) document database banks, component startup, shell exit, native synchronization and diagnostic transfer categories. No credentials or proprietary scoring equations are included.
+
 ### Device Provisioning
 
 The investigation documents observed commands for:

@@ -887,6 +887,136 @@ A whole-package signature scan found no recognizable RIFF/WAV, Ogg, FLAC, ID3-ta
 This document describes interoperability research. It does not establish medical validity, regulatory authorization, or clinical suitability of a function enabled by a configuration change. Withings and BeamO are trademarks of their respective owners; this study is independent and unaffiliated.
 
 
+## DBLIB record catalogue
+
+IDs are decimal DBLIB record IDs, with hexadecimal equivalents. They are separate from WPP command/TLV identifiers and are not physical memory offsets. Access sizes are requested read/write lengths: they can describe buffers, individual list elements, historical formats or complete structures. They are not universal dump lengths. “Established” identifies a supported purpose or subsystem, not complete decoding of every field; “Partial” and “Unresolved” retain the stated limits.
+
+Constant-ID accesses to verified database helpers underpin the firmware catalogue. Computed IDs, indirect callbacks and variable lists can escape that enumeration. A firmware reference does not establish that a record is populated or exported on every unit. The catalogue remains incomplete.
+
+Firmware scope: **SCT02 781**. This catalogue covers **74 record IDs**. Four entries additionally rely on the existing sanitized diagnostic export inventory. Machine-readable companions: [JSON](examples/beamo-dblib-records.json), [CSV](examples/beamo-dblib-records.csv).
+
+### Certificate record 299
+
+
+Record **299 (`0x012B`)** is a client-certificate container. The BeamO and BS2 handlers read 514 bytes, interpret the first two bytes as a native little-endian certificate length, and pass the certificate bytes beginning at offset 2 to TLS.
+
+| Record offset | Size | Meaning |
+|---|---|---|
+| `0x000` | 2 bytes | Certificate length, little-endian unsigned 16-bit |
+| `0x002` | Up to 512 bytes | DER-encoded X.509 certificate |
+| After the declared DER length | Remaining container capacity | Outside the certificate; not interpreted here |
+
+A locally decoded **BeamO** record yielded a **268-byte X.509 v3 certificate** with the following fields. Device-identifying values and cryptographic contents are omitted. These exact certificate dates and length are observations from that unit, not universal values for every BeamO or BS2.
+
+| Certificate field | Observed value / interpretation |
+|---|---|
+| Serial number | 16-byte value; redacted |
+| Issuer | `CN=SCT02` |
+| Subject | `CN=<DEVICE_MAC_REDACTED>` |
+| Valid from | November 4, 2025, 00:00:00 UTC |
+| Valid until | June 27, 2122, 23:59:59 UTC |
+| Public-key algorithm | Ed25519; public-key bytes omitted |
+| Certificate signature algorithm | Ed25519; signature bytes omitted |
+| Basic constraints | Critical, `CA:FALSE` |
+| Key usage | Digital Signature, Non Repudiation, Key Encipherment, as displayed by OpenSSL |
+
+This is an **endpoint device-identity certificate**, with the device MAC in its subject. `CA:FALSE` distinguishes it from a certificate-authority certificate. The firmware's `ptls_init_ed25519_client_certificate_dynamic` path loads record 299 as its TLS client certificate and record **300 (`0x012C`)** as signing material. This supports its role in authenticating the device when acting as a TLS client. The certificate itself contains a public key, not a private key.
+
+The issuer name identifies the claimed issuing authority; matching `CN=SCT02` text alone does not verify the signature or establish a trust chain to the embedded SCT02 CA. That requires cryptographic verification with the appropriate issuer certificate. Likewise, OpenSSL's displayed Key Encipherment usage bit does not turn Ed25519 into an encryption algorithm.
+
+This device certificate is distinct from account-specific BLE TLS access credentials and the firmware-approval verification key. No explicit region or feature-permission field appears in the supplied decoded certificate. No inference about server-side region-selection policy is made here.
+
+### Feature table 315
+
+Record **315 (`0x013B`)** stores per-profile feature-tag configuration. The firmware loads it into a RAM cache and persists changes through DBLIB; RAM residency and reboot persistence are compatible. It is distinct from an ordered screen list. The reviewed BeamO accesses use **324 bytes**: read `0x080322CA`, replacement `0x08032380`.
+
+### Classification region 287
+
+Record **287 (`0x011F`)** is a one-byte classification-region setting. The firmware compares its stored value with session configuration and can replace it. Device-side persistence does not make it independent of subsequently supplied configuration. Numeric country/region mappings are not assigned here.
+
+### Record table
+
+| Decimal | Hex | Access sizes, bytes | Purpose | Confidence | Example reference |
+|---:|---|---|---|---|---|
+| 1 | `0x0001` | 18 | Device MAC identity | Established | `0x0801B986` |
+| 2 | `0x0002` | 64 | Web-service target / hostname buffer | Established | `0x08045F2E` |
+| 3 | `0x0003` | 17 | Native device/server-session secret; 17-byte buffer permits 16 characters plus NUL | Established | `0x0806FDCC` |
+| 4 | `0x0004` | 12 | Time configuration/constants | Established | `0x0803D2A2` |
+| 5 | `0x0005` | 544 | User/profile table | Established | `0x08013F72` |
+| 6 | `0x0006` | 288 | User/measurement identifier and attribute table; complete layout unresolved | Partial | `0x08012222` |
+| 7 | `0x0007` | 6 | Locale / language preference | Established | `0x080350B2` |
+| 9 | `0x0009` | 108 | Stored Wi-Fi configuration / SSID structure | Established | `0x08010A04` |
+| 10 | `0x000A` | 16 | Static IPv4 configuration | Established | `0x08044224` |
+| 11 | `0x000B` | 4 | Manufacturing identifier; user confirms INFO factory-icon value | Established | `0x0801B9AE` |
+| 14 | `0x000E` | 36 | Last-connection state | Established | `0x0804A43A` |
+| 15 | `0x000F` | 4 | Clock drift / time-delta correction | Established | `0x0803D1B4` |
+| 16 | `0x0010` | 148 | Connection-extras configuration | Partial | `0x0802AFF6` |
+| 19 | `0x0013` | Unresolved | Debug/trace or update-cleanup record; exact present-build role unresolved | Partial | `0x08010944` |
+| 22 | `0x0016` | 4 | Wi-Fi regulatory country; distinct from classification region | Established | `0x0804365E` |
+| 24 | `0x0018` | 80 | Stored WPA-key material/configuration | Established | `0x08043EAE` |
+| 25 | `0x0019` | 8 | Battery state | Established | `0x08021472` |
+| 27 | `0x001B` | 4 | Wi-Fi connection delay | Established | `0x08046078` |
+| 28 | `0x001C` | 22 | Bluetooth connection configuration | Partial | `0x080273F6` |
+| 35 | `0x0023` | 4 | BeamO persistent operating mode; enum unresolved | Partial | `0x08011210` |
+| 39 | `0x0027` | 8 | RTC backup-register snapshot (diagnostic export evidence) | Established | [Diagnostic inventory](BEAMO_DATABASE_INVENTORY.md) |
+| 45 | `0x002D` | 120 | Connection/device configuration block | Partial | `0x080272CC` |
+| 49 | `0x0031` | 84 | Wake-up alarm-manager serialized state (diagnostic export evidence) | Established | [Diagnostic inventory](BEAMO_DATABASE_INVENTORY.md) |
+| 51 | `0x0033` | 4 | Remembered selected user/profile ID | Established | `0x0806198A` |
+| 55 | `0x0037` | 4 | Wake count before installation | Established | `0x08012FF0` |
+| 56 | `0x0038` | 192 | LPC trend/log history; acronym not expanded | Established | `0x08011B6A` |
+| 57 | `0x0039` | 4 | Connectivity mode | Established | `0x08010A14` |
+| 68 | `0x0044` | 4 | Temperature-unit preference | Established | `0x08046554` |
+| 71 | `0x0047` | 64 | 32-element uint16 accumulated counter table; individual counters unresolved | Partial | `0x08010F5A` |
+| 76 | `0x004C` | 4 | Factory firmware version (diagnostic export evidence) | Established | [Diagnostic inventory](BEAMO_DATABASE_INVENTORY.md) |
+| 88 | `0x0058` | 1 | Remembered bootloader version | Established | `0x0801BA34` |
+| 89 | `0x0059` | 160 | Finger force-gauge factory calibration table | Established | `0x080153A6` |
+| 91 | `0x005B` | 4 | Diagnostic/debug category mask | Established | `0x08030292` |
+| 92 | `0x005C` | 16 | Thermometer room-temperature state | Established | `0x08012A04` |
+| 102 | `0x0066` | 68 | Optical-sensor crosstalk calibration on BeamO; BS2 meaning unresolved | Model-dependent | `0x08015240` |
+| 110 | `0x006E` | 260 | Versioned per-user measurement settings; layouts differ | Partial | `0x0804015C` |
+| 118 | `0x0076` | 4 | 32 kHz quartz calibration/frequency | Established | `0x08019BE4` |
+| 119 | `0x0077` | 364 | Reset-context history | Established | `0x08039254` |
+| 121 | `0x0079` | 33 | Advertiser key | Established | `0x08020680` |
+| 125 | `0x007D` | 2048 | PLS station-ID / timestamp table | Established | `0x0803758E` |
+| 153 | `0x0099` | 8 | Auxiliary material in alternate device-secret transformation | Partial | `0x0803BC46` |
+| 161 | `0x00A1` | 16 | 16-byte persistent Bluetooth random material; exact key role unresolved | Partial | `0x080726C6` |
+| 162 | `0x00A2` | 1 | Factory/installation state flag | Established | `0x08032122` |
+| 164 | `0x00A4` | 4 | Thermopile emissivity setting | Established | `0x0803E30A` |
+| 167 | `0x00A7` | 20 | Event state/list, including user-deletion handling | Partial | `0x080474F6` |
+| 168 | `0x00A8` | 4 | Charging target / hysteresis parameters | Established | `0x08021612` |
+| 181 | `0x00B5` | 8 | Battery calibration | Established | `0x08021270` |
+| 206 | `0x00CE` | 380 | Bluetooth SMP bonding storage | Established | `0x08027224` |
+| 207 | `0x00CF` | 320 | Account-association/KL slots; eight 40-byte entries | Established | `0x08020618` |
+| 227 | `0x00E3` | 22 | Hardware part identifier | Established | `0x0803B58E` |
+| 235 | `0x00EB` | 2 | Log display/store level configuration | Established | `0x08034B2E` |
+| 237 | `0x00ED` | 4 | WFTL format/version state | Established | `0x0804231E` |
+| 246 | `0x00F6` | 12 | Firmware revision / post-update state | Established | `0x0801BA7A` |
+| 255 | `0x00FF` | 4 | Connection-manager restore state/sentinel (diagnostic export evidence) | Partial | [Diagnostic inventory](BEAMO_DATABASE_INVENTORY.md) |
+| 258 | `0x0102` | 72 | WFTL persistent state | Established | `0x080422E8` |
+| 259 | `0x0103` | 4 | Vasistas format/version state | Established | `0x080403D4` |
+| 262 | `0x0106` | 12 | Raw-recording storage format/geometry | Established | `0x0803858C` |
+| 278 | `0x0116` | 16 | Stored signal/measurement storage-management structure | Partial | `0x080192B2` |
+| 287 | `0x011F` | 1 | Classification region; one-byte session-driven persistent setting | Established | `0x08012DD8` |
+| 289 | `0x0121` | 6 | Saved Bluetooth random static address | Established | `0x080299B0` |
+| 290 | `0x0122` | 1 | Remembered peer operating-system identification | Established | `0x080255FA` |
+| 299 | `0x012B` | 514 | Client-certificate storage structure; 514-byte request is a container, not necessarily DER length | Established | `0x0802E638` |
+| 300 | `0x012C` | 64 | 64-byte device-proof/client signing material | Established | `0x0802E6A2` |
+| 307 | `0x0133` | 4 | Power/boot state used around charger/button handling; exact enum unresolved | Partial | `0x0801BB3E` |
+| 315 | `0x013B` | 324 | Per-profile feature-tag configuration table, cached in RAM and persisted through DBLIB | Established | `0x080322CA` |
+| 321 | `0x0141` | 80 | Bootstrap/redirect configuration | Established | `0x08037212` |
+| 322 | `0x0142` | 282 | Structured record accessed by generic loader; complete purpose unresolved | Unresolved | `0x080772BA` |
+| 336 | `0x0150` | 1 | Installation/setup state | Established | `0x08033C5C` |
+| 338 | `0x0152` | 20 | Firmware-update statistics/state, NOT WPP command 0x0152 | Established | `0x0803EBDE` |
+| 359 | `0x0167` | Unresolved | Update-cleanup marker; zero-length accesses observed | Partial | `0x08010958` |
+| 379 | `0x017B` | 8 | Stethoscope volume state | Established | `0x0801683E` |
+| 388 | `0x0184` | 8 | Thermopile ambient-temperature calibration | Established | `0x0803E38E` |
+| 389 | `0x0185` | 4 | Thermopile sensitivity calibration | Established | `0x0803E348` |
+| 406 | `0x0196` | 24 | Force-gauge temperature compensation/calibration | Established | `0x080316DC` |
+
+DBLIB record **338 (`0x0152`)** describes update statistics/state. The same numeric value as WPP custom-screen command `0x0152` does not connect their functions. Database caches, logical bank selection and physical backing are separate concepts.
+
+Generated diagnostic records are documented separately in the [diagnostic database inventory](BEAMO_DATABASE_INVENTORY.md#generated-diagnostic-section). A generated export entry is not automatically a stored DBLIB record or an additional physical bank.
+
 ## Local USB-C serial debug interface
 
 An interactive debug shell has now been confirmed on BeamO using the external USB-C breakout arrangement documented in [USB-C serial debug interface](USB_C_DEBUG_INTERFACE.md). The working setup uses 3.3 V TTL UART, adapter TXD to D+, adapter RXD to D−, common ground, and a 10 kΩ pull-up from verified 3.3 V to SBU1; VBUS is left unconnected. Terminal settings are 1,000,000 baud, 8N1, flow control off.

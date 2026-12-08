@@ -1,0 +1,1504 @@
+[
+  {
+    "model": "BS2",
+    "decimal_id": 1,
+    "hex_id": "0x0001",
+    "purpose": "Device MAC identity",
+    "confidence": "Established",
+    "access_sizes": [
+      18
+    ],
+    "operations": [
+      "read"
+    ],
+    "references": [
+      "0x0801686E",
+      "0x0803977E",
+      "0x08039826"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 2,
+    "hex_id": "0x0002",
+    "purpose": "Web-service target / hostname buffer",
+    "confidence": "Established",
+    "access_sizes": [
+      64
+    ],
+    "operations": [
+      "read"
+    ],
+    "references": [
+      "0x0804914E",
+      "0x0804D046"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 3,
+    "hex_id": "0x0003",
+    "purpose": "Native device/server-session secret; 17-byte buffer permits 16 characters plus NUL",
+    "confidence": "Established",
+    "access_sizes": [
+      17
+    ],
+    "operations": [
+      "read"
+    ],
+    "references": [
+      "0x0808910E",
+      "0x0808912A"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 4,
+    "hex_id": "0x0004",
+    "purpose": "Time configuration/constants",
+    "confidence": "Established",
+    "access_sizes": [
+      12
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x0803F452",
+      "0x0803F582",
+      "0x0804822E",
+      "0x08048272",
+      "0x0804F216",
+      "0x0804F23A"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 5,
+    "hex_id": "0x0005",
+    "purpose": "User/profile table",
+    "confidence": "Established",
+    "access_sizes": [
+      3040
+    ],
+    "operations": [
+      "add",
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x08015344",
+      "0x08028CF6",
+      "0x08028D28",
+      "0x0802E65A",
+      "0x0802F9FC",
+      "0x08041B6E",
+      "0x08049A3E",
+      "0x08049A7C",
+      "0x0804A77C",
+      "0x0804F3BC",
+      "0x0804F5D8",
+      "0x08051352",
+      "0x08051494",
+      "0x08051986",
+      "0x080519EC",
+      "0x08051B60",
+      "0x08051BD6",
+      "0x08088A90",
+      "0x080946E8",
+      "0x08094746"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 6,
+    "hex_id": "0x0006",
+    "purpose": "User/measurement identifier and attribute table; complete layout unresolved",
+    "confidence": "Partial",
+    "access_sizes": [
+      1072
+    ],
+    "operations": [
+      "add",
+      "iterate",
+      "open",
+      "read"
+    ],
+    "references": [
+      "0x08015374",
+      "0x0803CBBC",
+      "0x0803CBC8",
+      "0x0803CBD4",
+      "0x0803D0DA",
+      "0x0803D154",
+      "0x0803D16C",
+      "0x0803DC0E",
+      "0x08049910",
+      "0x08049A4E",
+      "0x08049BAC",
+      "0x0804A024",
+      "0x0804A10C",
+      "0x0804A256",
+      "0x0804A480",
+      "0x0805109E",
+      "0x08051188",
+      "0x08051224",
+      "0x08051596",
+      "0x080515B6",
+      "0x08051E90",
+      "0x08094684"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 7,
+    "hex_id": "0x0007",
+    "purpose": "Locale / language preference",
+    "confidence": "Established",
+    "access_sizes": [
+      6
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x08030D3E",
+      "0x08030D78"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 8,
+    "hex_id": "0x0008",
+    "purpose": "Scale constants, including local gravity input",
+    "confidence": "Established",
+    "access_sizes": [
+      16
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x08016B7E",
+      "0x0804F2AA",
+      "0x0804F2CC",
+      "0x08093890"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 9,
+    "hex_id": "0x0009",
+    "purpose": "Stored Wi-Fi configuration / SSID structure",
+    "confidence": "Established",
+    "access_sizes": [
+      108
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x08045D28",
+      "0x08046072",
+      "0x08046096",
+      "0x08046966",
+      "0x080469CC",
+      "0x08048D46",
+      "0x08049284",
+      "0x08049936",
+      "0x08051D6C",
+      "0x08051DC2",
+      "0x08051E78",
+      "0x08093488"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 10,
+    "hex_id": "0x000A",
+    "purpose": "Static IPv4 configuration",
+    "confidence": "Established",
+    "access_sizes": [
+      16
+    ],
+    "operations": [
+      "read"
+    ],
+    "references": [
+      "0x08046D14"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 11,
+    "hex_id": "0x000B",
+    "purpose": "Manufacturing identifier; user confirms INFO factory-icon value",
+    "confidence": "Established",
+    "access_sizes": [
+      4
+    ],
+    "operations": [
+      "read"
+    ],
+    "references": [
+      "0x08016896"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 12,
+    "hex_id": "0x000C",
+    "purpose": "Weight calibration results",
+    "confidence": "Established",
+    "access_sizes": [
+      44
+    ],
+    "operations": [
+      "read",
+      "replace-default"
+    ],
+    "references": [
+      "0x0800B596",
+      "0x0800B654",
+      "0x0800B954",
+      "0x0800B95E",
+      "0x08016B70",
+      "0x08044556"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 14,
+    "hex_id": "0x000E",
+    "purpose": "Last-connection state",
+    "confidence": "Established",
+    "access_sizes": [
+      36
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x08051C22",
+      "0x08051CA0",
+      "0x08094804"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 15,
+    "hex_id": "0x000F",
+    "purpose": "Clock drift / time-delta correction",
+    "confidence": "Established",
+    "access_sizes": [
+      4
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x080155B8",
+      "0x0803F360",
+      "0x0803F3E2",
+      "0x0803F404"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 17,
+    "hex_id": "0x0011",
+    "purpose": "Factory operating mode",
+    "confidence": "Established",
+    "access_sizes": [
+      4
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x0802F1CE",
+      "0x0802F23A"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 19,
+    "hex_id": "0x0013",
+    "purpose": "Debug/trace or update-cleanup record; exact present-build role unresolved",
+    "confidence": "Partial",
+    "access_sizes": [],
+    "operations": [
+      "add",
+      "read"
+    ],
+    "references": [
+      "0x08010B00",
+      "0x0803F792",
+      "0x0803F7A4"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 20,
+    "hex_id": "0x0014",
+    "purpose": "Weight-verification parameters",
+    "confidence": "Established",
+    "access_sizes": [
+      60
+    ],
+    "operations": [
+      "read",
+      "replace-default"
+    ],
+    "references": [
+      "0x0800B5A4",
+      "0x08012A72",
+      "0x08012BC8"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 22,
+    "hex_id": "0x0016",
+    "purpose": "Wi-Fi regulatory country; distinct from classification region",
+    "confidence": "Established",
+    "access_sizes": [
+      4
+    ],
+    "operations": [
+      "add",
+      "read"
+    ],
+    "references": [
+      "0x080460F6",
+      "0x080464D4",
+      "0x08048C0E",
+      "0x08048C1A",
+      "0x08048C3C"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 24,
+    "hex_id": "0x0018",
+    "purpose": "Stored WPA-key material/configuration",
+    "confidence": "Established",
+    "access_sizes": [
+      80
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x0804699E",
+      "0x080469F6"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 25,
+    "hex_id": "0x0019",
+    "purpose": "Battery state",
+    "confidence": "Established",
+    "access_sizes": [
+      8
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x0801C0C2",
+      "0x0802E0E0",
+      "0x0804BCC8"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 27,
+    "hex_id": "0x001B",
+    "purpose": "Wi-Fi connection delay",
+    "confidence": "Established",
+    "access_sizes": [
+      4
+    ],
+    "operations": [
+      "replace"
+    ],
+    "references": [
+      "0x08049298"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 28,
+    "hex_id": "0x001C",
+    "purpose": "Bluetooth connection configuration",
+    "confidence": "Partial",
+    "access_sizes": [
+      22
+    ],
+    "operations": [
+      "add",
+      "read"
+    ],
+    "references": [
+      "0x08022186",
+      "0x080222F6",
+      "0x08022304",
+      "0x08051D78"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 32,
+    "hex_id": "0x0020",
+    "purpose": "Weight-unit preference",
+    "confidence": "Established",
+    "access_sizes": [
+      1
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x080497EC",
+      "0x08049806",
+      "0x08049828",
+      "0x0804F29A"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 33,
+    "hex_id": "0x0021",
+    "purpose": "Weight-calibration parameters",
+    "confidence": "Established",
+    "access_sizes": [
+      48
+    ],
+    "operations": [
+      "read"
+    ],
+    "references": [
+      "0x0800B706",
+      "0x0800B912",
+      "0x08044510"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 38,
+    "hex_id": "0x0026",
+    "purpose": "Weight-verification result/configuration structure",
+    "confidence": "Partial",
+    "access_sizes": [
+      68
+    ],
+    "operations": [
+      "read"
+    ],
+    "references": [
+      "0x0800B5C6",
+      "0x08012A84"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 45,
+    "hex_id": "0x002D",
+    "purpose": "Connection/device configuration block",
+    "confidence": "Partial",
+    "access_sizes": [
+      120
+    ],
+    "operations": [
+      "add",
+      "read"
+    ],
+    "references": [
+      "0x0802205C",
+      "0x080220DE",
+      "0x08022142",
+      "0x08022170",
+      "0x080221C2",
+      "0x0802222E",
+      "0x08051DEC"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 68,
+    "hex_id": "0x0044",
+    "purpose": "Temperature-unit preference",
+    "confidence": "Established",
+    "access_sizes": [
+      4
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x08049882",
+      "0x080498AA",
+      "0x0804F25C",
+      "0x0804F27A"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 88,
+    "hex_id": "0x0058",
+    "purpose": "Remembered bootloader version",
+    "confidence": "Established",
+    "access_sizes": [
+      1
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x08016928",
+      "0x08016938"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 91,
+    "hex_id": "0x005B",
+    "purpose": "Diagnostic/debug category mask",
+    "confidence": "Established",
+    "access_sizes": [
+      4
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x0802DAF6",
+      "0x0802DB42"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 102,
+    "hex_id": "0x0066",
+    "purpose": "Record cleared in personalization/reset handling; optical-calibration role not independently established",
+    "confidence": "Unresolved",
+    "access_sizes": [
+      68
+    ],
+    "operations": [
+      "add-default",
+      "read"
+    ],
+    "references": [
+      "0x08016160",
+      "0x08016170",
+      "0x080265A0"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 110,
+    "hex_id": "0x006E",
+    "purpose": "Versioned per-user measurement settings; layouts differ",
+    "confidence": "Partial",
+    "access_sizes": [
+      324
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x08041B80",
+      "0x08041C54"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 119,
+    "hex_id": "0x0077",
+    "purpose": "Reset-context history",
+    "confidence": "Established",
+    "access_sizes": [
+      364
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x08037F0C",
+      "0x08091BFA",
+      "0x08091C78"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 121,
+    "hex_id": "0x0079",
+    "purpose": "Advertiser key",
+    "confidence": "Established",
+    "access_sizes": [
+      33
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x0801B5D0",
+      "0x0801B62E",
+      "0x0802594A",
+      "0x08025C6A",
+      "0x08048610",
+      "0x0804D556"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 125,
+    "hex_id": "0x007D",
+    "purpose": "PLS station-ID / timestamp table",
+    "confidence": "Established",
+    "access_sizes": [
+      2048
+    ],
+    "operations": [
+      "replace-default"
+    ],
+    "references": [
+      "0x08035AB2"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 126,
+    "hex_id": "0x007E",
+    "purpose": "Cached weather forecast / air-quality data",
+    "confidence": "Established",
+    "access_sizes": [
+      72
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x0804FF70",
+      "0x08050038"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 153,
+    "hex_id": "0x0099",
+    "purpose": "Auxiliary material in alternate device-secret transformation",
+    "confidence": "Partial",
+    "access_sizes": [
+      8
+    ],
+    "operations": [
+      "read",
+      "replace-default"
+    ],
+    "references": [
+      "0x0803B60A",
+      "0x0808913C"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 161,
+    "hex_id": "0x00A1",
+    "purpose": "16-byte persistent Bluetooth random material; exact key role unresolved",
+    "confidence": "Partial",
+    "access_sizes": [
+      16
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x0808B4C0",
+      "0x0808B4DE"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 162,
+    "hex_id": "0x00A2",
+    "purpose": "Factory/installation state flag",
+    "confidence": "Established",
+    "access_sizes": [
+      1
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x0802E636",
+      "0x0802E670",
+      "0x0802E690"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 167,
+    "hex_id": "0x00A7",
+    "purpose": "Event state/list, including user-deletion handling",
+    "confidence": "Partial",
+    "access_sizes": [
+      20
+    ],
+    "operations": [
+      "add",
+      "open"
+    ],
+    "references": [
+      "0x0804BBA2",
+      "0x0804BBBA",
+      "0x0804BBC4",
+      "0x080510BA",
+      "0x08093762",
+      "0x080937A2"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 168,
+    "hex_id": "0x00A8",
+    "purpose": "Charging target / hysteresis parameters",
+    "confidence": "Established",
+    "access_sizes": [
+      4
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x0801C29A",
+      "0x0801C2EA"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 169,
+    "hex_id": "0x00A9",
+    "purpose": "BS2 impedance-frequency processing input table; exact fields unresolved",
+    "confidence": "Partial",
+    "access_sizes": [
+      604
+    ],
+    "operations": [
+      "read"
+    ],
+    "references": [
+      "0x08011414"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 181,
+    "hex_id": "0x00B5",
+    "purpose": "Battery calibration",
+    "confidence": "Established",
+    "access_sizes": [
+      8
+    ],
+    "operations": [
+      "read"
+    ],
+    "references": [
+      "0x0801BE90"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 184,
+    "hex_id": "0x00B8",
+    "purpose": "Cached four-byte configuration value; purpose unresolved",
+    "confidence": "Unresolved",
+    "access_sizes": [
+      4
+    ],
+    "operations": [
+      "read",
+      "replace-default"
+    ],
+    "references": [
+      "0x0802BDB2",
+      "0x0802BDD8"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 188,
+    "hex_id": "0x00BC",
+    "purpose": "Demo-mode-related record; exact representation unresolved",
+    "confidence": "Partial",
+    "access_sizes": [],
+    "operations": [
+      "add",
+      "read"
+    ],
+    "references": [
+      "0x08015864",
+      "0x08088CB6"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 206,
+    "hex_id": "0x00CE",
+    "purpose": "Bluetooth SMP bonding storage",
+    "confidence": "Established",
+    "access_sizes": [
+      380
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x08021FB0",
+      "0x08051DD8",
+      "0x0808B50C",
+      "0x0808B60A"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 207,
+    "hex_id": "0x00CF",
+    "purpose": "Account-association/KL slots; eight 40-byte entries",
+    "confidence": "Established",
+    "access_sizes": [
+      320
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x0801B568",
+      "0x08089ABC",
+      "0x08089B04",
+      "0x08089B3C",
+      "0x08089B8E",
+      "0x08089BAE",
+      "0x08089BFC"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 209,
+    "hex_id": "0x00D1",
+    "purpose": "Raw-data enable/disable setting",
+    "confidence": "Established",
+    "access_sizes": [
+      1
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x0804D092",
+      "0x0804F2F4",
+      "0x0804F314"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 227,
+    "hex_id": "0x00E3",
+    "purpose": "Hardware part identifier",
+    "confidence": "Established",
+    "access_sizes": [
+      22
+    ],
+    "operations": [
+      "add-default",
+      "open"
+    ],
+    "references": [
+      "0x0803A7D2",
+      "0x0803A7F4",
+      "0x0803A86A"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 228,
+    "hex_id": "0x00E4",
+    "purpose": "WFTL state byte; exact meaning unresolved",
+    "confidence": "Partial",
+    "access_sizes": [
+      1
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x08045084",
+      "0x080451E2"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 235,
+    "hex_id": "0x00EB",
+    "purpose": "Log display/store level configuration",
+    "confidence": "Established",
+    "access_sizes": [
+      2
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x08030772",
+      "0x08030AE2"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 237,
+    "hex_id": "0x00ED",
+    "purpose": "WFTL format/version state",
+    "confidence": "Established",
+    "access_sizes": [
+      4
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x08044BAE",
+      "0x08044BC8",
+      "0x08044EB6"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 246,
+    "hex_id": "0x00F6",
+    "purpose": "Firmware revision / post-update state",
+    "confidence": "Established",
+    "access_sizes": [
+      12
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x0801696E",
+      "0x080169A6",
+      "0x080169C8",
+      "0x0808918A",
+      "0x080891A0",
+      "0x080891BA",
+      "0x080891CE"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 258,
+    "hex_id": "0x0102",
+    "purpose": "WFTL persistent state",
+    "confidence": "Established",
+    "access_sizes": [
+      72
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x08044B78",
+      "0x08044BE4"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 259,
+    "hex_id": "0x0103",
+    "purpose": "Vasistas format/version state",
+    "confidence": "Established",
+    "access_sizes": [
+      4
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x08041D08",
+      "0x08041D2E",
+      "0x08041D8E"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 262,
+    "hex_id": "0x0106",
+    "purpose": "Raw-recording storage format/geometry",
+    "confidence": "Established",
+    "access_sizes": [
+      12
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x08036C54",
+      "0x08091960"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 263,
+    "hex_id": "0x0107",
+    "purpose": "Flash-cache post-update state",
+    "confidence": "Partial",
+    "access_sizes": [
+      4
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x0802EC7C",
+      "0x0802ECA2",
+      "0x0802ECE0"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 278,
+    "hex_id": "0x0116",
+    "purpose": "Stored signal/measurement storage-management structure",
+    "confidence": "Partial",
+    "access_sizes": [
+      16
+    ],
+    "operations": [
+      "add",
+      "iterate",
+      "open"
+    ],
+    "references": [
+      "0x0803D080",
+      "0x0803D18C",
+      "0x0803DC98",
+      "0x0804ABAA",
+      "0x0804ABBC"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 287,
+    "hex_id": "0x011F",
+    "purpose": "Classification region; one-byte session-driven persistent setting",
+    "confidence": "Established",
+    "access_sizes": [
+      1
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x0804F3F0",
+      "0x0804F41A",
+      "0x0808C1EA"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 289,
+    "hex_id": "0x0121",
+    "purpose": "Saved Bluetooth random static address",
+    "confidence": "Established",
+    "access_sizes": [
+      6
+    ],
+    "operations": [
+      "read"
+    ],
+    "references": [
+      "0x080246F4"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 290,
+    "hex_id": "0x0122",
+    "purpose": "Remembered peer operating-system identification",
+    "confidence": "Established",
+    "access_sizes": [
+      1
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x0802032C",
+      "0x0802033C",
+      "0x0802482A"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 299,
+    "hex_id": "0x012B",
+    "purpose": "Client-certificate storage structure; 514-byte request is a container, not necessarily DER length",
+    "confidence": "Established",
+    "access_sizes": [
+      514
+    ],
+    "operations": [
+      "read"
+    ],
+    "references": [
+      "0x0802BC68",
+      "0x080891E4"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 300,
+    "hex_id": "0x012C",
+    "purpose": "64-byte device-proof/client signing material",
+    "confidence": "Established",
+    "access_sizes": [
+      64
+    ],
+    "operations": [
+      "read"
+    ],
+    "references": [
+      "0x0802BCD2",
+      "0x0803B386",
+      "0x0804B17C"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 302,
+    "hex_id": "0x012E",
+    "purpose": "Connectivity-mode configuration; distinct from other connectivity records",
+    "confidence": "Partial",
+    "access_sizes": [
+      4
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x08051DB8",
+      "0x08051E0C"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 307,
+    "hex_id": "0x0133",
+    "purpose": "Power/boot state used around charger/button handling; exact enum unresolved",
+    "confidence": "Partial",
+    "access_sizes": [
+      4
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x08016A32",
+      "0x08016A5A"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 315,
+    "hex_id": "0x013B",
+    "purpose": "Per-profile feature-tag configuration table, cached in RAM and persisted through DBLIB",
+    "confidence": "Established",
+    "access_sizes": [
+      468
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x0802E7D2",
+      "0x0802E888"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 321,
+    "hex_id": "0x0141",
+    "purpose": "Bootstrap/redirect configuration",
+    "confidence": "Established",
+    "access_sizes": [
+      80
+    ],
+    "operations": [
+      "read"
+    ],
+    "references": [
+      "0x0803574E",
+      "0x08035840"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 322,
+    "hex_id": "0x0142",
+    "purpose": "Structured record accessed by generic loader; complete purpose unresolved",
+    "confidence": "Unresolved",
+    "access_sizes": [],
+    "operations": [
+      "read"
+    ],
+    "references": [
+      "0x080915C4"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 338,
+    "hex_id": "0x0152",
+    "purpose": "Firmware-update statistics/state, NOT WPP command 0x0152",
+    "confidence": "Established",
+    "access_sizes": [
+      20
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x08040622",
+      "0x08040746",
+      "0x080408B2",
+      "0x080408FE"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 352,
+    "hex_id": "0x0160",
+    "purpose": "Bluetooth connection parameter/control setting; precise meaning unresolved",
+    "confidence": "Partial",
+    "access_sizes": [
+      4
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x0802689E",
+      "0x0808CB98"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 357,
+    "hex_id": "0x0165",
+    "purpose": "Repeated 36-byte structured records; purpose unresolved",
+    "confidence": "Unresolved",
+    "access_sizes": [
+      36
+    ],
+    "operations": [
+      "open"
+    ],
+    "references": [
+      "0x08091532"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 359,
+    "hex_id": "0x0167",
+    "purpose": "Update-cleanup marker; zero-length accesses observed",
+    "confidence": "Partial",
+    "access_sizes": [],
+    "operations": [
+      "add",
+      "read"
+    ],
+    "references": [
+      "0x08010B14",
+      "0x0804AEF4",
+      "0x0804AF08"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 365,
+    "hex_id": "0x016D",
+    "purpose": "Additional weight-calibration input block",
+    "confidence": "Partial",
+    "access_sizes": [
+      48
+    ],
+    "operations": [
+      "read"
+    ],
+    "references": [
+      "0x08016B98"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 376,
+    "hex_id": "0x0178",
+    "purpose": "Circular-filesystem format/post-update state",
+    "confidence": "Established",
+    "access_sizes": [
+      4
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x080283F8",
+      "0x08028418",
+      "0x08028456"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 395,
+    "hex_id": "0x018B",
+    "purpose": "BS2 MAX30009 segment-impedance calibration structure; multiple access sizes",
+    "confidence": "Established",
+    "access_sizes": [
+      132,
+      2572
+    ],
+    "operations": [
+      "open",
+      "read"
+    ],
+    "references": [
+      "0x080353AE",
+      "0x080353C0",
+      "0x080914E4"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 401,
+    "hex_id": "0x0191",
+    "purpose": "BS2 MAX30009 segment-impedance calibration parameters",
+    "confidence": "Established",
+    "access_sizes": [
+      22
+    ],
+    "operations": [
+      "read",
+      "replace-default"
+    ],
+    "references": [
+      "0x08032A0E",
+      "0x08035436"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 402,
+    "hex_id": "0x0192",
+    "purpose": "BS2 menu enable/disable setting; not ordered screen list",
+    "confidence": "Established",
+    "access_sizes": [
+      4
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x0800BB1C",
+      "0x0800BB46",
+      "0x08010D5E"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 403,
+    "hex_id": "0x0193",
+    "purpose": "BS2 history subsystem state / profile update structure",
+    "confidence": "Partial",
+    "access_sizes": [
+      36
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x0802F95E",
+      "0x0802F9BA",
+      "0x0802FA10",
+      "0x0802FAA2",
+      "0x0802FAF0",
+      "0x0808FFC6"
+    ]
+  },
+  {
+    "model": "BS2",
+    "decimal_id": 406,
+    "hex_id": "0x0196",
+    "purpose": "Force-gauge temperature compensation/calibration",
+    "confidence": "Established",
+    "access_sizes": [
+      24
+    ],
+    "operations": [
+      "read",
+      "replace",
+      "replace-default"
+    ],
+    "references": [
+      "0x080132FC",
+      "0x08013314",
+      "0x08015F60",
+      "0x08015F80",
+      "0x08088B88",
+      "0x08088B96"
+    ]
+  }
+]

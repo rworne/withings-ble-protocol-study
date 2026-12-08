@@ -730,3 +730,10 @@ See [PROTOCOL.md](PROTOCOL.md) for the full experimental narrative, caveats, and
 The [BS2 configuration-response table](PROTOCOL.md#bs2-configuration-responses-and-completion-framing) adds firmware-1831 acknowledgment shapes for `0x0104`, `0x0109`, `0x010D`, `0x011A`, `0x0134`, `0x050D`, `0x09C3`, `0x050C`, `0x0112` and `0x0113`. In particular, five-byte header-only replies and nine-byte replies containing an empty `0x0100` TLV are distinct. Feature and menu transfers retain state across WPP frames until their logical end marker.
 
 For unit command `0x0112`, TLV `0x0119` is six bytes: operation `u8`, status `i8`, category `BE16`, unit code `BE16`. The linked protocol section records accepted categories/codes and contextual error statuses. Empty request command `0x0131` remains unresolved; no correct successful response is claimed.
+
+
+## Device-local database and runtime references
+
+DBLIB record IDs are separate from WPP command and TLV namespaces. The expanded catalogues are maintained with their devices: [BeamO records](BEAMO.md#dblib-record-catalogue) and [Body Scan 2 records](BODY_SCAN_2.md#dblib-record-catalogue). They distinguish stored records, RAM caches and generated diagnostic entries. In particular, record `0x013B` is a per-profile feature table; record `0x012B` is a length-prefixed certificate container; record `0x011F` is classification region. Equal numeric values do not establish equivalence to similarly numbered WPP operations.
+
+The [BS2 native-runtime observations](BODY_SCAN_2.md#boot-and-native-synchronization-observations) corroborate separate flash/RAM database exports and log/raw-data maintenance stages. These are native device transfers, not additional WPP commands. Firmware monthly NHS/EDA profile context is documented in the [BS2 reference](BODY_SCAN_2.md#per-user-monthly-nhs-and-eda-context).

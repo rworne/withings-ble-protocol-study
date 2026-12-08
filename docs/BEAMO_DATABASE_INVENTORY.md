@@ -7,6 +7,8 @@ This is a sanitized inventory of a complete local diagnostic export. It document
 
 The original export and decoded private inventory are not included. No device secret, association key, advertiser key, certificate payload or private signing material is published here. Record IDs, command IDs, field lengths and firmware addresses are protocol metadata, not individual credentials.
 
+The broader firmware-derived [BeamO DBLIB catalogue](BEAMO.md#dblib-record-catalogue) also covers records absent from this particular export, including certificate and signing-material containers.
+
 ## Export structure
 
 The examined capture contained 108 WPP frames, 8,760 bytes and a completion marker, without general errors.

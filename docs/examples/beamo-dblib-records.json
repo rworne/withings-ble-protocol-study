@@ -1,0 +1,1379 @@
+[
+  {
+    "model": "BeamO",
+    "decimal_id": 1,
+    "hex_id": "0x0001",
+    "purpose": "Device MAC identity",
+    "confidence": "Established",
+    "access_sizes": [
+      18
+    ],
+    "operations": [
+      "read"
+    ],
+    "references": [
+      "0x0801B986",
+      "0x0803AA06",
+      "0x0803AAAE"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 2,
+    "hex_id": "0x0002",
+    "purpose": "Web-service target / hostname buffer",
+    "confidence": "Established",
+    "access_sizes": [
+      64
+    ],
+    "operations": [
+      "read"
+    ],
+    "references": [
+      "0x08045F2E"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 3,
+    "hex_id": "0x0003",
+    "purpose": "Native device/server-session secret; 17-byte buffer permits 16 characters plus NUL",
+    "confidence": "Established",
+    "access_sizes": [
+      17
+    ],
+    "operations": [
+      "read"
+    ],
+    "references": [
+      "0x0806FDCC",
+      "0x0806FDE8"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 4,
+    "hex_id": "0x0004",
+    "purpose": "Time configuration/constants",
+    "confidence": "Established",
+    "access_sizes": [
+      12
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x0803D2A2",
+      "0x0803D3D6",
+      "0x08044FD2",
+      "0x08045016",
+      "0x08048FFC",
+      "0x08049020"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 5,
+    "hex_id": "0x0005",
+    "purpose": "User/profile table",
+    "confidence": "Established",
+    "access_sizes": [
+      544
+    ],
+    "operations": [
+      "add",
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x08013F72",
+      "0x0802B828",
+      "0x0802B85A",
+      "0x08032146",
+      "0x0804014A",
+      "0x080466F8",
+      "0x08046736",
+      "0x08049108",
+      "0x0804921C",
+      "0x0804A2E0",
+      "0x0804A336",
+      "0x0804A3D0",
+      "0x0804A400",
+      "0x080619D6",
+      "0x08079BCE",
+      "0x0807E996"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 6,
+    "hex_id": "0x0006",
+    "purpose": "User/measurement identifier and attribute table; complete layout unresolved",
+    "confidence": "Partial",
+    "access_sizes": [
+      288
+    ],
+    "operations": [
+      "open"
+    ],
+    "references": [
+      "0x08012222",
+      "0x080193BC",
+      "0x08046616",
+      "0x08046708",
+      "0x080467DA",
+      "0x08049D46",
+      "0x08049E32",
+      "0x08049E76",
+      "0x08049E82",
+      "0x08049F50",
+      "0x0804A076"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 7,
+    "hex_id": "0x0007",
+    "purpose": "Locale / language preference",
+    "confidence": "Established",
+    "access_sizes": [
+      6
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x080350B2",
+      "0x080350EC"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 9,
+    "hex_id": "0x0009",
+    "purpose": "Stored Wi-Fi configuration / SSID structure",
+    "confidence": "Established",
+    "access_sizes": [
+      108
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x08010A04",
+      "0x08033C7C",
+      "0x08043294",
+      "0x080435DA",
+      "0x080435FE",
+      "0x08043E76",
+      "0x08043EDC",
+      "0x08045B24",
+      "0x08046064",
+      "0x0804663C",
+      "0x08079326"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 10,
+    "hex_id": "0x000A",
+    "purpose": "Static IPv4 configuration",
+    "confidence": "Established",
+    "access_sizes": [
+      16
+    ],
+    "operations": [
+      "read"
+    ],
+    "references": [
+      "0x08044224"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 11,
+    "hex_id": "0x000B",
+    "purpose": "Manufacturing identifier; user confirms INFO factory-icon value",
+    "confidence": "Established",
+    "access_sizes": [
+      4
+    ],
+    "operations": [
+      "read"
+    ],
+    "references": [
+      "0x0801B9AE"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 14,
+    "hex_id": "0x000E",
+    "purpose": "Last-connection state",
+    "confidence": "Established",
+    "access_sizes": [
+      36
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x0804A43A",
+      "0x0804A4A2"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 15,
+    "hex_id": "0x000F",
+    "purpose": "Clock drift / time-delta correction",
+    "confidence": "Established",
+    "access_sizes": [
+      4
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x0803D1B4",
+      "0x0803D234",
+      "0x0803D256"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 16,
+    "hex_id": "0x0010",
+    "purpose": "Connection-extras configuration",
+    "confidence": "Partial",
+    "access_sizes": [
+      148
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x0802AFF6",
+      "0x0802B062"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 19,
+    "hex_id": "0x0013",
+    "purpose": "Debug/trace or update-cleanup record; exact present-build role unresolved",
+    "confidence": "Partial",
+    "access_sizes": [],
+    "operations": [
+      "add",
+      "read"
+    ],
+    "references": [
+      "0x08010944",
+      "0x0803EA32",
+      "0x0803EA44"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 22,
+    "hex_id": "0x0016",
+    "purpose": "Wi-Fi regulatory country; distinct from classification region",
+    "confidence": "Established",
+    "access_sizes": [
+      4
+    ],
+    "operations": [
+      "add",
+      "read"
+    ],
+    "references": [
+      "0x0804365E",
+      "0x08043A3C",
+      "0x080459EA",
+      "0x080459F6",
+      "0x08045A18"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 24,
+    "hex_id": "0x0018",
+    "purpose": "Stored WPA-key material/configuration",
+    "confidence": "Established",
+    "access_sizes": [
+      80
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x08043EAE",
+      "0x08043F06"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 25,
+    "hex_id": "0x0019",
+    "purpose": "Battery state",
+    "confidence": "Established",
+    "access_sizes": [
+      8
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x08021472",
+      "0x08030824",
+      "0x0804761C"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 27,
+    "hex_id": "0x001B",
+    "purpose": "Wi-Fi connection delay",
+    "confidence": "Established",
+    "access_sizes": [
+      4
+    ],
+    "operations": [
+      "replace"
+    ],
+    "references": [
+      "0x08046078"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 28,
+    "hex_id": "0x001C",
+    "purpose": "Bluetooth connection configuration",
+    "confidence": "Partial",
+    "access_sizes": [
+      22
+    ],
+    "operations": [
+      "add",
+      "read"
+    ],
+    "references": [
+      "0x080273F6",
+      "0x08027566",
+      "0x08027574"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 35,
+    "hex_id": "0x0023",
+    "purpose": "BeamO persistent operating mode; enum unresolved",
+    "confidence": "Partial",
+    "access_sizes": [
+      4
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x08011210",
+      "0x08011242"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 39,
+    "hex_id": "0x0027",
+    "purpose": "RTC backup-register snapshot (existing BeamO export evidence)",
+    "confidence": "Established",
+    "access_sizes": [
+      8
+    ],
+    "operations": [],
+    "references": []
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 45,
+    "hex_id": "0x002D",
+    "purpose": "Connection/device configuration block",
+    "confidence": "Partial",
+    "access_sizes": [
+      120
+    ],
+    "operations": [
+      "add",
+      "read"
+    ],
+    "references": [
+      "0x080272CC",
+      "0x0802734E",
+      "0x080273B2",
+      "0x080273E0",
+      "0x08027432",
+      "0x0802749E"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 49,
+    "hex_id": "0x0031",
+    "purpose": "Wake-up alarm-manager serialized state (existing BeamO export evidence)",
+    "confidence": "Established",
+    "access_sizes": [
+      84
+    ],
+    "operations": [],
+    "references": []
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 51,
+    "hex_id": "0x0033",
+    "purpose": "Remembered selected user/profile ID",
+    "confidence": "Established",
+    "access_sizes": [
+      4
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x0806198A",
+      "0x08061BFE"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 55,
+    "hex_id": "0x0037",
+    "purpose": "Wake count before installation",
+    "confidence": "Established",
+    "access_sizes": [
+      4
+    ],
+    "operations": [
+      "replace"
+    ],
+    "references": [
+      "0x08012FF0"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 56,
+    "hex_id": "0x0038",
+    "purpose": "LPC trend/log history; acronym not expanded",
+    "confidence": "Established",
+    "access_sizes": [
+      192
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x08011B6A",
+      "0x08011BA8",
+      "0x08011C3E",
+      "0x08011C80",
+      "0x08011CEE"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 57,
+    "hex_id": "0x0039",
+    "purpose": "Connectivity mode",
+    "confidence": "Established",
+    "access_sizes": [
+      4
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x08010A14",
+      "0x08010A30"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 68,
+    "hex_id": "0x0044",
+    "purpose": "Temperature-unit preference",
+    "confidence": "Established",
+    "access_sizes": [
+      4
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x08046554",
+      "0x0804656A",
+      "0x080465A0",
+      "0x08049040",
+      "0x0804905C",
+      "0x08064FEE"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 71,
+    "hex_id": "0x0047",
+    "purpose": "32-element uint16 accumulated counter table; individual counters unresolved",
+    "confidence": "Partial",
+    "access_sizes": [
+      64
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x08010F5A",
+      "0x08010F7A"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 76,
+    "hex_id": "0x004C",
+    "purpose": "Factory firmware version (existing BeamO export evidence)",
+    "confidence": "Established",
+    "access_sizes": [
+      4
+    ],
+    "operations": [],
+    "references": []
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 88,
+    "hex_id": "0x0058",
+    "purpose": "Remembered bootloader version",
+    "confidence": "Established",
+    "access_sizes": [
+      1
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x0801BA34",
+      "0x0801BA44"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 89,
+    "hex_id": "0x0059",
+    "purpose": "Finger force-gauge factory calibration table",
+    "confidence": "Established",
+    "access_sizes": [
+      160
+    ],
+    "operations": [
+      "read",
+      "replace-default"
+    ],
+    "references": [
+      "0x080153A6",
+      "0x08015564",
+      "0x08017DC2",
+      "0x08031730",
+      "0x08031B7C"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 91,
+    "hex_id": "0x005B",
+    "purpose": "Diagnostic/debug category mask",
+    "confidence": "Established",
+    "access_sizes": [
+      4
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x08030292",
+      "0x080302DE"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 92,
+    "hex_id": "0x005C",
+    "purpose": "Thermometer room-temperature state",
+    "confidence": "Established",
+    "access_sizes": [
+      16
+    ],
+    "operations": [
+      "add",
+      "read"
+    ],
+    "references": [
+      "0x08012A04",
+      "0x08012A28"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 102,
+    "hex_id": "0x0066",
+    "purpose": "Optical-sensor crosstalk calibration on BeamO; BS2 meaning unresolved",
+    "confidence": "Model-dependent",
+    "access_sizes": [
+      68
+    ],
+    "operations": [
+      "add-default",
+      "read"
+    ],
+    "references": [
+      "0x08015240",
+      "0x08017C14",
+      "0x08036E1C",
+      "0x08036E38",
+      "0x08036ED0",
+      "0x080370E0",
+      "0x080370FC"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 110,
+    "hex_id": "0x006E",
+    "purpose": "Versioned per-user measurement settings; layouts differ",
+    "confidence": "Partial",
+    "access_sizes": [
+      260
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x0804015C",
+      "0x08040220"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 118,
+    "hex_id": "0x0076",
+    "purpose": "32 kHz quartz calibration/frequency",
+    "confidence": "Established",
+    "access_sizes": [
+      4
+    ],
+    "operations": [
+      "read",
+      "replace-default"
+    ],
+    "references": [
+      "0x08019BE4",
+      "0x08019C04"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 119,
+    "hex_id": "0x0077",
+    "purpose": "Reset-context history",
+    "confidence": "Established",
+    "access_sizes": [
+      364
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x08039254",
+      "0x08077730",
+      "0x080777AE"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 121,
+    "hex_id": "0x0079",
+    "purpose": "Advertiser key",
+    "confidence": "Established",
+    "access_sizes": [
+      33
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x08020680",
+      "0x080206DE",
+      "0x0802AC74",
+      "0x0802AF82",
+      "0x080453DC",
+      "0x080483CE"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 125,
+    "hex_id": "0x007D",
+    "purpose": "PLS station-ID / timestamp table",
+    "confidence": "Established",
+    "access_sizes": [
+      2048
+    ],
+    "operations": [
+      "replace-default"
+    ],
+    "references": [
+      "0x0803758E"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 153,
+    "hex_id": "0x0099",
+    "purpose": "Auxiliary material in alternate device-secret transformation",
+    "confidence": "Partial",
+    "access_sizes": [
+      8
+    ],
+    "operations": [
+      "read",
+      "replace-default"
+    ],
+    "references": [
+      "0x0803BC46",
+      "0x0806FDFA"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 161,
+    "hex_id": "0x00A1",
+    "purpose": "16-byte persistent Bluetooth random material; exact key role unresolved",
+    "confidence": "Partial",
+    "access_sizes": [
+      16
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x080726C6",
+      "0x080726E4"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 162,
+    "hex_id": "0x00A2",
+    "purpose": "Factory/installation state flag",
+    "confidence": "Established",
+    "access_sizes": [
+      1
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x08032122",
+      "0x0803215C",
+      "0x0803217C"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 164,
+    "hex_id": "0x00A4",
+    "purpose": "Thermopile emissivity setting",
+    "confidence": "Established",
+    "access_sizes": [
+      4
+    ],
+    "operations": [
+      "read",
+      "replace-default"
+    ],
+    "references": [
+      "0x0803E30A",
+      "0x080785F4"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 167,
+    "hex_id": "0x00A7",
+    "purpose": "Event state/list, including user-deletion handling",
+    "confidence": "Partial",
+    "access_sizes": [
+      20
+    ],
+    "operations": [
+      "add",
+      "open"
+    ],
+    "references": [
+      "0x080474F6",
+      "0x0804750E",
+      "0x08047518",
+      "0x08049D62",
+      "0x08079560",
+      "0x080795A0"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 168,
+    "hex_id": "0x00A8",
+    "purpose": "Charging target / hysteresis parameters",
+    "confidence": "Established",
+    "access_sizes": [
+      4
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x08021612",
+      "0x08021662"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 181,
+    "hex_id": "0x00B5",
+    "purpose": "Battery calibration",
+    "confidence": "Established",
+    "access_sizes": [
+      8
+    ],
+    "operations": [
+      "read"
+    ],
+    "references": [
+      "0x08021270"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 206,
+    "hex_id": "0x00CE",
+    "purpose": "Bluetooth SMP bonding storage",
+    "confidence": "Established",
+    "access_sizes": [
+      380
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x08027224",
+      "0x08072712",
+      "0x08072810"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 207,
+    "hex_id": "0x00CF",
+    "purpose": "Account-association/KL slots; eight 40-byte entries",
+    "confidence": "Established",
+    "access_sizes": [
+      320
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x08020618",
+      "0x08070BF2",
+      "0x08070C3A",
+      "0x08070C72",
+      "0x08070CC4",
+      "0x08070CE4",
+      "0x08070D32"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 227,
+    "hex_id": "0x00E3",
+    "purpose": "Hardware part identifier",
+    "confidence": "Established",
+    "access_sizes": [
+      22
+    ],
+    "operations": [
+      "add-default",
+      "open"
+    ],
+    "references": [
+      "0x0803B58E",
+      "0x0803B5B0",
+      "0x0803B626"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 235,
+    "hex_id": "0x00EB",
+    "purpose": "Log display/store level configuration",
+    "confidence": "Established",
+    "access_sizes": [
+      2
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x08034B2E",
+      "0x08034E70"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 237,
+    "hex_id": "0x00ED",
+    "purpose": "WFTL format/version state",
+    "confidence": "Established",
+    "access_sizes": [
+      4
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x0804231E",
+      "0x08042338",
+      "0x08042602"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 246,
+    "hex_id": "0x00F6",
+    "purpose": "Firmware revision / post-update state",
+    "confidence": "Established",
+    "access_sizes": [
+      12
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x0801BA7A",
+      "0x0801BAB2",
+      "0x0801BAD4",
+      "0x0806FE48",
+      "0x0806FE5E",
+      "0x0806FE78",
+      "0x0806FE8C"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 255,
+    "hex_id": "0x00FF",
+    "purpose": "Connection-manager restore state/sentinel (existing BeamO export evidence)",
+    "confidence": "Partial",
+    "access_sizes": [
+      4
+    ],
+    "operations": [],
+    "references": []
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 258,
+    "hex_id": "0x0102",
+    "purpose": "WFTL persistent state",
+    "confidence": "Established",
+    "access_sizes": [
+      72
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x080422E8",
+      "0x08042354"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 259,
+    "hex_id": "0x0103",
+    "purpose": "Vasistas format/version state",
+    "confidence": "Established",
+    "access_sizes": [
+      4
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x080403D4",
+      "0x080403FA",
+      "0x0804045A"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 262,
+    "hex_id": "0x0106",
+    "purpose": "Raw-recording storage format/geometry",
+    "confidence": "Established",
+    "access_sizes": [
+      12
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x0803858C",
+      "0x08077654"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 278,
+    "hex_id": "0x0116",
+    "purpose": "Stored signal/measurement storage-management structure",
+    "confidence": "Partial",
+    "access_sizes": [
+      16
+    ],
+    "operations": [
+      "open"
+    ],
+    "references": [
+      "0x080192B2",
+      "0x080192BE",
+      "0x08019370",
+      "0x08046D70"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 287,
+    "hex_id": "0x011F",
+    "purpose": "Classification region; one-byte session-driven persistent setting",
+    "confidence": "Established",
+    "access_sizes": [
+      1
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x08012DD8",
+      "0x08049132",
+      "0x0804915C",
+      "0x0806EEEC",
+      "0x0807EB96"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 289,
+    "hex_id": "0x0121",
+    "purpose": "Saved Bluetooth random static address",
+    "confidence": "Established",
+    "access_sizes": [
+      6
+    ],
+    "operations": [
+      "read"
+    ],
+    "references": [
+      "0x080299B0"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 290,
+    "hex_id": "0x0122",
+    "purpose": "Remembered peer operating-system identification",
+    "confidence": "Established",
+    "access_sizes": [
+      1
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x080255FA",
+      "0x0802560A",
+      "0x08029AE6"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 299,
+    "hex_id": "0x012B",
+    "purpose": "Client-certificate storage structure; 514-byte request is a container, not necessarily DER length",
+    "confidence": "Established",
+    "access_sizes": [
+      514
+    ],
+    "operations": [
+      "read"
+    ],
+    "references": [
+      "0x0802E638",
+      "0x0806FEA2"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 300,
+    "hex_id": "0x012C",
+    "purpose": "64-byte device-proof/client signing material",
+    "confidence": "Established",
+    "access_sizes": [
+      64
+    ],
+    "operations": [
+      "read"
+    ],
+    "references": [
+      "0x0802E6A2",
+      "0x0803B9C2",
+      "0x08047304"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 307,
+    "hex_id": "0x0133",
+    "purpose": "Power/boot state used around charger/button handling; exact enum unresolved",
+    "confidence": "Partial",
+    "access_sizes": [
+      4
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x0801BB3E",
+      "0x0801BB66"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 315,
+    "hex_id": "0x013B",
+    "purpose": "Per-profile feature-tag configuration table, cached in RAM and persisted through DBLIB",
+    "confidence": "Established",
+    "access_sizes": [
+      324
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x080322CA",
+      "0x08032380"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 321,
+    "hex_id": "0x0141",
+    "purpose": "Bootstrap/redirect configuration",
+    "confidence": "Established",
+    "access_sizes": [
+      80
+    ],
+    "operations": [
+      "read"
+    ],
+    "references": [
+      "0x08037212",
+      "0x080372FE"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 322,
+    "hex_id": "0x0142",
+    "purpose": "Structured record accessed by generic loader; complete purpose unresolved",
+    "confidence": "Unresolved",
+    "access_sizes": [
+      282
+    ],
+    "operations": [
+      "read"
+    ],
+    "references": [
+      "0x080772BA"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 336,
+    "hex_id": "0x0150",
+    "purpose": "Installation/setup state",
+    "confidence": "Established",
+    "access_sizes": [
+      1
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x08033C5C",
+      "0x08033C8C",
+      "0x08033CEC"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 338,
+    "hex_id": "0x0152",
+    "purpose": "Firmware-update statistics/state, NOT WPP command 0x0152",
+    "confidence": "Established",
+    "access_sizes": [
+      20
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x0803EBDE",
+      "0x0803ED02",
+      "0x0803EE6E",
+      "0x0803EEBA"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 359,
+    "hex_id": "0x0167",
+    "purpose": "Update-cleanup marker; zero-length accesses observed",
+    "confidence": "Partial",
+    "access_sizes": [],
+    "operations": [
+      "add",
+      "read"
+    ],
+    "references": [
+      "0x08010958",
+      "0x0804707C",
+      "0x08047090"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 379,
+    "hex_id": "0x017B",
+    "purpose": "Stethoscope volume state",
+    "confidence": "Established",
+    "access_sizes": [
+      8
+    ],
+    "operations": [
+      "read",
+      "replace"
+    ],
+    "references": [
+      "0x0801683E",
+      "0x08016872",
+      "0x0801688A"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 388,
+    "hex_id": "0x0184",
+    "purpose": "Thermopile ambient-temperature calibration",
+    "confidence": "Established",
+    "access_sizes": [
+      8
+    ],
+    "operations": [
+      "read",
+      "replace-default"
+    ],
+    "references": [
+      "0x0803E38E",
+      "0x0803E3A6"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 389,
+    "hex_id": "0x0185",
+    "purpose": "Thermopile sensitivity calibration",
+    "confidence": "Established",
+    "access_sizes": [
+      4
+    ],
+    "operations": [
+      "read",
+      "replace-default"
+    ],
+    "references": [
+      "0x0803E348",
+      "0x0807860C"
+    ]
+  },
+  {
+    "model": "BeamO",
+    "decimal_id": 406,
+    "hex_id": "0x0196",
+    "purpose": "Force-gauge temperature compensation/calibration",
+    "confidence": "Established",
+    "access_sizes": [
+      24
+    ],
+    "operations": [
+      "read"
+    ],
+    "references": [
+      "0x080316DC"
+    ]
+  }
+]

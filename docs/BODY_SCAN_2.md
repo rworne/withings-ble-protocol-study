@@ -19,7 +19,10 @@ Updated: December 2, 2026
 - [Measurement algorithms and sensor calibration](#measurement-algorithms-and-sensor-calibration)
 - [Firmware package and memory map](#firmware-package-and-memory-map)
 - [Display firmware and glyphs](#display-firmware-and-glyphs)
+- [DBLIB record catalogue](#dblib-record-catalogue)
+- [Per-user monthly NHS and EDA context](#per-user-monthly-nhs-and-eda-context)
 - [Serial debug interface](#serial-debug-interface)
+- [Boot and native synchronization observations](#boot-and-native-synchronization-observations)
 - [Completion, limitations and remaining questions](#completion-limitations-and-remaining-questions)
 
 ## Scope and version coverage
@@ -286,6 +289,113 @@ During account association, a response can provide `associationid`, `accountid`,
 The proof handler uses the record-300 material to sign a fresh host challenge concatenated with 32 bytes of device-generated randomness. This requires private signing material available locally. Internal record access is distinct from remote WPP access: no WPP export command for this private key has been identified. Firmware-download contents are not a backup of a particular scale's persistent records. A record ID such as `0x012C` must never be treated as a raw flash offset.
 
 No complete, confirmed private-key object is identified in the mapped package. This is a bounded finding, not proof that every possible raw, wrapped or obfuscated secret representation has been excluded.
+
+## DBLIB record catalogue
+
+IDs are decimal DBLIB record IDs, with hexadecimal equivalents. They are separate from WPP command/TLV identifiers and are not physical memory offsets. Access sizes are requested read/write lengths: they can describe buffers, individual list elements, historical formats or complete structures. They are not universal dump lengths. “Established” identifies a supported purpose or subsystem, not complete decoding of every field; “Partial” and “Unresolved” retain the stated limits.
+
+Constant-ID accesses to verified database helpers underpin the firmware catalogue. Computed IDs, indirect callbacks and variable lists can escape that enumeration. A firmware reference does not establish that a record is populated or exported on every unit. The catalogue remains incomplete.
+
+Firmware scope: **WBS15 1831**. This catalogue covers **78 record IDs**. Machine-readable companions: [JSON](examples/body-scan-2-dblib-records.json), [CSV](examples/body-scan-2-dblib-records.csv).
+
+### Certificate record 299
+
+Record **299 (`0x012B`)** is a client-certificate container: a two-byte little-endian DER length followed by capacity for up to 512 certificate bytes. The 514-byte read size is a container size, not the DER certificate length. The dynamic TLS-client identity path at `0x0802BC0C` reads this record and the separate signing material in record **300 (`0x012C`)**. The stored certificate is distinct from the embedded WBS15 CA certificate and firmware-approval verification key. No certificate or key contents are reproduced here.
+
+A native HTTPS trace shows the dynamic certificate loader reporting an available client certificate before a successful handshake. This confirms use of this initialization path during backend communication, without proving that every endpoint requests a client certificate.
+
+### Feature table 315
+
+Record **315 (`0x013B`)** stores per-profile feature-tag configuration. The firmware loads it into a RAM cache and persists changes through DBLIB; RAM residency and reboot persistence are compatible. It is distinct from an ordered screen list. The reviewed BS2 accesses use **468 bytes**: read `0x0802E7D2`, replacement `0x0802E888`.
+
+### Classification region 287
+
+Record **287 (`0x011F`)** is a one-byte classification-region setting. The firmware compares its stored value with session configuration and can replace it. Device-side persistence does not make it independent of subsequently supplied configuration. Numeric country/region mappings are not assigned here.
+
+### Record table
+
+| Decimal | Hex | Access sizes, bytes | Purpose | Confidence | Example reference |
+|---:|---|---|---|---|---|
+| 1 | `0x0001` | 18 | Device MAC identity | Established | `0x0801686E` |
+| 2 | `0x0002` | 64 | Web-service target / hostname buffer | Established | `0x0804914E` |
+| 3 | `0x0003` | 17 | Native device/server-session secret; 17-byte buffer permits 16 characters plus NUL | Established | `0x0808910E` |
+| 4 | `0x0004` | 12 | Time configuration/constants | Established | `0x0803F452` |
+| 5 | `0x0005` | 3040 | User/profile table | Established | `0x08015344` |
+| 6 | `0x0006` | 1072 | User/measurement identifier and attribute table; complete layout unresolved | Partial | `0x08015374` |
+| 7 | `0x0007` | 6 | Locale / language preference | Established | `0x08030D3E` |
+| 8 | `0x0008` | 16 | Scale constants, including local gravity input | Established | `0x08016B7E` |
+| 9 | `0x0009` | 108 | Stored Wi-Fi configuration / SSID structure | Established | `0x08045D28` |
+| 10 | `0x000A` | 16 | Static IPv4 configuration | Established | `0x08046D14` |
+| 11 | `0x000B` | 4 | Manufacturing identifier; user confirms INFO factory-icon value | Established | `0x08016896` |
+| 12 | `0x000C` | 44 | Weight calibration results | Established | `0x0800B596` |
+| 14 | `0x000E` | 36 | Last-connection state | Established | `0x08051C22` |
+| 15 | `0x000F` | 4 | Clock drift / time-delta correction | Established | `0x080155B8` |
+| 17 | `0x0011` | 4 | Factory operating mode | Established | `0x0802F1CE` |
+| 19 | `0x0013` | Unresolved | Debug/trace or update-cleanup record; exact present-build role unresolved | Partial | `0x08010B00` |
+| 20 | `0x0014` | 60 | Weight-verification parameters | Established | `0x0800B5A4` |
+| 22 | `0x0016` | 4 | Wi-Fi regulatory country; distinct from classification region | Established | `0x080460F6` |
+| 24 | `0x0018` | 80 | Stored WPA-key material/configuration | Established | `0x0804699E` |
+| 25 | `0x0019` | 8 | Battery state | Established | `0x0801C0C2` |
+| 27 | `0x001B` | 4 | Wi-Fi connection delay | Established | `0x08049298` |
+| 28 | `0x001C` | 22 | Bluetooth connection configuration | Partial | `0x08022186` |
+| 32 | `0x0020` | 1 | Weight-unit preference | Established | `0x080497EC` |
+| 33 | `0x0021` | 48 | Weight-calibration parameters | Established | `0x0800B706` |
+| 38 | `0x0026` | 68 | Weight-verification result/configuration structure | Partial | `0x0800B5C6` |
+| 45 | `0x002D` | 120 | Connection/device configuration block | Partial | `0x0802205C` |
+| 68 | `0x0044` | 4 | Temperature-unit preference | Established | `0x08049882` |
+| 88 | `0x0058` | 1 | Remembered bootloader version | Established | `0x08016928` |
+| 91 | `0x005B` | 4 | Diagnostic/debug category mask | Established | `0x0802DAF6` |
+| 102 | `0x0066` | 68 | Record cleared in personalization/reset handling; optical-calibration role not independently established | Unresolved | `0x08016160` |
+| 110 | `0x006E` | 324 | Versioned per-user measurement settings; layouts differ | Partial | `0x08041B80` |
+| 119 | `0x0077` | 364 | Reset-context history | Established | `0x08037F0C` |
+| 121 | `0x0079` | 33 | Advertiser key | Established | `0x0801B5D0` |
+| 125 | `0x007D` | 2048 | PLS station-ID / timestamp table | Established | `0x08035AB2` |
+| 126 | `0x007E` | 72 | Cached weather forecast / air-quality data | Established | `0x0804FF70` |
+| 153 | `0x0099` | 8 | Auxiliary material in alternate device-secret transformation | Partial | `0x0803B60A` |
+| 161 | `0x00A1` | 16 | 16-byte persistent Bluetooth random material; exact key role unresolved | Partial | `0x0808B4C0` |
+| 162 | `0x00A2` | 1 | Factory/installation state flag | Established | `0x0802E636` |
+| 167 | `0x00A7` | 20 | Event state/list, including user-deletion handling | Partial | `0x0804BBA2` |
+| 168 | `0x00A8` | 4 | Charging target / hysteresis parameters | Established | `0x0801C29A` |
+| 169 | `0x00A9` | 604 | BS2 impedance-frequency processing input table; exact fields unresolved | Partial | `0x08011414` |
+| 181 | `0x00B5` | 8 | Battery calibration | Established | `0x0801BE90` |
+| 184 | `0x00B8` | 4 | Cached four-byte configuration value; purpose unresolved | Unresolved | `0x0802BDB2` |
+| 188 | `0x00BC` | Unresolved | Demo-mode-related record; exact representation unresolved | Partial | `0x08015864` |
+| 206 | `0x00CE` | 380 | Bluetooth SMP bonding storage | Established | `0x08021FB0` |
+| 207 | `0x00CF` | 320 | Account-association/KL slots; eight 40-byte entries | Established | `0x0801B568` |
+| 209 | `0x00D1` | 1 | Raw-data enable/disable setting | Established | `0x0804D092` |
+| 227 | `0x00E3` | 22 | Hardware part identifier | Established | `0x0803A7D2` |
+| 228 | `0x00E4` | 1 | WFTL state byte; exact meaning unresolved | Partial | `0x08045084` |
+| 235 | `0x00EB` | 2 | Log display/store level configuration | Established | `0x08030772` |
+| 237 | `0x00ED` | 4 | WFTL format/version state | Established | `0x08044BAE` |
+| 246 | `0x00F6` | 12 | Firmware revision / post-update state | Established | `0x0801696E` |
+| 258 | `0x0102` | 72 | WFTL persistent state | Established | `0x08044B78` |
+| 259 | `0x0103` | 4 | Vasistas format/version state | Established | `0x08041D08` |
+| 262 | `0x0106` | 12 | Raw-recording storage format/geometry | Established | `0x08036C54` |
+| 263 | `0x0107` | 4 | Flash-cache post-update state | Partial | `0x0802EC7C` |
+| 278 | `0x0116` | 16 | Stored signal/measurement storage-management structure | Partial | `0x0803D080` |
+| 287 | `0x011F` | 1 | Classification region; one-byte session-driven persistent setting | Established | `0x0804F3F0` |
+| 289 | `0x0121` | 6 | Saved Bluetooth random static address | Established | `0x080246F4` |
+| 290 | `0x0122` | 1 | Remembered peer operating-system identification | Established | `0x0802032C` |
+| 299 | `0x012B` | 514 | Client-certificate storage structure; 514-byte request is a container, not necessarily DER length | Established | `0x0802BC68` |
+| 300 | `0x012C` | 64 | 64-byte device-proof/client signing material | Established | `0x0802BCD2` |
+| 302 | `0x012E` | 4 | Connectivity-mode configuration; distinct from other connectivity records | Partial | `0x08051DB8` |
+| 307 | `0x0133` | 4 | Power/boot state used around charger/button handling; exact enum unresolved | Partial | `0x08016A32` |
+| 315 | `0x013B` | 468 | Per-profile feature-tag configuration table, cached in RAM and persisted through DBLIB | Established | `0x0802E7D2` |
+| 321 | `0x0141` | 80 | Bootstrap/redirect configuration | Established | `0x0803574E` |
+| 322 | `0x0142` | Unresolved | Structured record accessed by generic loader; complete purpose unresolved | Unresolved | `0x080915C4` |
+| 338 | `0x0152` | 20 | Firmware-update statistics/state, NOT WPP command 0x0152 | Established | `0x08040622` |
+| 352 | `0x0160` | 4 | Bluetooth connection parameter/control setting; precise meaning unresolved | Partial | `0x0802689E` |
+| 357 | `0x0165` | 36 | Repeated 36-byte structured records; purpose unresolved | Unresolved | `0x08091532` |
+| 359 | `0x0167` | Unresolved | Update-cleanup marker; zero-length accesses observed | Partial | `0x08010B14` |
+| 365 | `0x016D` | 48 | Additional weight-calibration input block | Partial | `0x08016B98` |
+| 376 | `0x0178` | 4 | Circular-filesystem format/post-update state | Established | `0x080283F8` |
+| 395 | `0x018B` | 132, 2572 | BS2 MAX30009 segment-impedance calibration structure; multiple access sizes | Established | `0x080353AE` |
+| 401 | `0x0191` | 22 | BS2 MAX30009 segment-impedance calibration parameters | Established | `0x08032A0E` |
+| 402 | `0x0192` | 4 | BS2 menu enable/disable setting; not ordered screen list | Established | `0x0800BB1C` |
+| 403 | `0x0193` | 36 | BS2 history subsystem state / profile update structure | Partial | `0x0802F95E` |
+| 406 | `0x0196` | 24 | Force-gauge temperature compensation/calibration | Established | `0x080132FC` |
+
+DBLIB record **338 (`0x0152`)** describes update statistics/state. The same numeric value as WPP custom-screen command `0x0152` does not connect their functions. Database caches, logical bank selection and physical backing are separate concepts.
 
 ## Association and session transfer
 
@@ -1420,6 +1530,41 @@ Returned records included session metadata (`0x0116`), numerical measurements (`
 
 No explicit measurement acknowledgment, synchronization-completion or deletion command was sent in that retrieval. Persistence of the retrieved records was not independently established. This finding establishes access to an already provisioned scale; it does not establish replacement credential installation or independent enrollment of a factory-reset device.
 
+## Per-user monthly NHS and EDA context
+
+Firmware 1831 explicitly parses two sets of monthly inputs: **NHS (Nerve Health Score)** and **EDA (Electrodermal Activity)**. Guided measurements are handled separately from non-guided/routine readings. These inputs are part of the per-user context in DBLIB record 5; they are not necessarily the final score displayed to a user.
+
+| JSON field | Role in the reviewed processing path | Offset within a 380-byte profile slot |
+|---|---|---:|
+| `edamcgs` | EDA, current-month guided input | `0x15C` |
+| `edamcr` | EDA, current-month non-guided input | `0x160` |
+| `edamlgs` | EDA, previous-month guided input | `0x164` |
+| `edamlr` | EDA, previous-month non-guided input | `0x168` |
+| `nhsmcgs` | NHS, current-month guided input | `0x16C` |
+| `nhsmcr` | NHS, current-month non-guided input | `0x170` |
+| `nhsmlgs` | NHS, previous-month guided input | `0x174` |
+| `nhsmlr` | NHS, previous-month non-guided input | `0x178` |
+
+The JSON descriptors at `0x080A7A0C–0x080A7A68` map these values into float fields in a temporary session structure. The profile-finalization path at `0x0804F5F0` copies the 380-byte profile from temporary offset `0x18`; the table above subtracts that staging prefix and therefore describes profile-relative offsets, not absolute RAM addresses. The record has capacity for eight profiles (3,040 bytes).
+
+The measurement paths at `0x0801258A` and `0x08012672` feed the respective monthly groups and the current reading into the shared processor at `0x0803EA5C`. That wrapper explicitly distinguishes previous/current calendar months and guided/non-guided input types. Its diagnostics name `mlgs`, `mlr`, `mcgs`, `mcr`, and `curr_val`. No proprietary scoring equations are reproduced.
+
+### Local monthly retention and rollover
+
+The unflushed-measurement updater at `0x08050D48` selects the appropriate NHS/EDA and calendar-month slot, compares the stored value with the incoming reading, and retains the higher value in that path. This establishes **maximum-retention behavior**, not a fixed upper-limit clamp or proof that the final displayed score is always a raw monthly maximum.
+
+The resynchronization code at `0x08050E34` distinguishes an adjacent-month transition from a larger discontinuity. Its helper at `0x080944F0` can move current values into previous-month slots and clear current slots, or clear both sets when continuity cannot be retained. These are calendar-month contexts, not an established rolling 30-day average. The guided/non-guided grouping must remain separate when interpreting those inputs.
+
+### PWV history and additional response fields
+
+The `pwv` object has parallel `t`, `v`, and `p` arrays and separate `t8`/`v8` scalar fields. The parser receives up to 16 timestamp/value/metadata entries using callbacks `0x08093E4E`, `0x08093E90`, and `0x08093ED2`. These callbacks fill from the end of their 16-element arrays. Timestamps are stored as 32-bit words, values as 16-bit words, and metadata as bytes. The complete meaning of `p` and the aggregation represented by `v8` remain unresolved; its name is not proof of an eight-reading arithmetic average.
+
+The returned session can also contain longer names such as `nhsmmrval`, `edammrval`, `escmmrval` and related timestamps. Those names are absent from the inspected firmware-1831 string/schema mapping; the response alone does not establish that this build consumes them. Likewise, the observed `ecg` field is not mapped by the inspected per-user descriptor list, and its numeric values are not assigned an authorization enum here.
+
+The classification-region field **`ind.mcr`** is separate from **`edamcr`**. Its descriptor at `0x080A7904` places the region at session offset `0x200`; the persistence path compares that value with record 287. Shared text within the field names does not imply shared semantics.
+
+Introductory guidance screens have been observed to stop appearing after repeated use. Their counter, cutoff and persistence record remain unidentified; they are not assigned to the guided-measurement fields above.
+
 ## Recorded ECG and risk-result fields
 
 The following result enumeration applies to diagnosis type **`0x82` (130)** in the documented 1811 result path. It is a classification, not a score out of 100.
@@ -1781,6 +1926,43 @@ Local hardware testing now confirms readable serial debug output and an interact
 The working external arrangement uses a 3.3 V TTL UART adapter, common ground, adapter TXD to D+, adapter RXD to D−, and a verified 3.3 V supply through a **10 kΩ resistor** to SBU1. VBUS is left unconnected. Terminal settings are **1,000,000 baud, 8N1, flow control off**. The exact mainboard name and detection logic of TP105 remain unresolved; these observations do not establish a universal bootloader unlock sequence.
 
 See [USB-C serial debug interface](USB_C_DEBUG_INTERFACE.md) for the schematic, wiring precautions, and device-specific confirmation limits. A firmware shell prompt is not evidence of a Linux root account. No secrets or credential extraction procedures are included.
+
+## Boot and native synchronization observations
+
+A firmware-1831 startup trace establishes the following local sequence. This is a representative boot/synchronization, not a guarantee that every wake-up performs all stages.
+
+### Firmware selection and component startup
+
+The main bootloader reports version **6**, validates both firmware blocks by CRC, and finds the internal image matches firmware block 1 before normal startup. `FIRST_BOOT` in this trace is a boot-path message, not evidence of a factory reset: stored locale, database contents and network configuration remain available.
+
+A separate `WSFLASH` component-update sequence reports bootloader version **11**, compares its bootloader and firmware CRCs, and reports that neither requires updating. Its final “Firmware upgrade OK, reboot!” message therefore does **not** establish that new firmware was installed. The later `WUCP task started` message belongs to this component communication sequence; the two reported bootloader versions must not be collapsed into one version field.
+
+The Wi-Fi loader identifies a selected storage bank and logs a support-image offset of **`0x14EDA8`**, length **`0x6AC94`**. These are loader/storage coordinates, not asserted offsets in the downloaded package or CPU addresses. The native Wi-Fi path uses MHD, lwIP and BCM43438-named driver functions, providing live corroboration of the separate Broadcom support-image role.
+
+### Database and shell lifecycle
+
+The startup reports a valid default database and two valid writable banks. In the examined run, bank 1 is current at storage offset **`0x8000`**, and bank 2 is alternate at **`0x10000`**; each has size **`0x8000`** (32 KiB). Active-bank identity can change after database operations and must not be treated as a permanent per-record assignment.
+
+The BS2 shell's normal `subsadd` dispatch calls `0x0802CAA8`. Its replacement path uses active/alternate database descriptors and can swap them after reconstruction; a fallback insertion path also exists. The read selector in `dump <bank> <id>` does not choose a subsequent write bank. Negative bank selection (`-1`) follows the current database. Optional `rom` writes have a separate dispatch path. No general interactive active-bank-selection command is established by this shell parser.
+
+After `exit`, startup proceeds into force-temperature calibration scheduling, tare initialization, sensor initialization, and an autonomous native synchronization. The transient prompt printed alongside `rc=0` does not establish that execution remained blocked in the shell. After successful synchronization, the trace prints `COMFORT_RESET`, restarts the main application with reset reason **5**, and returns to the attached shell. No accompanying fault dump or watchdog-expiry message establishes a crash in this sequence.
+
+The startup's “Use default cal” message carries a **battery** subsystem prefix; it is not evidence that weight/BIA calibration was erased. An initially invalid time triggers time-related database cleanup before synchronization supplies a corrected clock.
+
+### Native session configuration and diagnostic transfers
+
+The native HTTPS client loads the dynamic client-certificate path and completes a handshake, then obtains session configuration. The response supplies per-user context, classification region (`ind.mcr`), ordered screens, and separate device/user feature settings. Separate modification timestamps exist for screens, screen content and features. The summary response additionally carries weight history, a goal value and daily steps. No personal values or credentials are reproduced here.
+
+The observed outbound maintenance stages are:
+
+| Stage | Observed transfer | Limit |
+|---|---|---|
+| Database, `type=3` | Flash-export data: **10,904 bytes**; RAM-export data: **334 bytes** | Export payloads, not direct maps of every physical record or memory byte |
+| Logs, `type=7` | Device log upload completes successfully | Log contents and byte count are not shown |
+| Raw data, `type=5` | Raw-data upload stage completes successfully | Recording content and byte count are not established; raw-data type 6 is explicitly skipped under the current mask |
+| Events | Event flush reports zero events | Applies only to the observed session |
+
+The database exporter separately reports ROM and user flash usage. Export byte counts and storage-usage counts are different measures. RAM-exported entries may be generated runtime information; they must not all be relabeled persistent records. These observations describe the device's native behavior and do not add a client implementation or an enrollment procedure.
 
 ## Completion, limitations and remaining questions
 
