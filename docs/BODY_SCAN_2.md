@@ -21,6 +21,7 @@ Updated: December 2, 2026
 - [Display firmware and glyphs](#display-firmware-and-glyphs)
 - [DBLIB record catalogue](#dblib-record-catalogue)
 - [Per-user monthly NHS and EDA context](#per-user-monthly-nhs-and-eda-context)
+- [Raspberry Pi 4 pairing emulator](#protocol-emulator)
 - [Serial debug interface](#serial-debug-interface)
 - [Boot and native synchronization observations](#boot-and-native-synchronization-observations)
 - [Completion, limitations and remaining questions](#completion-limitations-and-remaining-questions)
@@ -1966,7 +1967,21 @@ The database exporter separately reports ROM and user flash usage. Export byte c
 
 ## Protocol emulator
 
-A Raspberry Pi 4 [WPP protocol emulator](../tools/BodyScan-2-WPP-Emulator/README.md) is included as a proof of concept. It models selected transport and command responses using separately supplied private inputs. Its usage guide states the supported path, simulated Wi-Fi/settings behavior, and limitations; it is not a complete physical-scale or backend implementation.
+The [Body Scan 2 WPP Protocol Emulator](../tools/BodyScan-2-WPP-Emulator/README.md), under `tools/BodyScan-2-WPP-Emulator/`, is a Raspberry Pi 4 proof of concept for **pairing experiments with the official Withings app**. It reproduces selected BLE advertising, GATT, TLS and WPP responses, including identity, device proof, simulated Wi-Fi, feature/menu settings and empty custom-screen completion.
+
+| Capability | Scope |
+|---|---|
+| Existing-device pairing | Uses an existing scale's identity and matching credentials, supplied separately by the user |
+| App device entry | Treated as the original scale, not a new independent device; an already-paired physical scale continues to work |
+| Measurements | Not implemented; it does not take measurements or upload measurement records |
+| Wi-Fi/settings | Simulated; does not change the Pi's connection or configure a physical scale |
+| Previously-associated authentication (`0x0128`) | Not implemented |
+| Firmware image transfer and nonempty custom-screen content | Not implemented |
+| New device identities | Does not provide a way to create or register additional fictitious scales |
+
+**Stop the emulator with Ctrl-C as soon as pairing succeeds.** If it remains running, the app can attempt pairing again. This tool is not intended to run continuously as a measurement or synchronization service.
+
+The repository contains placeholder configuration only. Private identity data, certificates and keys must be supplied separately; the disclosure policy applies. The emulator itself makes no backend requests, but the official app used during the experiment can communicate with Withings services. See the tool's README for installation, configuration formats and usage.
 
 ## Completion, limitations and remaining questions
 

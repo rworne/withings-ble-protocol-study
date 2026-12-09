@@ -18,6 +18,8 @@ The objective is to document observed protocol behavior and provide enough techn
 
 **This is an independent research project and is not affiliated with, endorsed by, or supported by Withings.**
 
+**New tool:** [Body Scan 2 WPP Protocol Emulator for Raspberry Pi 4](tools/BodyScan-2-WPP-Emulator/README.md) — simulates an existing scale for pairing with the Withings app. Pairing only; private device inputs are not included.
+
 ## Research Overview
 
 The investigation explores several aspects of the Withings BLE protocol:
@@ -228,6 +230,8 @@ Firmware and protocol coverage includes:
 - Challenge-bound firmware approval, component memory maps, certificate/key roles and shared Wi-Fi components.
 - Revision history for **1781, 1811 and 1831**, including high-level BIA and calibration changes.
 - The separate display firmware, **86 graphics tables**, reconstructed color composites, glyphs and procedural celebration graphics.
+
+The [Raspberry Pi 4 WPP emulator](tools/BodyScan-2-WPP-Emulator/README.md) reproduces selected discovery, TLS and WPP exchanges for pairing an existing scale identity. It does not take measurements, create additional device identities or replace the physical scale. Stop it with Ctrl-C once pairing succeeds.
 
 [View the complete graphics sheet](docs/images/body-scan-2/glyphs-complete.png) · [View firmware revision history](docs/BODY_SCAN_2.md#firmware-revision-history) · [View memory map](docs/BODY_SCAN_2.md#firmware-package-and-memory-map)
 
