@@ -285,6 +285,8 @@ The [Body Scan 2 WPP Protocol Emulator](tools/BodyScan-2-WPP-Emulator/README.md)
 
 **The emulator uses an existing scale's identity and matching credentials for pairing experiments. It does not provide a way to create or register additional fictitious scales.**
 
+**Pairing only:** the emulator does not produce measurements or upload measurement records. Stop it with Ctrl-C after successful pairing; leaving it running can cause the app to attempt pairing again.
+
 The emulator does not contact Withings servers itself, but the official app can communicate with Withings services during a test. It is not a complete scale implementation or a standalone replacement for Withings. The repository's disclosure policy applies to the required private inputs.
 
 ## Research Methodology

@@ -53,7 +53,9 @@ Set `pairing_mode` to `reset-device` for the supported onboarding flow, then sta
 sudo sh ./run.sh --config ./bs2-private.json
 ```
 
-The startup log should say it is advertising. Open the Withings app and start adding a Body Scan 2. Keep the real scale powered off during a test that uses its captured identity. Stop the emulator with Ctrl-C.
+The startup log should say it is advertising. Open the Withings app and start adding a Body Scan 2. Keep the real scale powered off during a test that uses its captured identity.
+
+**Once the app successfully completes pairing, stop the emulator with Ctrl-C.** The emulator supports pairing only; it does not take measurements or upload measurement records. Leaving it running after successful pairing allows the app to attempt to pair the scale again. It is not intended to remain running as a measurement or synchronization service.
 
 The launcher loads `openssl-bs2.cnf` before Python initializes TLS. Use `run.sh` for the BLE/app test rather than invoking `simulator.py` directly. The emulator itself does not contact Withings servers. The Withings app does communicate with Withings services, and data exchanged with the app may be forwarded to those servers. Treat the session as a cloud-connected test; do not send data you do not intend Withings to receive.
 
@@ -93,6 +95,7 @@ This project requires private device-specific material to emulate authenticated 
 
 ## Known limits
 
+- Pairing only: no measurements or measurement uploads. Stop the script with Ctrl-C after successful pairing to prevent another pairing attempt.
 - Previously-associated authentication (`0x0128`) is unsupported; the emulator reports an explicit error rather than fabricating success.
 - Only an empty custom-screen content transfer (`0x0152`) is acknowledged; nonempty content is not implemented.
 - Firmware image transfer/installation and full behavior of a physical Body Scan 2 are not implemented.
