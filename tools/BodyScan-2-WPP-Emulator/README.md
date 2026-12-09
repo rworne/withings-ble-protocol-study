@@ -8,7 +8,9 @@ The code has been tested on a Raspberry Pi 4 running Raspberry Pi OS with BlueZ,
 
 **The emulator simulates an existing scale for pairing experiments with the Withings app.** It requires that scale's identity and matching credentials, supplied separately by the user. Those credentials identify the original device; they do not provide a way to create or register additional fictitious scales.
 
-Changing the advertised name or simulated settings does not create a new authenticated device identity. The app and Withings services may treat the emulator as the original scale, so it should not be regarded as a separate device.
+Changing the advertised name or simulated settings does not create a new authenticated device identity. **The app and Withings services treat the emulator as the original scale**, using the existing device entry. An already-paired physical scale continues to work; the emulator is not a separate scale in the account.
+
+Factory-resetting the physical scale does not, by itself, remove that device entry from the app. The scale remains listed, but if the physical scale is no longer configured to synchronize, this emulator does not replace its measurement uploads. This is comparable to pairing a real scale and then factory-resetting the scale without removing it from the app.
 
 ## What it does
 
