@@ -10,7 +10,7 @@ Where credentials, certificates, cryptographic keys or firmware-download mechani
 
 **Requests for firmware files, firmware download URLs, certificate contents, private keys or other secrets will not be fulfilled.**
 
-For practical answers about custom firmware, regional features and independent operation, see the [TL;DR / owner FAQ](docs/TLDR.md).
+**For practical answers about custom firmware, regional features and independent operation, see the [TL;DR / owner FAQ](docs/TLDR.md).**
 
 This repository documents an educational investigation into how Withings devices communicate over Bluetooth Low Energy (BLE), including device discovery, authentication, provisioning, user configuration, measurement retrieval, and binary signal transfers.
 
