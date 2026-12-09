@@ -2,3 +2,4 @@ bs2-private.json
 *.private.json
 .venv/
 __pycache__/
+*.pem
