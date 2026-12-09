@@ -1,0 +1,98 @@
+# Withings Body Scan 2 WPP Protocol Emulator (Proof of Concept)
+
+A Raspberry Pi based proof-of-concept BLE/WPP emulator for studying how the Withings app communicates with a Body Scan 2. It simulates selected advertisement, GATT, TLS and WPP behavior during onboarding, including device identity and challenge-bound proof responses that use user-supplied secrets. It is not a complete scale implementation.
+
+The code has been tested on a Raspberry Pi 4 running Raspberry Pi OS with BlueZ, including Withings app discovery and reset-device onboarding exchanges. It will **not work as-is**: the private configuration file and device-specific secrets are intentionally not supplied with the code.
+
+## Existing-device identity requirement
+
+**The emulator simulates an existing scale for pairing experiments with the Withings app.** It requires that scale's identity and matching credentials, supplied separately by the user. Those credentials identify the original device; they do not provide a way to create or register additional fictitious scales.
+
+Changing the advertised name or simulated settings does not create a new authenticated device identity. The app and Withings services may treat the emulator as the original scale, so it should not be regarded as a separate device.
+
+## What it does
+
+- Advertises the Withings FD77 service data and exposes the observed GATT service and characteristics.
+- Handles the captured account-context preamble and TLS 1.3 compatibility profile through OpenSSL.
+- Implements selected WPP identity, device-proof, setup, settings, and simulated Wi-Fi responses.
+- Acknowledges an empty `0x0152` custom-screen transfer with the firmware-observed nine-byte response `01 01 52 00 04 01 00 00 00`.
+
+Pairing for a reset device is the supported setup path. The previously-associated authentication command `0x0128` is not implemented and receives an explicit error response. Nonempty `0x0152` custom-screen content is also unsupported. Simulated Wi-Fi and settings do not change the Pi's network or a physical scale.
+
+## Requirements
+
+- Raspberry Pi 4 with Raspberry Pi OS and a working Bluetooth adapter.
+- BlueZ with GATT server and LE advertising support.
+- Python 3 and `venv`.
+- OpenSSL with TLS 1.3, Ed25519 and `s_client -maxfraglen` support.
+- `iw` for the optional local Wi-Fi scan response.
+- The private inputs described below, obtained for a device you own. They are not in this repository.
+
+## Install and run
+
+From the emulator directory on the Pi:
+
+```sh
+sudo apt update
+sudo apt install -y bluetooth bluez python3-venv openssl iw
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+sudo systemctl enable --now bluetooth
+sudo bluetoothctl power on
+cp bs2-private.example.json bs2-private.json
+chmod 600 bs2-private.json
+```
+
+Edit `bs2-private.json` with the private values for your unit. Use valid JSON; PEM values are represented with escaped `\n` line breaks. Avoid carriage-return characters in the JSON string values. Keep this file private and do not commit it.
+
+Set `pairing_mode` to `reset-device` for the supported onboarding flow, then start the emulator:
+
+```sh
+sudo sh ./run.sh --config ./bs2-private.json
+```
+
+The startup log should say it is advertising. Open the Withings app and start adding a Body Scan 2. Keep the real scale powered off during a test that uses its captured identity. Stop the emulator with Ctrl-C.
+
+The launcher loads `openssl-bs2.cnf` before Python initializes TLS. Use `run.sh` for the BLE/app test rather than invoking `simulator.py` directly. The emulator itself does not contact Withings servers. The Withings app does communicate with Withings services, and data exchanged with the app may be forwarded to those servers. Treat the session as a cloud-connected test; do not send data you do not intend Withings to receive.
+
+## Private JSON fields
+
+The example file contains placeholders only. No device certificate, private key, proof key, captured identity, or advertising data is distributed here.
+
+| JSON field | Purpose and format |
+| --- | --- |
+| `version` | Config schema version; currently `1`. |
+| `pairing_mode` | `reset-device` for the implemented onboarding flow, or `previously-associated` to label a flow whose `0x0128` authentication remains unsupported. |
+| `advertisement.name` | BLE local name shown by the advertisement. |
+| `advertisement.service_data_hex` | The 11-byte FD77 service-data payload, encoded as 22 hexadecimal characters. |
+| `manufacturer_hex` | Optional manufacturer field as hex, including the two-byte company ID first in little-endian order. Use `null` when absent. |
+| `identity_response_hex` | Captured 74-byte WPP frame used to answer command `0x0101`, as 148 hexadecimal characters. The simulator updates the firmware-version field to its configured simulated version while preserving the other identity fields. |
+| `device_proof_key_hex` | The verified 64-byte device-proof record as 128 hexadecimal characters. Keep it in hex; the code extracts the Ed25519 seed internally. Whitespace and line breaks are ignored. Alternatively, `device_proof_private_key_pem` accepts a PEM key; set only one proof-key field. |
+| `tls.client_certificate_pem` | TLS client certificate in PEM format. Supply it with the matching private key. |
+| `tls.client_private_key_pem` | Matching TLS client private key in PEM format. |
+| `tls.ca_pem` | PEM trust certificate for verifying the app's TLS server certificate. |
+| `tls.insecure_tls` | Set to `true` only for a diagnostic probe that skips server-certificate verification; use `false` with `ca_pem` for verification. |
+| `simulation.battery_percent` | Simulated battery percentage, 0–100. |
+| `simulation.connection_reason` | Simulated firmware-format BLE connection reason as an integer. |
+| `simulation.chunk` | BLE notification fragment size, 1–20 bytes. |
+| `simulation.adapter` | BlueZ adapter name, normally `hci0`. |
+
+The secret values are not bundled. This README identifies the JSON field names, formats and roles; obtaining values is outside the scope of this proof of concept. Supply only inputs you are authorized to use, and keep private keys and the completed configuration file out of the repository.
+
+At startup, inline PEM and fixture values are written to mode-restricted temporary files for the OpenSSL and fixture readers, then removed when the simulator exits. Protect the original JSON with `chmod 600` and keep it out of version control.
+
+## Bluetooth MAC address behavior
+
+The emulator does **not** hard-code or spoof the Pi adapter's Bluetooth MAC address. BlueZ advertises using the adapter's own address. The configured FD77 service data and WPP identity response reproduce captured scale identity data; the identity response includes the reported scale MAC used by the firmware-approval check. Thus, the app may see the Pi's radio address at the BLE layer and the captured scale identity in protocol data. This emulator does not change the adapter address or BlueZ bond database.
+
+## Security and privacy
+
+This project requires private device-specific material to emulate authenticated exchanges. The configuration file is deliberately absent from the repository and ignored by Git. Do not use another person's credentials or identity. Because the official app can forward session data to Withings, use a test account/device context and assume app-visible values may reach Withings servers.
+
+## Known limits
+
+- Previously-associated authentication (`0x0128`) is unsupported; the emulator reports an explicit error rather than fabricating success.
+- Only an empty custom-screen content transfer (`0x0152`) is acknowledged; nonempty content is not implemented.
+- Firmware image transfer/installation and full behavior of a physical Body Scan 2 are not implemented.
+- Wi-Fi, feature settings, and enrollment responses are simulated and do not configure a physical scale or the Pi's network.
+- Raspberry Pi 4 testing does not guarantee compatibility with every app, firmware, or adapter version.

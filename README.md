@@ -279,13 +279,21 @@ No explicit measurement acknowledgment, synchronization-completion, or deletion 
 
 The individual roles and necessity of each credential have not yet been independently isolated.
 
+## Protocol emulator
+
+The [Body Scan 2 WPP Protocol Emulator](tools/BodyScan-2-WPP-Emulator/README.md) is a Raspberry Pi 4 proof of concept for studying selected BLE, TLS and WPP exchanges with the official app. Its README describes installation, private configuration fields, simulated behavior and unsupported operations. Device-specific inputs are deliberately absent; the example configuration contains placeholders only. The bundled firmware-approval public key is verification material, not a private credential.
+
+**The emulator uses an existing scale's identity and matching credentials for pairing experiments. It does not provide a way to create or register additional fictitious scales.**
+
+The emulator does not contact Withings servers itself, but the official app can communicate with Withings services during a test. It is not a complete scale implementation or a standalone replacement for Withings. The repository's disclosure policy applies to the required private inputs.
+
 ## Research Methodology
 
 The investigation used commercially available, unmodified Withings devices and standard Bluetooth development tools.
 
 Authentication experiments used valid, pre-existing credentials associated with personally owned devices.
 
-Independent protocol experiments were conducted through local BLE communication, without requiring remote authentication services.
+Local BLE experiments and app-mediated exchanges are distinguished in the relevant documentation. The emulator itself makes no backend requests; an official app used alongside it may contact Withings services.
 
 Credential values, acquisition methods, and storage details are outside the scope of this publication.
 Methods included:

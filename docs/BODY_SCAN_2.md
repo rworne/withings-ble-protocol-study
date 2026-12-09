@@ -1964,6 +1964,10 @@ The observed outbound maintenance stages are:
 
 The database exporter separately reports ROM and user flash usage. Export byte counts and storage-usage counts are different measures. RAM-exported entries may be generated runtime information; they must not all be relabeled persistent records. These observations describe the device's native behavior and do not add a client implementation or an enrollment procedure.
 
+## Protocol emulator
+
+A Raspberry Pi 4 [WPP protocol emulator](../tools/BodyScan-2-WPP-Emulator/README.md) is included as a proof of concept. It models selected transport and command responses using separately supplied private inputs. Its usage guide states the supported path, simulated Wi-Fi/settings behavior, and limitations; it is not a complete physical-scale or backend implementation.
+
 ## Completion, limitations and remaining questions
 
 Setup completion and disconnect are separate operations (`0x0113` and `0x0110` in the established command map). A successful command response is not evidence that every desired feature or screen is usable.
