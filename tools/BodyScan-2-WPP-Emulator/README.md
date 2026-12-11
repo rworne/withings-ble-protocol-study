@@ -41,12 +41,7 @@ flowchart TD
     Start["Start emulator"] --> Config["Load private config<br/>and existing identity"]
     Config --> Advertise["Advertise BLE<br/>and register GATT"]
     Advertise --> Connect["Official app connects"]
-    Connect --> Path{"Setup path"}
-    Path -->|Reset device with Wi-Fi| Read["Read identity<br/>and subscribe"]
-    Path -->|BLE-only setup| BLEOnly["Skip simulated Wi-Fi<br/>when selected by app"]
-    Path -->|Already-paired setup| Paired["Local 0x0128 exchange<br/>Supplied association key"]
-    Paired --> Read
-    BLEOnly --> Read
+    Connect --> Read["Read identity<br/>and subscribe"]
     Read --> Context["Receive account context"]
     Context --> TLS["Establish TLS<br/>with supplied credentials"]
     TLS --> Auth{"Previously associated?"}
@@ -60,10 +55,12 @@ flowchart TD
     Upgrade -->|Yes| Negotiation["Challenge and approval<br/>verification only"]
     Negotiation --> Download["Actual firmware download<br/>and update not implemented"]
     Negotiation --> Settings
-    Upgrade -->|No| Settings["Country and language<br/>Wi-Fi if selected"]
-    Settings --> Network{"App selects Wi-Fi?"}
-    Network -->|Yes| Join["Simulate Wi-Fi join<br/>Keep Pi network unchanged"]
-    Network -->|No: BLE-only| Association
+    Upgrade -->|No| Settings["Country and language<br/>settings"]
+    Settings --> Scan["App requests Wi-Fi scan<br/>WPP 0x0102"]
+    Scan --> Results["Scale or emulator scans<br/>Returns network list to app"]
+    Results --> Network{"User selects in app"}
+    Network -->|Wi-Fi network| Join["Simulate selected Wi-Fi join<br/>Keep Pi network unchanged"]
+    Network -->|None: BLE-only setup| Association
     Join --> Association["Receive association<br/>credentials"]
     Association --> Session["Receive session config<br/>and acknowledge completion"]
     Session --> Menus["Menu capabilities<br/>and screen configuration"]
@@ -73,6 +70,8 @@ flowchart TD
     Units --> Complete["Acknowledge setup<br/>completion and disconnect"]
     Complete --> Stop["Pairing succeeds<br/>Stop with Ctrl-C"]
 ```
+
+The scale or emulator scans for Wi-Fi networks and returns the results to the app before the user chooses a setup mode. The user selects a network to continue with Wi-Fi, or **None** for BLE-only setup. The emulator uses the Pi's local Wi-Fi scan results; joining the selected network is simulated and does not change the Pi's existing network connection. Selecting **None** skips the simulated Wi-Fi join, not the scan.
 
 The firmware branch implements selected negotiation/approval responses, not a firmware downloader or installer. The path from negotiation to settings represents a session that continues without requiring an actual image transfer. If the app requires a real update, that operation remains outside the emulator's implementation. Nonempty custom-screen content and measurements are also unsupported.
 
