@@ -4,6 +4,14 @@ A Raspberry Pi based proof-of-concept BLE/WPP emulator for studying how the With
 
 The code has been tested on a Raspberry Pi 4 running Raspberry Pi OS with BlueZ, including Withings app discovery and reset-device onboarding exchanges. It will **not work as-is**: the private configuration file and device-specific secrets are intentionally not supplied with the code.
 
+## Purpose: observing WPP inside TLS
+
+A primary purpose of this emulator is to reveal the WPP exchanges normally hidden inside Body Scan 2's TLS-over-BLE connection. Possession of the long-term certificates and private keys alone does not decrypt a passive recording of a real app-to-scale session: TLS 1.3 uses ephemeral key agreement to derive that session's traffic keys.
+
+The emulator takes a different approach. It participates as the scale-side **TLS endpoint**, establishing its own session with the official app. WPP messages are available to its protocol handlers after TLS decryption, allowing the exchange sequence, command IDs, TLV metadata and implemented responses to be studied. The default logs summarize those exchanges while omitting sensitive field values and TLS session secrets.
+
+This is endpoint observation during the emulator's own pairing session, not passive decryption of a separate physical scale's connection or a bypass of TLS encryption. Its scope remains pairing only; it does not implement measurements.
+
 ## Existing-device identity requirement
 
 **The emulator simulates an existing scale for pairing experiments with the Withings app.** It requires that scale's identity and matching credentials, supplied separately by the user. Those credentials identify the original device; they do not provide a way to create or register additional fictitious scales.
