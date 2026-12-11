@@ -6,7 +6,9 @@ The code has been tested on a Raspberry Pi 4 running Raspberry Pi OS with BlueZ,
 
 ## Purpose: observing WPP inside TLS
 
-A primary purpose of this emulator is to reveal the WPP exchanges normally hidden inside Body Scan 2's TLS-over-BLE connection. Possession of the long-term certificates and private keys alone does not decrypt a passive recording of a real app-to-scale session: TLS 1.3 uses ephemeral key agreement to derive that session's traffic keys.
+A primary purpose of this emulator is to observe **how the official Withings app provisions a scale**. A custom client can use valid credentials to communicate with a physical scale and request measurements, but that reveals the exchanges driven by that client, not the provisioning sequence driven by the official app.
+
+The emulator instead presents the scale side to the official app, allowing the app to drive provisioning while the emulator observes the WPP commands it receives and the responses it implements. Those exchanges are normally hidden inside Body Scan 2's TLS-over-BLE connection. Possession of the long-term certificates and private keys alone does not decrypt a passive recording of a real app-to-scale session: TLS 1.3 uses ephemeral key agreement to derive that session's traffic keys.
 
 The emulator takes a different approach. It participates as the scale-side **TLS endpoint**, establishing its own session with the official app. WPP messages are available to its protocol handlers after TLS decryption, allowing the exchange sequence, command IDs, TLV metadata and implemented responses to be studied. The default logs summarize those exchanges while omitting sensitive field values and TLS session secrets.
 

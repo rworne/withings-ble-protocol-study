@@ -289,7 +289,7 @@ The individual roles and necessity of each credential have not yet been independ
 
 The [Body Scan 2 WPP Protocol Emulator](tools/BodyScan-2-WPP-Emulator/README.md) is a Raspberry Pi 4 proof of concept for studying selected BLE, TLS and WPP exchanges with the official app. Its README describes installation, private configuration fields, simulated behavior and unsupported operations. Device-specific inputs are deliberately absent; the example configuration contains placeholders only.
 
-A primary purpose is to observe WPP normally hidden by TLS-over-BLE encryption. Long-term credentials alone do not decrypt a passive TLS 1.3 capture because traffic keys depend on ephemeral key agreement. As a participating TLS endpoint, the emulator can inspect its own decrypted WPP exchanges; its default logs report protocol metadata with sensitive values omitted.
+A primary purpose is to observe the provisioning exchanges driven by the official Withings app, which are normally hidden by TLS-over-BLE encryption. Authenticating a custom measurement client to a physical scale does not reveal that app-driven sequence. Long-term credentials alone do not decrypt a passive TLS 1.3 capture because traffic keys depend on ephemeral key agreement. As a participating TLS endpoint, the emulator can inspect its own decrypted WPP exchanges; its default logs report protocol metadata with sensitive values omitted.
 
 **The emulator uses an existing scale's identity and matching credentials for pairing experiments. It does not provide a way to create or register additional fictitious scales.**
 
