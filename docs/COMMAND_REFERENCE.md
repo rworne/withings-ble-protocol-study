@@ -1,5 +1,7 @@
 # Withings BLE / WPP — Command & TLV Reference
 
+**Terminology:** Nerve Health Score (**NHS**) and Electro-Dermal Activity (**EDA**).
+
 > **Project:** `withings-ble-protocol-study`  
 > **Status:** Independent research notes; incomplete, model/firmware-dependent  
 > **Updated:** 2026-12-04\
@@ -197,16 +199,16 @@ The authenticated TLS connection has also been established successfully after a 
 
 These experiments establish that existing authentication material can be reused for independent communication with a previously provisioned device.
 
-They do not establish that the device will accept newly generated or replacement authentication credentials.
+Subsequent experiments installed custom association KL values on BeamO and BS2 and retrieved measurements using matching independent clients. BS2 still required the Withings-issued account-specific TLS certificate and corresponding private key. A custom KL does not replace that TLS prerequisite.
 
-In particular, the following remain unverified:
+The following remain unverified:
 
-- Whether an existing TLS certificate can be replaced.
-- Whether a new certificate can be installed without manufacturer involvement.
-- Whether the KL and advertiser keys can be independently changed.
-- Whether a factory-reset device can be fully provisioned using independently generated credentials.
+- Arbitrary replacement of BS2 TLS certificate/key material.
+- Installation of a new accepted TLS certificate without manufacturer involvement.
+- Independent replacement of advertiser keys in this particular BS2 access experiment; do not infer this solely from the custom-KL result.
+- Complete factory-reset provisioning using entirely independently generated credentials, including TLS credentials and factory identity.
 
-Successful authentication and measurement retrieval should therefore be distinguished from the ability to establish or modify an account association.
+Local association-key replacement, TLS access, factory identity and complete provisioning are separate findings. See the [security overview](SECURITY_DESIGN.md#replaceable-association-kl-demonstrated-on-beamo-and-body-scan-2) for their boundaries.
 
 See [Body Scan 2 TLS Authentication](BODY_SCAN_2.md) for additional details.
 
@@ -737,3 +739,8 @@ For unit command `0x0112`, TLV `0x0119` is six bytes: operation `u8`, status `i8
 DBLIB record IDs are separate from WPP command and TLV namespaces. The expanded catalogues are maintained with their devices: [BeamO records](BEAMO.md#dblib-record-catalogue) and [Body Scan 2 records](BODY_SCAN_2.md#dblib-record-catalogue). They distinguish stored records, RAM caches and generated diagnostic entries. In particular, record `0x013B` is a per-profile feature table; record `0x012B` is a length-prefixed certificate container; record `0x011F` is classification region. Equal numeric values do not establish equivalence to similarly numbered WPP operations.
 
 The [BS2 native-runtime observations](BODY_SCAN_2.md#boot-and-native-synchronization-observations) corroborate separate flash/RAM database exports and log/raw-data maintenance stages. These are native device transfers, not additional WPP commands. Firmware monthly NHS/EDA profile context is documented in the [BS2 reference](BODY_SCAN_2.md#per-user-monthly-nhs-and-eda-context).
+
+
+## Custom-screen image transfer
+
+Command `0x0152` uses content metadata `0x0148`, three-byte image metadata `0x095D`, length-prefixed image chunks `0x095E`, and empty completion TLV `0x0100`. The [protocol format and evidence limits](PROTOCOL.md#bs2-custom-screen-images-command-0x0152) describe the bitmap sizing and nine-byte completion reply. Pixel bit order and polarity remain unresolved. This command is not DBLIB record `0x0152`.

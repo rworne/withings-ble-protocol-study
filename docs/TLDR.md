@@ -1,5 +1,7 @@
 # Withings device research: practical TL;DR
 
+**Terminology:** Nerve Health Score (**NHS**) and Electro-Dermal Activity (**EDA**).
+
 ## Scope and disclosure policy
 
 This repository documents how Withings devices operate: their protocols, firmware structures, configuration, measurements and diagnostic interfaces. It includes findings from experiments performed on personally owned devices and supports investigation of your own hardware.

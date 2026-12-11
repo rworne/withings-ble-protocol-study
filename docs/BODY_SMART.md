@@ -1,5 +1,7 @@
 # Body Smart: protocol, provisioning and firmware
 
+**Terminology:** Nerve Health Score (**NHS**) and Electro-Dermal Activity (**EDA**).
+
 **Updated:** 2026-12-04
 
 **Scope:** WBS13 firmware 1311, representative BLE setup exchanges, retained feature profiles, ordered screens, local body-composition processing, update paths, security objects and color display assets.

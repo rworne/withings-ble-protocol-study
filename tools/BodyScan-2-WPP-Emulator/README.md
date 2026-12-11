@@ -31,6 +31,44 @@ Factory-resetting the physical scale does not, by itself, remove that device ent
 
 Pairing for a reset device is the supported setup path. The previously-associated authentication command `0x0128` is not implemented and receives an explicit error response. Nonempty `0x0152` custom-screen content is also unsupported. Simulated Wi-Fi and settings do not change the Pi's network or a physical scale.
 
+## Representative pairing flow
+
+**Implemented path: reset-device pairing with simulated Wi-Fi.** The official app drives the request order; requests can repeat or appear in a different order. The chart groups the implemented steps and explicitly separates paths that are not implemented. It is not a complete description of every setup mode supported by the physical scale.
+
+```mermaid
+%%{init: {"flowchart": {"htmlLabels": false, "padding": 24}, "themeVariables": {"fontFamily": "Arial, sans-serif", "fontSize": "16px"}}}%%
+flowchart TD
+    Start["Start emulator"] --> Config["Load private config<br/>and existing identity"]
+    Config --> Advertise["Advertise BLE<br/>and register GATT"]
+    Advertise --> Connect["Official app connects"]
+    Connect --> Path{"Setup path"}
+    Path -->|Reset device with Wi-Fi| Read["Read identity<br/>and subscribe"]
+    Path -->|BLE-only setup| BLEOnly["Not implemented"]
+    Path -->|Already-paired setup| Paired["Not implemented<br/>0x0128 returns an error"]
+    Read --> Context["Receive account context"]
+    Context --> TLS["Establish TLS<br/>with supplied credentials"]
+    TLS --> Identity["WPP identity reply<br/>Firmware 1831"]
+    Identity --> Status["Connection reason<br/>and battery replies"]
+    Status --> Proof["Answer fresh<br/>device-proof request"]
+    Proof --> App["App processes proof<br/>with Withings services"]
+    App --> Upgrade{"Update check requested?"}
+    Upgrade -->|Yes| Negotiation["Challenge and approval<br/>verification only"]
+    Negotiation --> Download["Actual firmware download<br/>and update not implemented"]
+    Negotiation --> Settings
+    Upgrade -->|No| Settings["Wi-Fi scan, country<br/>and language replies"]
+    Settings --> Join["Simulate Wi-Fi join<br/>Keep Pi network unchanged"]
+    Join --> Association["Receive association<br/>credentials"]
+    Association --> Session["Receive session config<br/>and acknowledge completion"]
+    Session --> Menus["Menu capabilities<br/>and screen configuration"]
+    Menus --> Features["Device and per-user<br/>feature configuration"]
+    Features --> Custom["Acknowledge empty<br/>custom-screen transfer"]
+    Custom --> Units["Simulated unit settings"]
+    Units --> Complete["Acknowledge setup<br/>completion and disconnect"]
+    Complete --> Stop["Pairing succeeds<br/>Stop with Ctrl-C"]
+```
+
+The firmware branch implements selected negotiation/approval responses, not a firmware downloader or installer. The path from negotiation to settings represents a session that continues without requiring an actual image transfer. If the app requires a real update, that operation remains outside the emulator's implementation. Nonempty custom-screen content and measurements are also unsupported.
+
 ## Requirements
 
 - Raspberry Pi 4 with Raspberry Pi OS and a working Bluetooth adapter.
@@ -106,8 +144,9 @@ This project requires private device-specific material to emulate authenticated 
 ## Known limits
 
 - Pairing only: no measurements or measurement uploads. Stop the script with Ctrl-C after successful pairing to prevent another pairing attempt.
-- Previously-associated authentication (`0x0128`) is unsupported; the emulator reports an explicit error rather than fabricating success.
+- BLE-only setup is not implemented; the supported path uses simulated Wi-Fi setup.
+- Setup/reconfiguration of an already-paired device is not implemented. Previously-associated authentication (`0x0128`) is unsupported; the emulator reports an explicit error rather than fabricating success.
 - Only an empty custom-screen content transfer (`0x0152`) is acknowledged; nonempty content is not implemented.
-- Firmware image transfer/installation and full behavior of a physical Body Scan 2 are not implemented.
+- Actual firmware download, image transfer and installation are not implemented; selected update negotiation/approval replies do not implement an update. Full physical-scale behavior is not implemented.
 - Wi-Fi, feature settings, and enrollment responses are simulated and do not configure a physical scale or the Pi's network.
 - Raspberry Pi 4 testing does not guarantee compatibility with every app, firmware, or adapter version.

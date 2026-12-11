@@ -1,5 +1,7 @@
 # Withings BLE / WPP: Protocol Discovery, Analysis, and Reproduction Guide
 
+**Terminology:** Nerve Health Score (**NHS**) and Electro-Dermal Activity (**EDA**).
+
 > **Community research report · Updated 4 December 2026**\
 > **Status:** Experimental, partially decoded; reproducible observations and open questions  
 > **Reference devices:** Withings Body Scan 2, BeamO (two units, advertised suffixes A8 and C8), BPM Connect, and BPM Vision (WPM08)\
@@ -730,6 +732,27 @@ For `0x09C3`, target TLV `0x0145` is a BE32 identifier; each `0x09D5` value cont
 The reviewed handler accepts weight codes `0x0010`, `0x0011`, `0x0012` and height codes `0x0013`, `0x0014`. Status values include `0` success, `−4` invalid category, `−5` invalid unit value and `−3` unsupported operation. These unit-operation statuses must not be assumed to have universal meanings in every WPP command. The response repeats command `0x0112` and TLV `0x0119` with the operation/result fields.
 
 Command `0x0131` has also been observed as an empty request, but its semantics and correct device response remain unresolved. It must not be assigned a fabricated successful acknowledgment or described as a firmware-confirmed unsupported command.
+
+### BS2 custom-screen images: command `0x0152`
+
+WPP command **`0x0152`** transfers custom-screen content. It is distinct from DBLIB record 338 (`0x0152`), which stores update statistics/state. The firmware receiver at `0x08047280` recognizes the following TLVs:
+
+| TLV | Value format | Role |
+|---|---|---|
+| `0x0148` | Content metadata structure | Selects user/content context, timing, screen identity and presentation style; not the image pixels |
+| `0x095D` | Three bytes: `image_type:u8`, `width:u8`, `height:u8` | Starts an image description |
+| `0x095E` | `chunk_length:u8` followed by that many image bytes | Repeated image-data chunks |
+| `0x0100` | Empty | Ends the logical content transfer |
+
+The receiver expects `width × ceil(height / 8)` image-data bytes and rounds the vertical dimension to groups of eight pixels. This supports a **one-bit monochrome bitmap** interpretation, apparently packed in vertical eight-pixel groups. A 48 × 48 image requires 288 bytes. Exact bit order, foreground/background polarity and the complete presentation meaning of image types remain unresolved. The transfer is not established as PNG, JPEG or full-color pixel data; it is distinct from the firmware's built-in color graphics.
+
+The metadata parser is at `0x08091076`; the length-prefixed chunk parser is at `0x080910A0`. A zero-length completion marker reaches `0x08047600`, which replies with command `0x0152` and an empty TLV `0x0100`:
+
+```text
+01 01 52 00 04 01 00 00 00
+```
+
+This is a nine-byte plaintext WPP response, not a header-only acknowledgment. The emulator implements only the **empty logical transfer**. Nonempty content and its eventual display are not implemented; receipt of an empty completion reply is not proof of rendered artwork.
 
 ### Diagnostic export and debug configuration: `0x0117`, `0x0118`, `0x0135`
 

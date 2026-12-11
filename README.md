@@ -1,5 +1,7 @@
 # Withings BLE Protocol Study
 
+**Terminology:** Nerve Health Score (**NHS**) and Electro-Dermal Activity (**EDA**).
+
 **Independent research into the Bluetooth Low Energy protocols used by Withings health-monitoring devices.**
 
 ## Scope and disclosure policy
@@ -281,7 +283,9 @@ No explicit measurement acknowledgment, synchronization-completion, or deletion 
 
 **Established:** A previously provisioned Body Scan 2 can be accessed independently using its existing authentication credentials.
 
-**Not yet established:** Whether the TLS certificate, KL, or advertiser key can be independently replaced, or whether a factory-reset device can be fully provisioned using newly generated credentials.
+**Additional established result:** Custom association KL values were installed on BeamO and BS2 and used by matching independent clients to retrieve measurements. BS2 still required the Withings-issued TLS certificate and matching private key.
+
+**Not yet established:** Arbitrary replacement of BS2 TLS certificate/key material, creation of a new factory-certified device identity, or complete factory-reset provisioning using entirely independently generated credentials. KL replacement is a separate, demonstrated capability.
 
 The individual roles and necessity of each credential have not yet been independently isolated.
 

@@ -1,5 +1,7 @@
 # Body Scan 2: protocol, provisioning, menus and firmware
 
+**Terminology:** Nerve Health Score (**NHS**) and Electro-Dermal Activity (**EDA**).
+
 See the [Security Design overview and flowcharts](SECURITY_DESIGN.md) for the separation between factory identity, local access, provisioning, firmware approval and boot integrity.
 
 Updated: December 2, 2026
@@ -892,6 +894,8 @@ The client reads both values. Its structured screen-list branch is selected when
 
 The screen system can skip a transfer when it considers device screens already synchronized. After successful work, a supported pending-screen-sync flag is cleared. Therefore, a missing screen transfer during a later connection is not proof that menu provisioning has ceased to exist.
 
+Custom text/image content is transferred separately using command `0x0152`. See the [custom-screen bitmap format](PROTOCOL.md#bs2-custom-screen-images-command-0x0152); an ordered screen list alone is not the image payload.
+
 ### Structured menu records and replacement
 
 Command **`0x050C`**, repeated TLV **`0x0516`**, each with exactly **18 value bytes**:
@@ -1535,7 +1539,7 @@ No explicit measurement acknowledgment, synchronization-completion or deletion c
 
 ## Per-user monthly NHS and EDA context
 
-Firmware 1831 explicitly parses two sets of monthly inputs: **NHS (Nerve Health Score)** and **EDA (Electrodermal Activity)**. Guided measurements are handled separately from non-guided/routine readings. These inputs are part of the per-user context in DBLIB record 5; they are not necessarily the final score displayed to a user.
+Firmware 1831 explicitly parses two sets of monthly inputs: **Nerve Health Score (NHS)** and **Electro-Dermal Activity (EDA)**. Guided measurements are handled separately from non-guided/routine readings. These inputs are part of the per-user context in DBLIB record 5; they are not necessarily the final score displayed to a user.
 
 | JSON field | Role in the reviewed processing path | Offset within a 380-byte profile slot |
 |---|---|---:|
@@ -1763,6 +1767,10 @@ Descriptor values are little-endian:
 
 All six descriptors and the header CRC were checked against the three listed packages. CRC is an integrity check; it is not the cryptographic firmware approval.
 
+The format/version, directory byte count, descriptor integers and stored CRC are little-endian. Component offsets are relative to the beginning of the selected package/bank. A descriptor occupies **20 bytes total**: its four-byte type/length prefix is followed by the 16-byte payload denoted by `0x0010`. The directory CRC covers the first **124 bytes**, including that prefix and all six descriptors, and excludes its own four-byte stored value.
+
+Component CRC extents are rounded up to a four-byte boundary. For these packages, only component 15 requires an extra padding byte; the other component lengths are already aligned. The CRC peripheral is configured with polynomial **`0x04C11DB7`**, initial state **`0xFFFFFFFF`**, reflected input/output processing and a final inversion. Standard `zlib.crc32()` reproduces the examined header and aligned payload CRCs. These checks were independently verified for revisions 1781, 1811 and 1831. No authentication signature is implied by a matching CRC.
+
 ### Revision 1831 component map
 
 | Type | Package start | Package end | Bytes | Directory version | CRC-32 | Identification |
@@ -1941,6 +1949,18 @@ The main bootloader reports version **6**, validates both firmware blocks by CRC
 A separate `WSFLASH` component-update sequence reports bootloader version **11**, compares its bootloader and firmware CRCs, and reports that neither requires updating. Its final “Firmware upgrade OK, reboot!” message therefore does **not** establish that new firmware was installed. The later `WUCP task started` message belongs to this component communication sequence; the two reported bootloader versions must not be collapsed into one version field.
 
 The Wi-Fi loader identifies a selected storage bank and logs a support-image offset of **`0x14EDA8`**, length **`0x6AC94`**. These are loader/storage coordinates, not asserted offsets in the downloaded package or CPU addresses. The native Wi-Fi path uses MHD, lwIP and BCM43438-named driver functions, providing live corroboration of the separate Broadcom support-image role.
+
+### External firmware banks and internal-image validation
+
+The inspected type-4 bootloader reads firmware-bank directories at external storage offsets **`0x18000`** (FWBLK1) and **`0x218000`** (FWBLK2). These firmware banks are separate from the smaller DBLIB banks described below. Each bank begins with the [container header and component descriptors](#container-header).
+
+The bank-validation routine at `0x08002B4E` checks the directory and supported component CRCs. The selection path at `0x08000450` then compares the internal bootloader's 32 KiB CRC and the internal application's declared-length CRC against valid external descriptors. The main application's internal base is **`0x08008000`**. A matching bank permits the normal path; if no internal match exists, valid-bank availability and application-version fields participate in selection. A bad bank does not automatically invalidate a usable alternate bank.
+
+The internal CRC comparison helper is `0x08002C42`; the CRC peripheral setup/update/finalization helpers are `0x08000BB4`, `0x08000BEC` and `0x08000C08`. A separate application-restore path copies from the selected external bank and compares written bytes. Recovery remains conditional on working boot code, a usable bank and functional storage; this is not a guarantee against bricking.
+
+The Wi-Fi image's package offset `0x136DA8`, plus FWBLK1's base `0x18000`, gives the live loader offset `0x14EDA8`. This connects the package directory to the observed storage layout without treating an external-flash offset as a CPU address.
+
+CRC-based boot validation and the normal updater's cryptographic approval are separate. No public-key verification was identified in this traced boot-validation path; no successful direct serial custom-image installation has been demonstrated. See the [security overview](SECURITY_DESIGN.md#7-debug-access-and-secure-boot-are-separate-boundaries).
 
 ### Database and shell lifecycle
 
