@@ -33,42 +33,68 @@ The emulator supports reset-device onboarding and the observed `0x0128` mutual c
 
 ## Representative pairing flow
 
-**Implemented responses: reset-device setup, app-selected BLE-only setup, and previously-associated authentication.** The updated BLE-only and previously-associated sequencing has been confirmed working in a live user test. The official app drives the request order; requests can repeat or appear in a different order. The chart groups the implemented steps and explicitly separates paths that are not implemented. It is not a complete description of every setup mode supported by the physical scale.
+**Implemented responses: reset-device setup, app-selected BLE-only setup, and previously-associated authentication.** The updated BLE-only and previously-associated sequencing has been confirmed working in a live user test. The official app drives the request order; requests can repeat or appear in a different order. The sequence diagram groups the implemented steps and identifies the unimplemented firmware transfer. It is not a complete description of every setup mode supported by the physical scale.
+
+Server-to-app responses below show configuration dependencies, not exact network timing. The app may fetch or retain those values earlier and transforms them into the relevant WPP messages.
 
 ```mermaid
-%%{init: {"flowchart": {"htmlLabels": false, "padding": 24}, "themeVariables": {"fontFamily": "Arial, sans-serif", "fontSize": "16px"}}}%%
-flowchart TD
-    Start["Start emulator"] --> Config["Load private config<br/>and existing identity"]
-    Config --> Advertise["Advertise BLE<br/>and register GATT"]
-    Advertise --> Connect["Official app connects"]
-    Connect --> Read["Read identity<br/>and subscribe"]
-    Read --> Context["Receive account context"]
-    Context --> TLS["Establish TLS<br/>with supplied credentials"]
-    TLS --> Auth{"Previously associated?"}
-    Auth -->|Yes| Challenge["Local association<br/>challenge and response"]
-    Challenge --> Identity["WPP identity reply<br/>Firmware 1831"]
-    Auth -->|No| Identity
-    Identity --> Status["Connection reason<br/>and battery replies"]
-    Status --> Proof["Answer fresh<br/>device-proof request"]
-    Proof --> App["App processes proof<br/>with Withings services"]
-    App --> Upgrade{"Update check requested?"}
-    Upgrade -->|Yes| Negotiation["Challenge and approval<br/>verification only"]
-    Negotiation --> Download["Actual firmware download<br/>and update not implemented"]
-    Negotiation --> Settings
-    Upgrade -->|No| Settings["Country and language<br/>settings"]
-    Settings --> Scan["App requests Wi-Fi scan<br/>WPP 0x0102"]
-    Scan --> Results["Scale or emulator scans<br/>Returns network list to app"]
-    Results --> Network{"User selects in app"}
-    Network -->|Wi-Fi network| Join["Simulate selected Wi-Fi join<br/>Keep Pi network unchanged"]
-    Network -->|None: BLE-only setup| Association
-    Join --> Association["Receive association<br/>credentials"]
-    Association --> Session["Receive session config<br/>and acknowledge completion"]
-    Session --> Menus["Menu capabilities<br/>and screen configuration"]
-    Menus --> Features["Device and per-user<br/>feature configuration"]
-    Features --> Custom["Acknowledge empty<br/>custom-screen transfer"]
-    Custom --> Units["Simulated unit settings"]
-    Units --> Complete["Acknowledge setup<br/>completion and disconnect"]
-    Complete --> Stop["Pairing succeeds<br/>Stop with Ctrl-C"]
+sequenceDiagram
+    participant D as Scale / emulator
+    participant A as Withings app
+    participant S as Withings services
+
+    D-->>A: BLE advertisement
+    A->>D: Connect, subscribe and send account context
+    D->>A: Establish TLS
+
+    opt Previously associated
+        D->>A: 0x0128 association challenge
+        A->>D: Association response and app challenge
+    end
+    D-->>A: Device identity and applicable proof
+
+    A->>D: Connection reason, battery and device-proof requests
+    D-->>A: Status and device-proof responses
+    A->>S: Process device proof
+
+    opt Firmware check
+        A->>D: Update negotiation
+        D-->>A: Fresh update challenge
+        A->>S: Request update approval
+        S-->>A: Update offer and approval
+        A->>D: Forward approval
+        Note over D,A: Actual firmware transfer is not implemented
+    end
+
+    A->>D: Country and language settings
+    A->>D: Scan for Wi-Fi networks
+    D-->>A: Discovered networks
+
+    alt User selects a network
+        A->>D: Selected network configuration
+        D-->>A: Simulated connection result
+    else User selects None
+        Note over D,A: Continue with BLE-only setup
+    end
+
+    S-->>A: Association information
+    A->>D: Install association credentials — 0x0134
+
+    S-->>A: Session and profile configuration
+    A->>D: Transfer session — 0x010D
+
+    A->>D: Query menu capabilities — 0x050D
+    D-->>A: Supported menu capabilities
+    S-->>A: Selected screens and menus
+    A->>D: Transfer menus — 0x050C
+
+    S-->>A: Device and per-user features
+    A->>D: Transfer feature settings — 0x09C3
+
+    A->>D: Empty custom-screen transfer and unit settings
+    D-->>A: Acknowledge supported configuration
+    A->>D: Complete setup and disconnect
+    Note over D,A: Stop emulator after successful pairing
 ```
 
 The scale or emulator scans for Wi-Fi networks and returns the results to the app before the user chooses a setup mode. The user selects a network to continue with Wi-Fi, or **None** for BLE-only setup. The emulator uses the Pi's local Wi-Fi scan results; joining the selected network is simulated and does not change the Pi's existing network connection. Selecting **None** skips the simulated Wi-Fi join, not the scan.
