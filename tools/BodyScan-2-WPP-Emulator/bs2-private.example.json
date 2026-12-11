@@ -8,6 +8,7 @@
   "manufacturer_hex": null,
   "identity_response_hex": "REPLACE_WITH_CAPTURED_IDENTITY_HEX",
   "device_proof_key_hex": "REPLACE_WITH_VERIFIED_128_CHARACTER_HEX_RECORD",
+  "association_key_ascii": null,
   "tls": {
     "client_certificate_pem": "-----BEGIN CERTIFICATE-----\nREPLACE_WITH_CLIENT_CERTIFICATE\n-----END CERTIFICATE-----\n",
     "client_private_key_pem": "-----BEGIN PRIVATE KEY-----\nREPLACE_WITH_CLIENT_PRIVATE_KEY\n-----END PRIVATE KEY-----\n",

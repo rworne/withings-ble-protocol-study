@@ -6,7 +6,7 @@ import subprocess
 from wpp import WPPDecoder, TLSObserver, IdentityResponder
 
 class OpenSSLClient:
-    def __init__(self, server_name, ca=None, insecure=False, cert=None, key=None, identity_response=None, connection_reason=1, battery_percent=100, proof_key=None, pairing_mode='reset-device'):
+    def __init__(self, server_name, ca=None, insecure=False, cert=None, key=None, identity_response=None, connection_reason=1, battery_percent=100, proof_key=None, pairing_mode='reset-device', association_key_ascii=None):
         if bool(cert) != bool(key): raise ValueError("Supply both client certificate and key")
         listener = socket.socket()
         listener.bind(('127.0.0.1', 0))
@@ -33,7 +33,7 @@ class OpenSSLClient:
         self.diagnostics = bytearray()
         self.complete = False
         self.closed = False
-        self.responder = IdentityResponder(identity_response, connection_reason, battery_percent, proof_key, pairing_mode)
+        self.responder = IdentityResponder(identity_response, connection_reason, battery_percent, proof_key, pairing_mode, association_key_ascii)
         self.writes = bytearray()
         os.set_blocking(self.process.stdin.fileno(), False)
         self.wpp = WPPDecoder(self.on_wpp_frame)
@@ -54,7 +54,21 @@ class OpenSSLClient:
             return ['WPP response failed: ' + (str(exc) if isinstance(exc, ValueError) else type(exc).__name__)]
         if response:
             self.writes.extend(response)
-            detail = {0x0131: 'unresolved setup query; explicit unsupported error -3',
+            response_command = int.from_bytes(response[1:3], 'big') if len(response) >= 5 else command
+            if command == 0x0101 and response_command == 0x0128:
+                detail = 'fresh existing-association challenge sent; values omitted'
+            elif command == 0x0128 and response_command == 0x0100:
+                auth = self.responder.association_auth
+                detail = 'existing-association proof rejected; ' + (
+                    auth.last_diagnostic if auth else 'authentication unavailable'
+                )
+            elif command == 0x0128:
+                auth = self.responder.association_auth
+                detail = 'device proof returned for app challenge; ' + (
+                    auth.last_diagnostic if auth else 'authentication unavailable'
+                )
+            else:
+                detail = {0x0131: 'unresolved setup query; explicit unsupported error -3',
                       0x0152: 'empty custom-screen transfer acknowledged with empty TLV 0x0100; nonempty content unsupported',
                       0x0134: 'association credentials accepted into connection-local simulation; contents omitted',
                       0x050d: 'menu capacity 16; structured menu protocol version 1',
@@ -63,7 +77,6 @@ class OpenSSLClient:
                       0x0112: 'unit-setting result returned; volatile simulator settings only',
                       0x0113: 'setup completion acknowledged; simulated state only',
                       0x0110: 'disconnect request acknowledged',
-                      0x0128: ('previously-associated authentication unsupported; explicit error -3' if self.responder.pairing_mode == 'previously-associated' else 'unexpected existing-association authentication in reset-device mode; explicit error -3'),
                       0x010d: 'complete session document parsed into volatile simulator state; settings application is simulated; contents omitted',
                       0x011a: 'language accepted into volatile simulator state; completion marker sent',
                       0x0109: 'simulated interface/Wi-Fi controls accepted; Pi network unchanged',
@@ -75,14 +88,16 @@ class OpenSSLClient:
                       0x0105: f'simulated battery {self.responder.battery_percent}% (TLV 0x0107)',
                       0x09b2: 'fresh experimental Ed25519 proof; TLVs 0x09C3/0x09C4; values omitted',
                       0x09c1: 'secure-update negotiation; status 1 and fresh 32-byte challenge; values omitted',
-                      0x09c2: f'firmware-approval status {int.from_bytes(response[-4:], "big")}; signature checked when challenge exists; firmware transfer not implemented'}[command]
-            return [f'WPP TX queued 0x{command:04X}; {len(response)} bytes; {detail}']
+                      0x09c2: f'firmware-approval status {int.from_bytes(response[-4:], "big")}; signature checked when challenge exists; firmware transfer not implemented'}.get(command, 'protocol response queued; values omitted')
+            return [f'WPP TX queued 0x{response_command:04X} in response to 0x{command:04X}; {len(response)} bytes; {detail}']
         if command in (0x09c3,0x050c):
             return ['Configuration fragment buffered; awaiting final marker; contents omitted']
         if command == 0x010d:
             return ['Session configuration chunk buffered; awaiting completion marker; contents omitted']
         if command == 0x0152:
             return ['Custom-screen transfer not acknowledged; only standalone empty transfer is supported']
+        if command == 0x0128:
+            return ['Existing-association authentication request was malformed or outside a pending challenge; values omitted']
         if command == 0x09b2:
             return ['Device proof requires an Ed25519 signature over the host challenge and fresh device randomness; no proof key configured or signature fabricated']
         return ['WPP response not implemented; no acknowledgement sent']

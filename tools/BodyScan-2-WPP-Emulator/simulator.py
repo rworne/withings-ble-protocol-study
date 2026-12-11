@@ -233,10 +233,11 @@ class Advertisement(ServiceInterface):
 async def run(args):
     LOG.info("BS2 simulator build 21; firmware 1831; disconnect cleanup/advertising recovery; SIMULATED Wi-Fi.")
     if not hasattr(args, 'pairing_mode'): args.pairing_mode = 'reset-device'
+    if not hasattr(args, 'association_key_ascii'): args.association_key_ascii = None
     from wpp import IdentityResponder
-    IdentityResponder(args.identity_response_file, args.connection_reason, args.battery_percent, args.device_proof_key, args.pairing_mode)  # Validate before advertising.
+    IdentityResponder(args.identity_response_file, args.connection_reason, args.battery_percent, args.device_proof_key, args.pairing_mode, args.association_key_ascii)  # Validate before advertising.
     identity = b""
-    TLSClient(args.ca, args.insecure_tls, cert=args.client_cert, key=args.client_key, identity_response=args.identity_response_file, connection_reason=args.connection_reason, battery_percent=args.battery_percent, proof_key=args.device_proof_key, pairing_mode=args.pairing_mode)  # Validate trust configuration before advertising.
+    TLSClient(args.ca, args.insecure_tls, cert=args.client_cert, key=args.client_key, identity_response=args.identity_response_file, connection_reason=args.connection_reason, battery_percent=args.battery_percent, proof_key=args.device_proof_key, pairing_mode=args.pairing_mode, association_key_ascii=args.association_key_ascii)  # Validate trust configuration before advertising.
     if not 1 <= args.chunk <= 20: raise SystemExit("Use notification chunk 1–20 for initial compatibility test")
     if not __import__('os').environ.get('OPENSSL_CONF', '').endswith('openssl-bs2.cnf'):
         LOG.warning('Use sudo sh ./run.sh for the captured-scale TLS compatibility profile')
@@ -283,7 +284,7 @@ async def run(args):
     if not objects[adapter]['org.bluez.Adapter1']['Powered'].value:
         raise SystemExit('Bluetooth is off. Run sudo bluetoothctl power on, then retry.')
     service = Service()
-    entries = [(ROOT + '/service0', service)] + [(ROOT + f'/service0/char{n}', Characteristic(n, identity, lambda: TLSClient(args.ca, args.insecure_tls, backend="openssl", cert=args.client_cert, key=args.client_key, identity_response=args.identity_response_file, connection_reason=args.connection_reason, battery_percent=args.battery_percent, proof_key=args.device_proof_key, pairing_mode=args.pairing_mode), args.chunk)) for n in [5, 7, 6, 8]]
+    entries = [(ROOT + '/service0', service)] + [(ROOT + f'/service0/char{n}', Characteristic(n, identity, lambda: TLSClient(args.ca, args.insecure_tls, backend="openssl", cert=args.client_cert, key=args.client_key, identity_response=args.identity_response_file, connection_reason=args.connection_reason, battery_percent=args.battery_percent, proof_key=args.device_proof_key, pairing_mode=args.pairing_mode, association_key_ascii=args.association_key_ascii), args.chunk)) for n in [5, 7, 6, 8]]
     bus.export(ROOT, Application(entries))
     for path, obj in entries: bus.export(path, obj)
     advert_path = ROOT + '/advertisement0'
@@ -347,9 +348,9 @@ async def run(args):
         LOG.info('Client certificate %s; captured Identity responder %s; onboarding response set enabled; device settings are simulated.', 'loaded' if args.client_cert else 'absent', 'enabled' if args.identity_response_file else 'disabled')
         LOG.info('Device-proof signer %s; setup completion still requires a live test.', 'enabled' if args.device_proof_key else 'disabled')
         if args.pairing_mode == 'previously-associated':
-            LOG.warning('Previously-associated mode selected; authentication command 0x0128 is not implemented and will receive explicit error -3. No app/account pairing state is erased.')
+            LOG.info('Previously-associated mode selected; app-challenge 0x0128 proof response enabled. No app/account pairing state is erased.')
         else:
-            LOG.info('Reset-device onboarding mode; an unexpected already-associated authentication command 0x0128 receives explicit error -3. No app/account pairing state is erased.')
+            LOG.info('Reset-device onboarding mode; unexpected command 0x0128 receives explicit error -3. No app/account pairing state is erased.')
         heartbeat = asyncio.create_task(report_waiting())
         watchdog = asyncio.create_task(monitor_session())
         await stop.wait()

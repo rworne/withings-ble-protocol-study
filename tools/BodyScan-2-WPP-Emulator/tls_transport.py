@@ -3,9 +3,10 @@ import ssl
 import struct
 
 class TLSClient:
-    def __init__(self, ca=None, insecure=False, backend="python", cert=None, key=None, identity_response=None, connection_reason=1, battery_percent=100, proof_key=None, pairing_mode='reset-device'):
+    def __init__(self, ca=None, insecure=False, backend="python", cert=None, key=None, identity_response=None, connection_reason=1, battery_percent=100, proof_key=None, pairing_mode='reset-device', association_key_ascii=None):
         self.proof_key = proof_key
         self.pairing_mode = pairing_mode
+        self.association_key_ascii = association_key_ascii
         self.battery_percent = battery_percent
         self.connection_reason = connection_reason
         self.identity_response = identity_response
@@ -62,7 +63,7 @@ class TLSClient:
             if not server_name.startswith('account:'): raise ValueError('Unexpected account context')
             if self.backend == 'openssl':
                 from openssl_transport import OpenSSLClient
-                self.external = OpenSSLClient(server_name, self.ca, self.insecure, self.cert, self.key, self.identity_response, self.connection_reason, self.battery_percent, self.proof_key, self.pairing_mode)
+                self.external = OpenSSLClient(server_name, self.ca, self.insecure, self.cert, self.key, self.identity_response, self.connection_reason, self.battery_percent, self.proof_key, self.pairing_mode, self.association_key_ascii)
                 output, more = self.external.feed(remainder)
                 return output, ['Account context accepted (value omitted); starting OpenSSL TLS client with max_fragment_length=512'] + more
             self.rx, self.tx = ssl.MemoryBIO(), ssl.MemoryBIO()

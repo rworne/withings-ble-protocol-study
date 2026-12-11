@@ -1,6 +1,6 @@
 # Withings Body Scan 2 WPP Protocol Emulator (Proof of Concept)
 
-A Raspberry Pi based proof-of-concept BLE/WPP emulator for studying how the Withings app communicates with a Body Scan 2. It simulates selected advertisement, GATT, TLS and WPP behavior during onboarding, including device identity and challenge-bound proof responses that use user-supplied secrets. It is not a complete scale implementation.
+A Raspberry Pi based proof-of-concept BLE/WPP emulator for studying how the Withings app communicates with a Body Scan 2. It simulates selected advertisement, GATT, TLS and WPP behavior during onboarding, including reset-device and previously-associated flows. In previously-associated mode, the device sends an `0x0128` challenge, validates the app's proof when supplied, then returns the identity with a device proof derived from the user-supplied KL. The updated sequencing and BLE-only path have been confirmed in a live user test. The emulator is not a complete scale implementation.
 
 The code has been tested on a Raspberry Pi 4 running Raspberry Pi OS with BlueZ, including Withings app discovery and reset-device onboarding exchanges. It will **not work as-is**: the private configuration file and device-specific secrets are intentionally not supplied with the code.
 
@@ -29,11 +29,11 @@ Factory-resetting the physical scale does not, by itself, remove that device ent
 - Implements selected WPP identity, device-proof, setup, settings, and simulated Wi-Fi responses.
 - Acknowledges an empty `0x0152` custom-screen transfer with the firmware-observed nine-byte response `01 01 52 00 04 01 00 00 00`.
 
-Pairing for a reset device is the supported setup path. The previously-associated authentication command `0x0128` is not implemented and receives an explicit error response. Nonempty `0x0152` custom-screen content is also unsupported. Simulated Wi-Fi and settings do not change the Pi's network or a physical scale.
+The emulator supports reset-device onboarding and the observed `0x0128` mutual challenge/proof exchange for previously-associated state. A PacketLogger capture shows the app replying with a 21-byte `0x0123` proof and a 35-byte `0x0122` challenge, followed by the device returning an extended `0x0101` identity containing a 21-byte device proof. A separate app run supplied a one-byte zero `0x0123` marker; that form is accepted only after a device challenge and a valid app challenge, and it does not authenticate the app. The updated exchange has been confirmed working in a live user test. Nonempty `0x0152` custom-screen content is unsupported. Simulated Wi-Fi and settings do not change the Pi's network or a physical scale.
 
 ## Representative pairing flow
 
-**Implemented path: reset-device pairing with simulated Wi-Fi.** The official app drives the request order; requests can repeat or appear in a different order. The chart groups the implemented steps and explicitly separates paths that are not implemented. It is not a complete description of every setup mode supported by the physical scale.
+**Implemented responses: reset-device setup, app-selected BLE-only setup, and previously-associated authentication.** The updated BLE-only and previously-associated sequencing has been confirmed working in a live user test. The official app drives the request order; requests can repeat or appear in a different order. The chart groups the implemented steps and explicitly separates paths that are not implemented. It is not a complete description of every setup mode supported by the physical scale.
 
 ```mermaid
 %%{init: {"flowchart": {"htmlLabels": false, "padding": 24}, "themeVariables": {"fontFamily": "Arial, sans-serif", "fontSize": "16px"}}}%%
@@ -43,11 +43,16 @@ flowchart TD
     Advertise --> Connect["Official app connects"]
     Connect --> Path{"Setup path"}
     Path -->|Reset device with Wi-Fi| Read["Read identity<br/>and subscribe"]
-    Path -->|BLE-only setup| BLEOnly["Not implemented"]
-    Path -->|Already-paired setup| Paired["Not implemented<br/>0x0128 returns an error"]
+    Path -->|BLE-only setup| BLEOnly["Skip simulated Wi-Fi<br/>when selected by app"]
+    Path -->|Already-paired setup| Paired["Local 0x0128 exchange<br/>Supplied association key"]
+    Paired --> Read
+    BLEOnly --> Read
     Read --> Context["Receive account context"]
     Context --> TLS["Establish TLS<br/>with supplied credentials"]
-    TLS --> Identity["WPP identity reply<br/>Firmware 1831"]
+    TLS --> Auth{"Previously associated?"}
+    Auth -->|Yes| Challenge["Local association<br/>challenge and response"]
+    Challenge --> Identity["WPP identity reply<br/>Firmware 1831"]
+    Auth -->|No| Identity
     Identity --> Status["Connection reason<br/>and battery replies"]
     Status --> Proof["Answer fresh<br/>device-proof request"]
     Proof --> App["App processes proof<br/>with Withings services"]
@@ -55,8 +60,10 @@ flowchart TD
     Upgrade -->|Yes| Negotiation["Challenge and approval<br/>verification only"]
     Negotiation --> Download["Actual firmware download<br/>and update not implemented"]
     Negotiation --> Settings
-    Upgrade -->|No| Settings["Wi-Fi scan, country<br/>and language replies"]
-    Settings --> Join["Simulate Wi-Fi join<br/>Keep Pi network unchanged"]
+    Upgrade -->|No| Settings["Country and language<br/>Wi-Fi if selected"]
+    Settings --> Network{"App selects Wi-Fi?"}
+    Network -->|Yes| Join["Simulate Wi-Fi join<br/>Keep Pi network unchanged"]
+    Network -->|No: BLE-only| Association
     Join --> Association["Receive association<br/>credentials"]
     Association --> Session["Receive session config<br/>and acknowledge completion"]
     Session --> Menus["Menu capabilities<br/>and screen configuration"]
@@ -95,7 +102,7 @@ chmod 600 bs2-private.json
 
 Edit `bs2-private.json` with the private values for your unit. Use valid JSON; PEM values are represented with escaped `\n` line breaks. Avoid carriage-return characters in the JSON string values. Keep this file private and do not commit it.
 
-Set `pairing_mode` to `reset-device` for the supported onboarding flow, then start the emulator:
+Set `pairing_mode` to `reset-device` for reset-device setup, or `previously-associated` with the existing `association_key_ascii` for an associated device. BLE-only setup is selected in the app; the Pi keeps its existing network connection. Start the emulator:
 
 ```sh
 sudo sh ./run.sh --config ./bs2-private.json
@@ -114,12 +121,13 @@ The example file contains placeholders only. No device certificate, private key,
 | JSON field | Purpose and format |
 | --- | --- |
 | `version` | Config schema version; currently `1`. |
-| `pairing_mode` | `reset-device` for the implemented onboarding flow, or `previously-associated` to label a flow whose `0x0128` authentication remains unsupported. |
+| `pairing_mode` | `reset-device` for reset-device onboarding, or `previously-associated` to enable the reciprocal `0x0128` challenge/proof exchange. |
 | `advertisement.name` | BLE local name shown by the advertisement. |
 | `advertisement.service_data_hex` | The 11-byte FD77 service-data payload, encoded as 22 hexadecimal characters. |
 | `manufacturer_hex` | Optional manufacturer field as hex, including the two-byte company ID first in little-endian order. Use `null` when absent. |
 | `identity_response_hex` | Captured 74-byte WPP frame used to answer command `0x0101`, as 148 hexadecimal characters. The simulator updates the firmware-version field to its configured simulated version while preserving the other identity fields. |
 | `device_proof_key_hex` | The verified 64-byte device-proof record as 128 hexadecimal characters. Keep it in hex; the code extracts the Ed25519 seed internally. Whitespace and line breaks are ignored. Alternatively, `device_proof_private_key_pem` accepts a PEM key; set only one proof-key field. |
+| `association_key_ascii` | The existing 32-character ASCII KL used only by `0x0128`. Keep it as text; it is distinct from the Ed25519 device-proof key and TLS private key. Required for `previously-associated` mode. |
 | `tls.client_certificate_pem` | TLS client certificate in PEM format. Supply it with the matching private key. |
 | `tls.client_private_key_pem` | Matching TLS client private key in PEM format. |
 | `tls.ca_pem` | PEM trust certificate for verifying the app's TLS server certificate. |
@@ -135,6 +143,8 @@ At startup, inline PEM and fixture values are written to mode-restricted tempora
 
 ## Bluetooth MAC address behavior
 
+The `0x0128` proof and reply are generated locally on the BLE/TLS session; the emulator itself does not call Withings servers. If you use the official app, it may still forward account or onboarding data to Withings, as described above. This package does not include a separate central-side provisioning client for talking directly to a physical scale.
+
 The emulator does **not** hard-code or spoof the Pi adapter's Bluetooth MAC address. BlueZ advertises using the adapter's own address. The configured FD77 service data and WPP identity response reproduce captured scale identity data; the identity response includes the reported scale MAC used by the firmware-approval check. Thus, the app may see the Pi's radio address at the BLE layer and the captured scale identity in protocol data. This emulator does not change the adapter address or BlueZ bond database.
 
 ## Security and privacy
@@ -143,10 +153,11 @@ This project requires private device-specific material to emulate authenticated 
 
 ## Known limits
 
-- Pairing only: no measurements or measurement uploads. Stop the script with Ctrl-C after successful pairing to prevent another pairing attempt.
-- BLE-only setup is not implemented; the supported path uses simulated Wi-Fi setup.
-- Setup/reconfiguration of an already-paired device is not implemented. Previously-associated authentication (`0x0128`) is unsupported; the emulator reports an explicit error rather than fabricating success.
+- Pairing only: no measurements or measurement uploads. Stop the script with Ctrl-C after successful pairing.
+
+- The previously-associated exchange uses the documented SHA-1 construction and observed WPP field sizes. A successful live test does not establish compatibility with every app version or association state.
+- `0x0128` authentication is not gated on Wi-Fi setup; the same exchange is available if the app's onboarding flow selects no Wi-Fi.
 - Only an empty custom-screen content transfer (`0x0152`) is acknowledged; nonempty content is not implemented.
-- Actual firmware download, image transfer and installation are not implemented; selected update negotiation/approval replies do not implement an update. Full physical-scale behavior is not implemented.
+- Firmware image transfer/installation and full behavior of a physical Body Scan 2 are not implemented.
 - Wi-Fi, feature settings, and enrollment responses are simulated and do not configure a physical scale or the Pi's network.
 - Raspberry Pi 4 testing does not guarantee compatibility with every app, firmware, or adapter version.

@@ -57,7 +57,8 @@ class TLSObserver:
         return events
 
 class IdentityResponder:
-    def __init__(self, path=None, connection_reason=1, battery_percent=100, proof_key=None, pairing_mode='reset-device'):
+    def __init__(self, path=None, connection_reason=1, battery_percent=100, proof_key=None,
+                 pairing_mode='reset-device', association_key_ascii=None):
         from device_proof import DeviceProof
         from firmware_approval import FirmwareApproval
         from wifi_settings import SimulatedWiFi
@@ -67,6 +68,7 @@ class IdentityResponder:
         if pairing_mode not in ('reset-device', 'previously-associated'):
             raise ValueError('Pairing mode must be reset-device or previously-associated')
         self.pairing_mode = pairing_mode
+        self.association_key_ascii = association_key_ascii
         if not 0 <= battery_percent <= 100: raise ValueError("Battery percentage must be 0–100")
         self.battery_percent = battery_percent
         if not 0 <= connection_reason <= 65535: raise ValueError("Connection reason must fit uint16")
@@ -77,6 +79,7 @@ class IdentityResponder:
         self.approval = FirmwareApproval()
         self.update_challenge = None
         self.custom_screen_content_seen = False
+        self.association_auth = None
         self.identity = None
         if path:
             import json
@@ -91,6 +94,13 @@ class IdentityResponder:
             data = bytearray(data)
             struct.pack_into(">I", data, 61, SIMULATED_FIRMWARE_VERSION)
             self.identity = bytes(data)
+        if pairing_mode == 'previously-associated':
+            if not self.identity:
+                raise ValueError('Previously-associated mode requires the captured identity response')
+            if not association_key_ascii:
+                raise ValueError('Previously-associated mode requires association_key_ascii')
+            from association_auth import ExistingAssociationAuth
+            self.association_auth = ExistingAssociationAuth(self.identity, association_key_ascii)
 
     def reply(self, command, payload):
         if command == 0x0152:
@@ -110,10 +120,11 @@ class IdentityResponder:
         if command in (0x0131,0x0134,0x050d,0x050c,0x09c3,0x0112,0x0113,0x0110):
             return self.onboarding.reply(command,payload)
         if command == 0x0128:
-            # Authentication for a previously-associated app is not
-            # implemented. Never fabricate success in either pairing mode.
-            error = struct.pack(">HHHi", 0x0110, 6, command, -3)
-            return struct.pack(">BHH", 1, 0x0100, len(error)) + error
+            if self.association_auth:
+                return self.association_auth.receive(payload)
+            # Do not pretend a reset-device session has existing association state.
+            from association_auth import error_response
+            return error_response(command, -3)
         if command == 0x010d:
             return self.session_configuration.reply(payload)
         if command in (0x0103, 0x0104, 0x0108, 0x0109, 0x011a):
@@ -135,5 +146,7 @@ class IdentityResponder:
         if command == 0x0111 and not payload:
             return struct.pack(">BHHHHH", 1, 0x0111, 6, 0x0118, 2, self.connection_reason)
         if command == 0x0101 and self.identity:
+            if self.association_auth and not self.association_auth.authenticated:
+                return self.association_auth.begin()
             return self.identity
         return None

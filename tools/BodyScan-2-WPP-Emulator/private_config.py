@@ -41,6 +41,7 @@ class PrivateConfig:
         ca_pem = tls.get("ca_pem")
         proof_hex = data.get("device_proof_key_hex")
         proof_pem = data.get("device_proof_private_key_pem")
+        association_key = data.get("association_key_ascii")
         for label, value in (("client_certificate_pem", cert_pem),
                              ("client_private_key_pem", key_pem),
                              ("ca_pem", ca_pem),
@@ -51,6 +52,15 @@ class PrivateConfig:
             raise ValueError("Include both client_certificate_pem and client_private_key_pem")
         if proof_hex and proof_pem:
             raise ValueError("Set only one of device_proof_key_hex or device_proof_private_key_pem")
+        if association_key is not None:
+            if not isinstance(association_key, str):
+                raise ValueError("association_key_ascii must be an ASCII string")
+            try:
+                association_bytes = association_key.encode("ascii")
+            except UnicodeEncodeError:
+                raise ValueError("association_key_ascii must contain ASCII characters only") from None
+            if len(association_bytes) != 32 or b"\r" in association_bytes or b"\n" in association_bytes:
+                raise ValueError("association_key_ascii must be exactly 32 ASCII bytes with no line breaks")
         if cert_pem:
             self.client_cert = self._write("client-cert.pem", cert_pem)
             self.client_key = self._write("client-key.pem", key_pem)
@@ -106,6 +116,9 @@ class PrivateConfig:
         if mode not in ("reset-device", "previously-associated"):
             raise ValueError("pairing_mode must be reset-device or previously-associated")
         self.pairing_mode = mode
+        if mode == "previously-associated" and association_key is None:
+            raise ValueError("previously-associated mode requires association_key_ascii")
+        self.association_key_ascii = association_key
 
         self.ca_arg = self.ca
         self.insecure_tls = tls.get("insecure_tls", False)
@@ -140,6 +153,7 @@ class PrivateConfig:
         args.name = self.name
         args.manufacturer_hex = self.manufacturer_hex
         args.pairing_mode = self.pairing_mode
+        args.association_key_ascii = self.association_key_ascii
 
     def close(self):
         if self._temp:

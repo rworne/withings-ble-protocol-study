@@ -93,7 +93,5 @@ print('PASS missing Wi-Fi settings response, malformed request, transport and di
 r=IdentityResponder()
 assert r.reply(0x0128,b'anything')==bytes.fromhex('010100000a011000060128fffffffd')
 transport=OpenSSLClient.__new__(OpenSSLClient);transport.responder=r;transport.writes=bytearray()
-events = transport.on_wpp_frame(0x0128,b'')
-assert 'explicit error -3' in events[0]
-assert transport.writes == bytes.fromhex('010100000a011000060128fffffffd')
-print('PASS explicit unsupported existing-association response without fake authentication')
+assert 'rejected' in transport.on_wpp_frame(0x0128,b'')[0]
+print('PASS reset-device mode rejects existing-association authentication without fake success')

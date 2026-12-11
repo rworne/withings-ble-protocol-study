@@ -6,7 +6,7 @@ import subprocess
 import tempfile
 
 
-def identity_mac(frame):
+def identity_mac_ascii(frame):
     # Identity TLV starts after the five-byte WPP and four-byte TLV headers.
     data = frame[9:69]
     if len(data) != 60 or len(data) < 5:
@@ -17,6 +17,11 @@ def identity_mac(frame):
     address = data[offset + 1:offset + 18]
     if not re.fullmatch(rb'[0-9a-fA-F]{2}(?::[0-9a-fA-F]{2}){5}', address):
         raise ValueError('Unsupported identity address encoding')
+    return address
+
+
+def identity_mac(frame):
+    address = identity_mac_ascii(frame)
     return bytes.fromhex(address.decode('ascii').replace(':', ''))
 
 
