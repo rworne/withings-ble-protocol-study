@@ -23,21 +23,22 @@ Access to one layer does not automatically grant authority over the others. In p
 These diagrams separate related security operations. They are not a claim that every model or every connection performs all of them in one fixed sequence. The TLS-over-BLE branch is specific to the examined BS2 path; the examined BeamO pairing path uses WPP without that additional TLS layer.
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false, "padding": 24}, "themeVariables": {"fontFamily": "Arial, sans-serif", "fontSize": "16px"}}}%%
 flowchart TD
-    Factory["Factory-provisioned device identity"] --> DeviceCert["Device certificate and matching signing material"]
-    DeviceCert --> NativeTLS["Native backend TLS client identity"]
-    DeviceCert --> Proof["Fresh WPP device proof"]
+    Factory["Factory-provisioned<br/>device identity"] --> DeviceCert["Device certificate<br/>and signing material"]
+    DeviceCert --> NativeTLS["Backend TLS<br/>client identity"]
+    DeviceCert --> Proof["Fresh WPP<br/>device proof"]
     NativeTLS --> Service["Withings services"]
     Proof --> Service
-    Account["Account-specific BLE certificate and private key"] --> BLE["BS2 TLS over BLE"]
-    BLE --> WPP["Protected local WPP exchanges"]
-    KL["Matching association KL"] --> Association["Existing-association authentication"]
+    Account["Account BLE certificate<br/>and private key"] --> BLE["BS2 TLS over BLE"]
+    BLE --> WPP["Protected local<br/>WPP exchanges"]
+    KL["Matching<br/>association KL"] --> Association["Association<br/>authentication"]
     WPP --> Association
-    Association --> Local["Authenticated local operations such as measurement retrieval"]
-    Service --> Config["Device and per-user provisioning"]
-    Config --> Features["Region configuration and feature settings"]
-    Vendor["Separate vendor update-signing authority"] --> Approval["Firmware approval"]
-    Approval --> Update["Device verifies approval before normal update installation"]
+    Association --> Local["Authenticated<br/>measurement retrieval"]
+    Service --> Config["Device and user<br/>provisioning"]
+    Config --> Features["Region and<br/>feature settings"]
+    Vendor["Vendor update<br/>signing authority"] --> Approval["Firmware approval"]
+    Approval --> Update["Verify approval<br/>before installation"]
 ```
 
 **Separate credentials, separate authority:** installing a custom KL was demonstrated on BeamO and BS2. BS2 still required the Withings-issued BLE TLS certificate and private key. Neither a custom KL nor a device identity key supplies the separate vendor firmware-approval signing authority.
@@ -45,16 +46,17 @@ flowchart TD
 ### Modern firmware-update approval
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false, "padding": 24}, "themeVariables": {"fontFamily": "Arial, sans-serif", "fontSize": "16px"}}}%%
 flowchart TD
     Image["Firmware image"] --> Hash["Compute SHA-512"]
-    Identity["Stored device MAC"] --> Message["Hash, device MAC and fresh update challenge"]
-    Challenge["Fresh device update challenge"] --> Message
+    Identity["Stored device MAC"] --> Message["Image hash, MAC<br/>and update challenge"]
+    Challenge["Fresh device<br/>update challenge"] --> Message
     Hash --> Message
     Message --> Signed["Vendor-signed approval"]
-    Signed --> Verify["Device checks signature using embedded approval public key"]
-    Verify --> Result{"Approval and image hash valid?"}
-    Result -->|Yes| Install["Continue normal update installation"]
-    Result -->|No| Reject["Reject this approval or image"]
+    Signed --> Verify["Verify signature<br/>with approval key"]
+    Verify --> Result{"Approval and<br/>image hash valid?"}
+    Result -->|Yes| Install["Continue normal<br/>update installation"]
+    Result -->|No| Reject["Reject approval<br/>or image"]
 ```
 
 This represents the verified modern approval construction, not an assertion about every older Withings model. Downloading a file, authenticating a device, approving an update and checking boot-time integrity are distinct operations.
@@ -215,15 +217,16 @@ The inspected BS2 bootloader checks a CRC-protected component directory in each 
 **No public-key signature verification was identified in this traced boot-validation path. CRC checks are not cryptographic signatures.** The normal WPP update path and the boot-integrity path therefore establish different boundaries: vendor approval is required by the normal update mechanism examined here, while the inspected boot checks establish checksum consistency.
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false, "padding": 24}, "themeVariables": {"fontFamily": "Arial, sans-serif", "fontSize": "16px"}}}%%
 flowchart TD
-    Boot["BS2 bootloader starts"] --> Banks["Validate external firmware-bank directories and component CRCs"]
+    Boot["BS2 bootloader starts"] --> Banks["Check bank directories<br/>and component CRCs"]
     Banks --> Valid{"Any usable bank?"}
-    Valid -->|Yes| Match["Compare internal bootloader and application with valid bank images"]
-    Match --> Same{"Internal image matches a valid bank?"}
+    Valid -->|Yes| Match["Compare internal images<br/>with valid banks"]
+    Match --> Same{"Internal images<br/>match a valid bank?"}
     Same -->|Yes| Normal["Continue normal boot"]
-    Same -->|No| Select["Select a valid bank using the bank and version rules"]
-    Select --> Restore["Application restore path copies and checks written bytes"]
-    Valid -->|No| Failure["Bank-validation failure; recovery is not guaranteed"]
+    Same -->|No| Select["Select valid bank<br/>using version rules"]
+    Select --> Restore["Restore application<br/>and check written bytes"]
+    Valid -->|No| Failure["Bank validation failed<br/>Recovery not guaranteed"]
 ```
 
 If one external bank fails validation, the selection logic can use the other valid bank. This is conditional redundancy, **not a guarantee against bricking**: the bootloader, a usable remaining image and the required storage operations must still function. The diagram does not establish that all failures automatically recover or that every reset takes the restore path.
