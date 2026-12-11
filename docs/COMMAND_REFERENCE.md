@@ -4,7 +4,7 @@
 
 > **Project:** `withings-ble-protocol-study`  
 > **Status:** Independent research notes; incomplete, model/firmware-dependent  
-> **Updated:** 2026-12-04\
+> **Updated:** 2026-12-11\
 > **Companion:** [Protocol research report](PROTOCOL.md)
 
 This reference is a **developer lookup table**, not an official protocol specification. It summarizes the provided BLE capture analysis, provisioning experiments, and BeamO Explorer source. Command meanings are **context-specific**: a command number and a TLV number occupy separate namespaces. No identifying data, device keys, passwords, or personal measurements are reproduced here.
@@ -89,7 +89,7 @@ This encodes inventory command `0x010F` with TLV `0x0114 = 01 00`.
 | `0x010D` | Host → device | Primary configuration JSON | Captured / tested; see §4 |
 | `0x010F` | Host ↔ device | Stored numeric measurement inventory | Implemented; see §5 |
 | `0x0110` | Host ↔ device | Disconnect | Captured / firmware; not interchangeable with setup-OK 0x0113 |
-| `0x0111` | Host ↔ device | Connection reason | Captured / external |
+| `0x0111` | Host ↔ device | Connection reason | Defined reason values; BS2 1831 response verified; see below |
 | `0x0112` | Host ↔ device | User-unit/settings operation | BeamO parser reads TLV 0x0119; other model stages remain context-dependent |
 | `0x0113` | Host ↔ device | Setup completion/acknowledgment | Captured / external |
 | `0x0116` | Unverified command role | External dictionaries call this DBLIB dump | No successful standalone exchange established here; not session TLV 0x0116 or verified export command 0x0118 |
@@ -133,6 +133,44 @@ This encodes inventory command `0x010F` with TLV `0x0114 = 01 00`.
 | `0x09C2` | Host → device | Secure-update approval submission | BS2 0x09D4 approval structure; separate from proof request TLV 0x09C2 |
 
 **Do not infer direction or precise payload structure from the name alone.** For commands not expanded below, consult the full report and original captures.
+
+### `0x0111` — connection reason
+
+An empty request asks why the device is communicating. The verified BS2 1831 response uses command `0x0111` with TLV **`0x0118`**, containing a **big-endian unsigned 16-bit reason**. This TLV is unrelated to diagnostic-export **command** `0x0118`.
+
+| Value | Defined name | Meaning |
+|---:|---|---|
+| 0 | `Unknown` | Unknown reason |
+| 1 | `UserReq` | User request |
+| 2 | `DeviceReq` | Device request |
+| 3 | `FirmUpdate` | Firmware update |
+| 4 | `ReadyToUpdate` | Ready to update |
+| 5 | `RescueFw` | Rescue firmware |
+| 6 | `Training` | Training |
+| 7 | `Event` | Event |
+| 8 | `BatLvlInfo` | Battery-level information |
+| 9 | `WupSyncReq` | WUP synchronization request; the acronym's expansion remains unresolved |
+| 10 | `FeatureTagsSync` | Feature-tag synchronization |
+
+These are shared protocol constants, not evidence that every model emits every value. The values were checked against their constant definitions and returned numeric values; the BS2-specific conditions below are established separately from firmware 1831.
+
+**Reason 2 is broader than a measurement-availability flag.** In the examined reason handler, when synchronization is requested, it selects the `connectDeviceReq` state, subject to current communication state. Without a synchronization request, the handler instead takes its `connectWithoutSync` path. A firmware-status-dependent branch can reinterpret reason 2 as reason 3 when firmware is rebooting, with a capability-dependent exception. No pending-measurement count check was identified in these decision paths. Pending measurements remain a possible motivation, not an established exclusive meaning.
+
+**BS2 firmware 1831:** the three identified direct calls to the BLE advertising setter pass reason **1**. Its connection-reason response handler can override the stored value with **9** when persistent record **307 (`0x0133`, WUP device setting) equals 1** and a separate operating-state flag is clear. The advertisement builder sets flag `0x02` for stored reasons **2, 3 or 10**; recognizing those values does not establish a BS2 path that generates each of them.
+
+Firmware reference locations: response handler `0x08048334`; reason getter `0x08021340`; advertising setter `0x0802478C`; advertisement-data builder `0x0802585C`. Addresses apply to the examined BS2 1831 image only.
+
+A reason-1 exchange is:
+
+```hex
+# Request: command 0x0111, empty payload
+01 01 11 00 00
+
+# Response: TLV 0x0118, two-byte reason 1
+01 01 11 00 06 01 18 00 02 00 01
+```
+
+The BS2 emulator defaults to **1 (User request)** because that matches the examined advertising paths and its working setup flow. It is not a dedicated pairing flag, an authentication mode, or the Wi-Fi/BLE-only selector. Network selection occurs later in the app; selecting **None** skips the Wi-Fi join.
 
 ## 3. Identification and authentication
 

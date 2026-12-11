@@ -265,6 +265,12 @@ SHA1(binary_device_challenge || MAC_ASCII || KL_ASCII)
 
 The exact text representation matters. A hexadecimal-looking textual key must not automatically be converted to raw bytes. The reciprocal device proof is separate. TLS credentials, association keys and the device's server-session signing key are also separate.
 
+### Connection reason
+
+Command `0x0111` returns TLV `0x0118` with a big-endian uint16 reason. The examined BS2 1831 advertising paths pass **1 (User request)**, which is why the emulator uses that default. A state-dependent WUP condition can replace the reply with **9 (WUP synchronization request)**. Neither value selects Wi-Fi versus BLE-only setup.
+
+The [shared reason table](COMMAND_REFERENCE.md#0x0111--connection-reason) also defines **2 (Device request)** and distinct firmware-update reasons. Reason 2 is not established as a dedicated pending-measurements flag; the communication handler considers synchronization and firmware state separately. Defined shared constants do not establish that BS2 emits every reason.
+
 ### Separate credential roles
 
 | Credential or field | Role established here |

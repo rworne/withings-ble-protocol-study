@@ -2,7 +2,7 @@
 
 **Terminology:** Nerve Health Score (**NHS**) and Electro-Dermal Activity (**EDA**).
 
-> **Community research report · Updated 4 December 2026**\
+> **Community research report · Updated 11 December 2026**\
 > **Status:** Experimental, partially decoded; reproducible observations and open questions  
 > **Reference devices:** Withings Body Scan 2, BeamO (two units, advertised suffixes A8 and C8), BPM Connect, and BPM Vision (WPM08)\
 > **Code license:** MIT License (see [License](#license-and-disclaimer))  
@@ -636,7 +636,7 @@ The same numeric value can name a command or TLV; context is mandatory.
 | `0x010D` | Session/configuration transfer; payload encoding varies or remains unverified by device | Captured |
 | `0x010F` | Stored/numeric measurement operations | Prior implementation/external |
 | `0x0110` | Disconnect | Captured / firmware; distinct from setup-OK 0x0113 |
-| `0x0111` | Connection reason | Captured/external |
+| `0x0111` | Connection reason | Defined values and BS2 1831 response; see connection-reason section below |
 | `0x0112` | User-unit/settings operation | BeamO parser reads TLV 0x0119; model-dependent elsewhere |
 | `0x0113` | Setup completion/acknowledgment | Captured/external |
 | `0x0116` | External DBLIB-dump command name; standalone role unverified | Do not confuse session TLV 0x0116 with verified export command 0x0118 |
@@ -686,6 +686,7 @@ Selected TLVs:
 | `0x0106` | Wi-Fi result | First byte status |
 | `0x010A` | Wi-Fi result | Additional network/device data; mostly unknown |
 | `0x0110` | General error | BE command ID + signed BE int32 error; live BeamO −3 |
+| `0x0118` | Connection-reason reply (`0x0111`) | BE uint16 reason; distinct from diagnostic-export command `0x0118` |
 | `0x0114`–`0x0117` | Measurement family | Action, status, metadata, typed values; distinct from same-numbered commands |
 | `0x011D`, `0x011E`, `0x011F`, `0x0962` | Diagnostic export/configuration | Length-prefixed chunk, mask, category header, raw read mode; detailed below |
 | `0x0207`, `0x0961` | BS2 pre-TLS context | Length-prefixed account context and mode; not later proof/approval data |
@@ -698,6 +699,18 @@ Selected TLVs:
 
 Unknown identifiers must remain visible in decoded reports with raw bytes and source locations. A protocol dictionary is a convenience, not a substitute for validating the capture.
 
+
+### Connection reason: command `0x0111`, TLV `0x0118`
+
+The host sends an empty `0x0111` request. BS2 1831 replies with `0x0111` containing a two-byte, big-endian unsigned connection reason in TLV `0x0118`. Command and TLV namespaces remain separate: diagnostic-export command `0x0118` is unrelated.
+
+The [command reference lists all defined reason values, 0–10](COMMAND_REFERENCE.md#0x0111--connection-reason), including user request (1), device request (2), firmware update (3), WUP synchronization request (9), and feature-tag synchronization (10). These are shared constants; support and generation are device-dependent.
+
+Reason **2** selects a device-requested communication path, not a confirmed dedicated “measurements available” flag. The examined handler also considers whether synchronization is requested and the current firmware state; in one capability-dependent rebooting case, it redirects reason 2 to firmware-update reason 3. No measurement-queue predicate was identified in that decision path.
+
+In BS2 1831, the three identified direct advertising calls pass **1**. The reply handler can substitute **9** when the WUP device setting in record 307 equals 1 and a separate operating-state flag is clear. Reasons 2, 3 and 10 set advertising flag `0x02`, but no direct BS2 advertising call selecting reason 2 was identified.
+
+The emulator therefore uses **`simulation.connection_reason: 1`**, matching those advertising paths and the working setup flow. This does not select authentication mode or Wi-Fi versus BLE-only setup; the user makes the network choice later in the app.
 
 ### BS2 configuration responses and completion framing
 

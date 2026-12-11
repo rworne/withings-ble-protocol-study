@@ -158,7 +158,7 @@ The example file contains placeholders only. No device certificate, private key,
 | `tls.ca_pem` | PEM trust certificate for verifying the app's TLS server certificate. |
 | `tls.insecure_tls` | Set to `true` only for a diagnostic probe that skips server-certificate verification; use `false` with `ca_pem` for verification. |
 | `simulation.battery_percent` | Simulated battery percentage, 0–100. |
-| `simulation.connection_reason` | Simulated firmware-format BLE connection reason as an integer. |
+| `simulation.connection_reason` | Default `1` (User request), matching the examined BS2 BLE advertising paths and the working setup flow. Returned by `0x0111`; it does not select Wi-Fi or BLE-only setup. See [connection reasons](../../docs/COMMAND_REFERENCE.md#0x0111--connection-reason). |
 | `simulation.chunk` | BLE notification fragment size, 1–20 bytes. |
 | `simulation.adapter` | BlueZ adapter name, normally `hci0`. |
 
