@@ -20,6 +20,8 @@ The objective is to document observed protocol behavior and provide enough techn
 
 **New tool:** [Body Scan 2 WPP Protocol Emulator for Raspberry Pi 4](tools/BodyScan-2-WPP-Emulator/README.md) — simulates an existing scale for pairing with the Withings app. Pairing only; private device inputs are not included.
 
+For the device identity, local-access and firmware-approval trust boundaries, see the [Security Design overview and flowcharts](docs/SECURITY_DESIGN.md).
+
 ## Research Overview
 
 The investigation explores several aspects of the Withings BLE protocol:

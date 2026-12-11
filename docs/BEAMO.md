@@ -1,5 +1,7 @@
 # BeamO: protocol, provisioning and firmware
 
+See the [Security Design overview and flowcharts](SECURITY_DESIGN.md) for the separation between factory identity, local access, provisioning, firmware approval and boot integrity.
+
 **Updated:** 2026-12-03
 **Scope:** Factory-reset setup, BLE security, device authentication, regional and per-profile provisioning, measurement activation and firmware structure.
 **Companion:** [WPP command reference](COMMAND_REFERENCE.md), [protocol report](PROTOCOL.md).

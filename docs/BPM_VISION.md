@@ -1,5 +1,7 @@
 # BPM Vision: protocol, provisioning and firmware
 
+See the [Security Design overview and flowcharts](SECURITY_DESIGN.md) for the separation between factory identity, local access, provisioning, firmware approval and boot integrity.
+
 **Updated:** 2026-12-03
 
 **Scope:** BPM Vision firmware 221: WPP setup, device authentication, configuration, regional classification, update security, component memory map and display graphics.

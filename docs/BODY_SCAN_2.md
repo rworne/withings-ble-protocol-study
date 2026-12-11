@@ -1,5 +1,7 @@
 # Body Scan 2: protocol, provisioning, menus and firmware
 
+See the [Security Design overview and flowcharts](SECURITY_DESIGN.md) for the separation between factory identity, local access, provisioning, firmware approval and boot integrity.
+
 Updated: December 2, 2026
 
 - [Scope and version coverage](#scope-and-version-coverage)
