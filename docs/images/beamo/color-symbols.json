@@ -1,0 +1,102 @@
+[
+  {
+    "table": 18,
+    "glyph": 110,
+    "color_rgb565": 31839,
+    "render_rgb": [
+      123,
+      137,
+      255
+    ]
+  },
+  {
+    "table": 18,
+    "glyph": 36,
+    "color_rgb565": 36756,
+    "render_rgb": [
+      139,
+      242,
+      164
+    ]
+  },
+  {
+    "table": 16,
+    "glyph": 34,
+    "color_rgb565": 25663,
+    "render_rgb": [
+      98,
+      133,
+      255
+    ]
+  },
+  {
+    "table": 18,
+    "glyph": 67,
+    "color_rgb565": 63488,
+    "render_rgb": [
+      255,
+      0,
+      0
+    ]
+  },
+  {
+    "table": 18,
+    "glyph": 51,
+    "color_rgb565": 65535,
+    "render_rgb": [
+      255,
+      255,
+      255
+    ]
+  },
+  {
+    "table": 18,
+    "glyph": 43,
+    "color_rgb565": 12729,
+    "render_rgb": [
+      49,
+      52,
+      205
+    ]
+  },
+  {
+    "table": 18,
+    "glyph": 65,
+    "color_rgb565": 65535,
+    "render_rgb": [
+      255,
+      255,
+      255
+    ]
+  },
+  {
+    "table": 18,
+    "glyph": 43,
+    "color_rgb565": 51590,
+    "render_rgb": [
+      205,
+      48,
+      49
+    ]
+  },
+  {
+    "table": 18,
+    "glyph": 72,
+    "color_rgb565": 0,
+    "render_rgb": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "table": 19,
+    "glyph": 64,
+    "color_rgb565": 46253,
+    "render_rgb": [
+      180,
+      149,
+      106
+    ]
+  }
+]

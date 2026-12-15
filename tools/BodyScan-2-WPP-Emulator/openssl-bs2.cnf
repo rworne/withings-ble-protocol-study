@@ -1,0 +1,15 @@
+# Diagnostic compatibility profile matching the observed scale's TLS choices.
+openssl_conf = openssl_init
+
+[openssl_init]
+ssl_conf = ssl_configuration
+
+[ssl_configuration]
+system_default = bs2_tls
+
+[bs2_tls]
+MinProtocol = TLSv1.3
+MaxProtocol = TLSv1.3
+Groups = X25519
+Ciphersuites = TLS_CHACHA20_POLY1305_SHA256
+SignatureAlgorithms = ed25519

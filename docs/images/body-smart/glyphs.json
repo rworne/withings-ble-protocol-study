@@ -1,0 +1,3809 @@
+[
+  {
+    "table": 0,
+    "glyph": 33,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 0
+  },
+  {
+    "table": 0,
+    "glyph": 34,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 1
+  },
+  {
+    "table": 0,
+    "glyph": 35,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 2
+  },
+  {
+    "table": 0,
+    "glyph": 36,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 3
+  },
+  {
+    "table": 0,
+    "glyph": 37,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 4
+  },
+  {
+    "table": 0,
+    "glyph": 38,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 5
+  },
+  {
+    "table": 0,
+    "glyph": 39,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 6
+  },
+  {
+    "table": 0,
+    "glyph": 40,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 7
+  },
+  {
+    "table": 0,
+    "glyph": 41,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 8
+  },
+  {
+    "table": 0,
+    "glyph": 42,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 9
+  },
+  {
+    "table": 0,
+    "glyph": 43,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 10
+  },
+  {
+    "table": 0,
+    "glyph": 44,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 11
+  },
+  {
+    "table": 0,
+    "glyph": 45,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 12
+  },
+  {
+    "table": 0,
+    "glyph": 46,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 13
+  },
+  {
+    "table": 0,
+    "glyph": 47,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 14
+  },
+  {
+    "table": 0,
+    "glyph": 48,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 15
+  },
+  {
+    "table": 0,
+    "glyph": 49,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 16
+  },
+  {
+    "table": 0,
+    "glyph": 50,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 17
+  },
+  {
+    "table": 0,
+    "glyph": 51,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 18
+  },
+  {
+    "table": 0,
+    "glyph": 52,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 19
+  },
+  {
+    "table": 0,
+    "glyph": 53,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 20
+  },
+  {
+    "table": 0,
+    "glyph": 54,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 21
+  },
+  {
+    "table": 0,
+    "glyph": 55,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 22
+  },
+  {
+    "table": 0,
+    "glyph": 56,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 23
+  },
+  {
+    "table": 0,
+    "glyph": 57,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 24
+  },
+  {
+    "table": 0,
+    "glyph": 58,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 25
+  },
+  {
+    "table": 0,
+    "glyph": 59,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 26
+  },
+  {
+    "table": 0,
+    "glyph": 60,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 27
+  },
+  {
+    "table": 0,
+    "glyph": 61,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 28
+  },
+  {
+    "table": 0,
+    "glyph": 62,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 29
+  },
+  {
+    "table": 0,
+    "glyph": 63,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 30
+  },
+  {
+    "table": 0,
+    "glyph": 64,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 31
+  },
+  {
+    "table": 0,
+    "glyph": 65,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 32
+  },
+  {
+    "table": 0,
+    "glyph": 66,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 33
+  },
+  {
+    "table": 0,
+    "glyph": 67,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 34
+  },
+  {
+    "table": 0,
+    "glyph": 68,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 35
+  },
+  {
+    "table": 0,
+    "glyph": 69,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 36
+  },
+  {
+    "table": 0,
+    "glyph": 70,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 37
+  },
+  {
+    "table": 0,
+    "glyph": 71,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 38
+  },
+  {
+    "table": 0,
+    "glyph": 72,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 39
+  },
+  {
+    "table": 0,
+    "glyph": 73,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 40
+  },
+  {
+    "table": 0,
+    "glyph": 74,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 41
+  },
+  {
+    "table": 0,
+    "glyph": 75,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 42
+  },
+  {
+    "table": 0,
+    "glyph": 76,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 43
+  },
+  {
+    "table": 0,
+    "glyph": 77,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 44
+  },
+  {
+    "table": 0,
+    "glyph": 78,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 45
+  },
+  {
+    "table": 0,
+    "glyph": 79,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 46
+  },
+  {
+    "table": 0,
+    "glyph": 80,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 47
+  },
+  {
+    "table": 0,
+    "glyph": 81,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 48
+  },
+  {
+    "table": 0,
+    "glyph": 82,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 49
+  },
+  {
+    "table": 0,
+    "glyph": 83,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 50
+  },
+  {
+    "table": 0,
+    "glyph": 84,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 51
+  },
+  {
+    "table": 0,
+    "glyph": 85,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 52
+  },
+  {
+    "table": 0,
+    "glyph": 86,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 53
+  },
+  {
+    "table": 0,
+    "glyph": 87,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 54
+  },
+  {
+    "table": 0,
+    "glyph": 88,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 55
+  },
+  {
+    "table": 0,
+    "glyph": 89,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 56
+  },
+  {
+    "table": 0,
+    "glyph": 90,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 57
+  },
+  {
+    "table": 0,
+    "glyph": 91,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 58
+  },
+  {
+    "table": 0,
+    "glyph": 92,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 59
+  },
+  {
+    "table": 0,
+    "glyph": 93,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 60
+  },
+  {
+    "table": 0,
+    "glyph": 94,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 61
+  },
+  {
+    "table": 0,
+    "glyph": 95,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 62
+  },
+  {
+    "table": 0,
+    "glyph": 96,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-1.png",
+    "cell_zero_based": 63
+  },
+  {
+    "table": 0,
+    "glyph": 97,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 0
+  },
+  {
+    "table": 0,
+    "glyph": 98,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 1
+  },
+  {
+    "table": 0,
+    "glyph": 99,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 2
+  },
+  {
+    "table": 0,
+    "glyph": 100,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 3
+  },
+  {
+    "table": 0,
+    "glyph": 101,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 4
+  },
+  {
+    "table": 0,
+    "glyph": 102,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 5
+  },
+  {
+    "table": 0,
+    "glyph": 103,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 6
+  },
+  {
+    "table": 0,
+    "glyph": 104,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 7
+  },
+  {
+    "table": 0,
+    "glyph": 105,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 8
+  },
+  {
+    "table": 0,
+    "glyph": 106,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 9
+  },
+  {
+    "table": 0,
+    "glyph": 107,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 10
+  },
+  {
+    "table": 0,
+    "glyph": 108,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 11
+  },
+  {
+    "table": 0,
+    "glyph": 109,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 12
+  },
+  {
+    "table": 0,
+    "glyph": 110,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 13
+  },
+  {
+    "table": 0,
+    "glyph": 111,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 14
+  },
+  {
+    "table": 0,
+    "glyph": 112,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 15
+  },
+  {
+    "table": 0,
+    "glyph": 113,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 16
+  },
+  {
+    "table": 0,
+    "glyph": 114,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 17
+  },
+  {
+    "table": 0,
+    "glyph": 115,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 18
+  },
+  {
+    "table": 0,
+    "glyph": 116,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 19
+  },
+  {
+    "table": 0,
+    "glyph": 117,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 20
+  },
+  {
+    "table": 0,
+    "glyph": 118,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 21
+  },
+  {
+    "table": 0,
+    "glyph": 119,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 22
+  },
+  {
+    "table": 0,
+    "glyph": 120,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 23
+  },
+  {
+    "table": 0,
+    "glyph": 121,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 24
+  },
+  {
+    "table": 0,
+    "glyph": 122,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 25
+  },
+  {
+    "table": 0,
+    "glyph": 123,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 26
+  },
+  {
+    "table": 0,
+    "glyph": 124,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 27
+  },
+  {
+    "table": 0,
+    "glyph": 125,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 28
+  },
+  {
+    "table": 0,
+    "glyph": 126,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 29
+  },
+  {
+    "table": 0,
+    "glyph": 161,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 30
+  },
+  {
+    "table": 0,
+    "glyph": 162,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 31
+  },
+  {
+    "table": 0,
+    "glyph": 163,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 32
+  },
+  {
+    "table": 0,
+    "glyph": 164,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 33
+  },
+  {
+    "table": 0,
+    "glyph": 165,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 34
+  },
+  {
+    "table": 0,
+    "glyph": 167,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 35
+  },
+  {
+    "table": 0,
+    "glyph": 168,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 36
+  },
+  {
+    "table": 0,
+    "glyph": 169,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 37
+  },
+  {
+    "table": 0,
+    "glyph": 170,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 38
+  },
+  {
+    "table": 0,
+    "glyph": 171,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 39
+  },
+  {
+    "table": 0,
+    "glyph": 174,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 40
+  },
+  {
+    "table": 0,
+    "glyph": 175,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 41
+  },
+  {
+    "table": 0,
+    "glyph": 176,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 42
+  },
+  {
+    "table": 0,
+    "glyph": 177,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 43
+  },
+  {
+    "table": 0,
+    "glyph": 180,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 44
+  },
+  {
+    "table": 0,
+    "glyph": 181,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 45
+  },
+  {
+    "table": 0,
+    "glyph": 182,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 46
+  },
+  {
+    "table": 0,
+    "glyph": 183,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 47
+  },
+  {
+    "table": 0,
+    "glyph": 184,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 48
+  },
+  {
+    "table": 0,
+    "glyph": 186,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 49
+  },
+  {
+    "table": 0,
+    "glyph": 187,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 50
+  },
+  {
+    "table": 0,
+    "glyph": 191,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 51
+  },
+  {
+    "table": 0,
+    "glyph": 192,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 52
+  },
+  {
+    "table": 0,
+    "glyph": 193,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 53
+  },
+  {
+    "table": 0,
+    "glyph": 194,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 54
+  },
+  {
+    "table": 0,
+    "glyph": 195,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 55
+  },
+  {
+    "table": 0,
+    "glyph": 196,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 56
+  },
+  {
+    "table": 0,
+    "glyph": 197,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 57
+  },
+  {
+    "table": 0,
+    "glyph": 198,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 58
+  },
+  {
+    "table": 0,
+    "glyph": 199,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 59
+  },
+  {
+    "table": 0,
+    "glyph": 200,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 60
+  },
+  {
+    "table": 0,
+    "glyph": 201,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 61
+  },
+  {
+    "table": 0,
+    "glyph": 202,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 62
+  },
+  {
+    "table": 0,
+    "glyph": 203,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-2.png",
+    "cell_zero_based": 63
+  },
+  {
+    "table": 0,
+    "glyph": 204,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 0
+  },
+  {
+    "table": 0,
+    "glyph": 205,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 1
+  },
+  {
+    "table": 0,
+    "glyph": 206,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 2
+  },
+  {
+    "table": 0,
+    "glyph": 207,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 3
+  },
+  {
+    "table": 0,
+    "glyph": 208,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 4
+  },
+  {
+    "table": 0,
+    "glyph": 209,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 5
+  },
+  {
+    "table": 0,
+    "glyph": 210,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 6
+  },
+  {
+    "table": 0,
+    "glyph": 211,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 7
+  },
+  {
+    "table": 0,
+    "glyph": 212,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 8
+  },
+  {
+    "table": 0,
+    "glyph": 213,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 9
+  },
+  {
+    "table": 0,
+    "glyph": 214,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 10
+  },
+  {
+    "table": 0,
+    "glyph": 216,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 11
+  },
+  {
+    "table": 0,
+    "glyph": 217,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 12
+  },
+  {
+    "table": 0,
+    "glyph": 218,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 13
+  },
+  {
+    "table": 0,
+    "glyph": 219,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 14
+  },
+  {
+    "table": 0,
+    "glyph": 220,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 15
+  },
+  {
+    "table": 0,
+    "glyph": 221,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 16
+  },
+  {
+    "table": 0,
+    "glyph": 222,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 17
+  },
+  {
+    "table": 0,
+    "glyph": 223,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 18
+  },
+  {
+    "table": 0,
+    "glyph": 224,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 19
+  },
+  {
+    "table": 0,
+    "glyph": 225,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 20
+  },
+  {
+    "table": 0,
+    "glyph": 226,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 21
+  },
+  {
+    "table": 0,
+    "glyph": 227,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 22
+  },
+  {
+    "table": 0,
+    "glyph": 228,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 23
+  },
+  {
+    "table": 0,
+    "glyph": 229,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 24
+  },
+  {
+    "table": 0,
+    "glyph": 230,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 25
+  },
+  {
+    "table": 0,
+    "glyph": 231,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 26
+  },
+  {
+    "table": 0,
+    "glyph": 232,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 27
+  },
+  {
+    "table": 0,
+    "glyph": 233,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 28
+  },
+  {
+    "table": 0,
+    "glyph": 234,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 29
+  },
+  {
+    "table": 0,
+    "glyph": 235,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 30
+  },
+  {
+    "table": 0,
+    "glyph": 236,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 31
+  },
+  {
+    "table": 0,
+    "glyph": 237,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 32
+  },
+  {
+    "table": 0,
+    "glyph": 238,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 33
+  },
+  {
+    "table": 0,
+    "glyph": 239,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 34
+  },
+  {
+    "table": 0,
+    "glyph": 240,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 35
+  },
+  {
+    "table": 0,
+    "glyph": 241,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 36
+  },
+  {
+    "table": 0,
+    "glyph": 242,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 37
+  },
+  {
+    "table": 0,
+    "glyph": 243,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 38
+  },
+  {
+    "table": 0,
+    "glyph": 244,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 39
+  },
+  {
+    "table": 0,
+    "glyph": 245,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 40
+  },
+  {
+    "table": 0,
+    "glyph": 246,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 41
+  },
+  {
+    "table": 0,
+    "glyph": 248,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 42
+  },
+  {
+    "table": 0,
+    "glyph": 249,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 43
+  },
+  {
+    "table": 0,
+    "glyph": 250,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 44
+  },
+  {
+    "table": 0,
+    "glyph": 251,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 45
+  },
+  {
+    "table": 0,
+    "glyph": 252,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 46
+  },
+  {
+    "table": 0,
+    "glyph": 253,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 47
+  },
+  {
+    "table": 0,
+    "glyph": 254,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 48
+  },
+  {
+    "table": 0,
+    "glyph": 255,
+    "width": 31,
+    "height": 31,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 49
+  },
+  {
+    "table": 1,
+    "glyph": 65,
+    "width": 43,
+    "height": 29,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 50
+  },
+  {
+    "table": 1,
+    "glyph": 66,
+    "width": 43,
+    "height": 29,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 51
+  },
+  {
+    "table": 1,
+    "glyph": 67,
+    "width": 43,
+    "height": 29,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 52
+  },
+  {
+    "table": 1,
+    "glyph": 68,
+    "width": 43,
+    "height": 29,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 53
+  },
+  {
+    "table": 1,
+    "glyph": 69,
+    "width": 43,
+    "height": 29,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 54
+  },
+  {
+    "table": 1,
+    "glyph": 70,
+    "width": 43,
+    "height": 29,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 55
+  },
+  {
+    "table": 1,
+    "glyph": 71,
+    "width": 43,
+    "height": 29,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 56
+  },
+  {
+    "table": 1,
+    "glyph": 72,
+    "width": 43,
+    "height": 29,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 57
+  },
+  {
+    "table": 1,
+    "glyph": 73,
+    "width": 43,
+    "height": 29,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 58
+  },
+  {
+    "table": 1,
+    "glyph": 74,
+    "width": 43,
+    "height": 29,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 59
+  },
+  {
+    "table": 1,
+    "glyph": 75,
+    "width": 43,
+    "height": 29,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 60
+  },
+  {
+    "table": 1,
+    "glyph": 76,
+    "width": 43,
+    "height": 29,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 61
+  },
+  {
+    "table": 1,
+    "glyph": 77,
+    "width": 43,
+    "height": 29,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 62
+  },
+  {
+    "table": 1,
+    "glyph": 78,
+    "width": 43,
+    "height": 29,
+    "text": true,
+    "sheet": "all-glyphs-3.png",
+    "cell_zero_based": 63
+  },
+  {
+    "table": 1,
+    "glyph": 79,
+    "width": 43,
+    "height": 29,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 0
+  },
+  {
+    "table": 1,
+    "glyph": 80,
+    "width": 43,
+    "height": 29,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 1
+  },
+  {
+    "table": 1,
+    "glyph": 81,
+    "width": 43,
+    "height": 29,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 2
+  },
+  {
+    "table": 1,
+    "glyph": 82,
+    "width": 43,
+    "height": 29,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 3
+  },
+  {
+    "table": 1,
+    "glyph": 83,
+    "width": 43,
+    "height": 29,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 4
+  },
+  {
+    "table": 1,
+    "glyph": 84,
+    "width": 43,
+    "height": 29,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 5
+  },
+  {
+    "table": 1,
+    "glyph": 85,
+    "width": 43,
+    "height": 29,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 6
+  },
+  {
+    "table": 1,
+    "glyph": 86,
+    "width": 43,
+    "height": 29,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 7
+  },
+  {
+    "table": 1,
+    "glyph": 87,
+    "width": 43,
+    "height": 29,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 8
+  },
+  {
+    "table": 1,
+    "glyph": 88,
+    "width": 43,
+    "height": 29,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 9
+  },
+  {
+    "table": 1,
+    "glyph": 89,
+    "width": 43,
+    "height": 29,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 10
+  },
+  {
+    "table": 1,
+    "glyph": 90,
+    "width": 43,
+    "height": 29,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 11
+  },
+  {
+    "table": 2,
+    "glyph": 44,
+    "width": 69,
+    "height": 61,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 12
+  },
+  {
+    "table": 2,
+    "glyph": 45,
+    "width": 69,
+    "height": 61,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 13
+  },
+  {
+    "table": 2,
+    "glyph": 46,
+    "width": 69,
+    "height": 61,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 14
+  },
+  {
+    "table": 2,
+    "glyph": 47,
+    "width": 69,
+    "height": 61,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 15
+  },
+  {
+    "table": 2,
+    "glyph": 48,
+    "width": 69,
+    "height": 61,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 16
+  },
+  {
+    "table": 2,
+    "glyph": 49,
+    "width": 69,
+    "height": 61,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 17
+  },
+  {
+    "table": 2,
+    "glyph": 50,
+    "width": 69,
+    "height": 61,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 18
+  },
+  {
+    "table": 2,
+    "glyph": 51,
+    "width": 69,
+    "height": 61,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 19
+  },
+  {
+    "table": 2,
+    "glyph": 52,
+    "width": 69,
+    "height": 61,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 20
+  },
+  {
+    "table": 2,
+    "glyph": 53,
+    "width": 69,
+    "height": 61,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 21
+  },
+  {
+    "table": 2,
+    "glyph": 54,
+    "width": 69,
+    "height": 61,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 22
+  },
+  {
+    "table": 2,
+    "glyph": 55,
+    "width": 69,
+    "height": 61,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 23
+  },
+  {
+    "table": 2,
+    "glyph": 56,
+    "width": 69,
+    "height": 61,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 24
+  },
+  {
+    "table": 2,
+    "glyph": 57,
+    "width": 69,
+    "height": 61,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 25
+  },
+  {
+    "table": 2,
+    "glyph": 58,
+    "width": 69,
+    "height": 61,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 26
+  },
+  {
+    "table": 2,
+    "glyph": 59,
+    "width": 69,
+    "height": 61,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 27
+  },
+  {
+    "table": 2,
+    "glyph": 60,
+    "width": 69,
+    "height": 61,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 28
+  },
+  {
+    "table": 2,
+    "glyph": 61,
+    "width": 69,
+    "height": 61,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 29
+  },
+  {
+    "table": 2,
+    "glyph": 62,
+    "width": 69,
+    "height": 61,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 30
+  },
+  {
+    "table": 2,
+    "glyph": 63,
+    "width": 69,
+    "height": 61,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 31
+  },
+  {
+    "table": 2,
+    "glyph": 64,
+    "width": 69,
+    "height": 61,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 32
+  },
+  {
+    "table": 2,
+    "glyph": 65,
+    "width": 69,
+    "height": 61,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 33
+  },
+  {
+    "table": 2,
+    "glyph": 66,
+    "width": 69,
+    "height": 61,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 34
+  },
+  {
+    "table": 2,
+    "glyph": 67,
+    "width": 69,
+    "height": 61,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 35
+  },
+  {
+    "table": 2,
+    "glyph": 68,
+    "width": 69,
+    "height": 61,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 36
+  },
+  {
+    "table": 2,
+    "glyph": 69,
+    "width": 69,
+    "height": 61,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 37
+  },
+  {
+    "table": 2,
+    "glyph": 70,
+    "width": 69,
+    "height": 61,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 38
+  },
+  {
+    "table": 2,
+    "glyph": 71,
+    "width": 69,
+    "height": 61,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 39
+  },
+  {
+    "table": 2,
+    "glyph": 72,
+    "width": 69,
+    "height": 61,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 40
+  },
+  {
+    "table": 2,
+    "glyph": 73,
+    "width": 69,
+    "height": 61,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 41
+  },
+  {
+    "table": 2,
+    "glyph": 74,
+    "width": 69,
+    "height": 61,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 42
+  },
+  {
+    "table": 2,
+    "glyph": 75,
+    "width": 69,
+    "height": 61,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 43
+  },
+  {
+    "table": 2,
+    "glyph": 76,
+    "width": 69,
+    "height": 61,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 44
+  },
+  {
+    "table": 2,
+    "glyph": 77,
+    "width": 69,
+    "height": 61,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 45
+  },
+  {
+    "table": 2,
+    "glyph": 78,
+    "width": 69,
+    "height": 61,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 46
+  },
+  {
+    "table": 2,
+    "glyph": 79,
+    "width": 69,
+    "height": 61,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 47
+  },
+  {
+    "table": 2,
+    "glyph": 80,
+    "width": 69,
+    "height": 61,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 48
+  },
+  {
+    "table": 2,
+    "glyph": 81,
+    "width": 69,
+    "height": 61,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 49
+  },
+  {
+    "table": 2,
+    "glyph": 82,
+    "width": 69,
+    "height": 61,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 50
+  },
+  {
+    "table": 2,
+    "glyph": 83,
+    "width": 69,
+    "height": 61,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 51
+  },
+  {
+    "table": 2,
+    "glyph": 84,
+    "width": 69,
+    "height": 61,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 52
+  },
+  {
+    "table": 2,
+    "glyph": 85,
+    "width": 69,
+    "height": 61,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 53
+  },
+  {
+    "table": 2,
+    "glyph": 86,
+    "width": 69,
+    "height": 61,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 54
+  },
+  {
+    "table": 2,
+    "glyph": 87,
+    "width": 69,
+    "height": 61,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 55
+  },
+  {
+    "table": 2,
+    "glyph": 88,
+    "width": 69,
+    "height": 61,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 56
+  },
+  {
+    "table": 2,
+    "glyph": 89,
+    "width": 69,
+    "height": 61,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 57
+  },
+  {
+    "table": 2,
+    "glyph": 90,
+    "width": 69,
+    "height": 61,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 58
+  },
+  {
+    "table": 2,
+    "glyph": 91,
+    "width": 69,
+    "height": 61,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 59
+  },
+  {
+    "table": 2,
+    "glyph": 92,
+    "width": 69,
+    "height": 61,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 60
+  },
+  {
+    "table": 2,
+    "glyph": 93,
+    "width": 69,
+    "height": 61,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 61
+  },
+  {
+    "table": 3,
+    "glyph": 45,
+    "width": 59,
+    "height": 81,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 62
+  },
+  {
+    "table": 3,
+    "glyph": 46,
+    "width": 59,
+    "height": 81,
+    "text": true,
+    "sheet": "all-glyphs-4.png",
+    "cell_zero_based": 63
+  },
+  {
+    "table": 3,
+    "glyph": 47,
+    "width": 59,
+    "height": 81,
+    "text": true,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 0
+  },
+  {
+    "table": 3,
+    "glyph": 48,
+    "width": 59,
+    "height": 81,
+    "text": true,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 1
+  },
+  {
+    "table": 3,
+    "glyph": 49,
+    "width": 59,
+    "height": 81,
+    "text": true,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 2
+  },
+  {
+    "table": 3,
+    "glyph": 50,
+    "width": 59,
+    "height": 81,
+    "text": true,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 3
+  },
+  {
+    "table": 3,
+    "glyph": 51,
+    "width": 59,
+    "height": 81,
+    "text": true,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 4
+  },
+  {
+    "table": 3,
+    "glyph": 52,
+    "width": 59,
+    "height": 81,
+    "text": true,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 5
+  },
+  {
+    "table": 3,
+    "glyph": 53,
+    "width": 59,
+    "height": 81,
+    "text": true,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 6
+  },
+  {
+    "table": 3,
+    "glyph": 54,
+    "width": 59,
+    "height": 81,
+    "text": true,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 7
+  },
+  {
+    "table": 3,
+    "glyph": 55,
+    "width": 59,
+    "height": 81,
+    "text": true,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 8
+  },
+  {
+    "table": 3,
+    "glyph": 56,
+    "width": 59,
+    "height": 81,
+    "text": true,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 9
+  },
+  {
+    "table": 3,
+    "glyph": 57,
+    "width": 59,
+    "height": 81,
+    "text": true,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 10
+  },
+  {
+    "table": 3,
+    "glyph": 58,
+    "width": 59,
+    "height": 81,
+    "text": true,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 11
+  },
+  {
+    "table": 4,
+    "glyph": 33,
+    "width": 22,
+    "height": 31,
+    "text": false,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 12
+  },
+  {
+    "table": 4,
+    "glyph": 34,
+    "width": 22,
+    "height": 31,
+    "text": false,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 13
+  },
+  {
+    "table": 5,
+    "glyph": 33,
+    "width": 110,
+    "height": 133,
+    "text": false,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 14
+  },
+  {
+    "table": 6,
+    "glyph": 33,
+    "width": 42,
+    "height": 28,
+    "text": false,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 15
+  },
+  {
+    "table": 7,
+    "glyph": 33,
+    "width": 22,
+    "height": 31,
+    "text": false,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 16
+  },
+  {
+    "table": 7,
+    "glyph": 34,
+    "width": 22,
+    "height": 31,
+    "text": false,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 17
+  },
+  {
+    "table": 8,
+    "glyph": 33,
+    "width": 36,
+    "height": 25,
+    "text": false,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 18
+  },
+  {
+    "table": 9,
+    "glyph": 33,
+    "width": 46,
+    "height": 25,
+    "text": false,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 19
+  },
+  {
+    "table": 10,
+    "glyph": 33,
+    "width": 51,
+    "height": 78,
+    "text": false,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 20
+  },
+  {
+    "table": 10,
+    "glyph": 34,
+    "width": 51,
+    "height": 78,
+    "text": false,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 21
+  },
+  {
+    "table": 11,
+    "glyph": 33,
+    "width": 46,
+    "height": 25,
+    "text": false,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 22
+  },
+  {
+    "table": 12,
+    "glyph": 33,
+    "width": 64,
+    "height": 50,
+    "text": false,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 23
+  },
+  {
+    "table": 13,
+    "glyph": 33,
+    "width": 64,
+    "height": 64,
+    "text": false,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 24
+  },
+  {
+    "table": 13,
+    "glyph": 34,
+    "width": 64,
+    "height": 64,
+    "text": false,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 25
+  },
+  {
+    "table": 14,
+    "glyph": 33,
+    "width": 34,
+    "height": 36,
+    "text": false,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 26
+  },
+  {
+    "table": 14,
+    "glyph": 34,
+    "width": 34,
+    "height": 36,
+    "text": false,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 27
+  },
+  {
+    "table": 15,
+    "glyph": 33,
+    "width": 51,
+    "height": 71,
+    "text": false,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 28
+  },
+  {
+    "table": 15,
+    "glyph": 34,
+    "width": 51,
+    "height": 71,
+    "text": false,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 29
+  },
+  {
+    "table": 15,
+    "glyph": 35,
+    "width": 51,
+    "height": 71,
+    "text": false,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 30
+  },
+  {
+    "table": 16,
+    "glyph": 33,
+    "width": 115,
+    "height": 84,
+    "text": false,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 31
+  },
+  {
+    "table": 17,
+    "glyph": 33,
+    "width": 57,
+    "height": 57,
+    "text": false,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 32
+  },
+  {
+    "table": 18,
+    "glyph": 33,
+    "width": 72,
+    "height": 65,
+    "text": false,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 33
+  },
+  {
+    "table": 19,
+    "glyph": 33,
+    "width": 39,
+    "height": 113,
+    "text": false,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 34
+  },
+  {
+    "table": 19,
+    "glyph": 34,
+    "width": 39,
+    "height": 113,
+    "text": false,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 35
+  },
+  {
+    "table": 20,
+    "glyph": 33,
+    "width": 124,
+    "height": 114,
+    "text": false,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 36
+  },
+  {
+    "table": 20,
+    "glyph": 34,
+    "width": 124,
+    "height": 114,
+    "text": false,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 37
+  },
+  {
+    "table": 20,
+    "glyph": 35,
+    "width": 124,
+    "height": 114,
+    "text": false,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 38
+  },
+  {
+    "table": 20,
+    "glyph": 36,
+    "width": 124,
+    "height": 114,
+    "text": false,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 39
+  },
+  {
+    "table": 20,
+    "glyph": 37,
+    "width": 124,
+    "height": 114,
+    "text": false,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 40
+  },
+  {
+    "table": 21,
+    "glyph": 33,
+    "width": 20,
+    "height": 20,
+    "text": false,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 41
+  },
+  {
+    "table": 22,
+    "glyph": 33,
+    "width": 27,
+    "height": 27,
+    "text": false,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 42
+  },
+  {
+    "table": 23,
+    "glyph": 33,
+    "width": 86,
+    "height": 93,
+    "text": false,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 43
+  },
+  {
+    "table": 23,
+    "glyph": 34,
+    "width": 86,
+    "height": 93,
+    "text": false,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 44
+  },
+  {
+    "table": 24,
+    "glyph": 33,
+    "width": 68,
+    "height": 68,
+    "text": false,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 45
+  },
+  {
+    "table": 24,
+    "glyph": 34,
+    "width": 68,
+    "height": 68,
+    "text": false,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 46
+  },
+  {
+    "table": 25,
+    "glyph": 33,
+    "width": 36,
+    "height": 114,
+    "text": false,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 47
+  },
+  {
+    "table": 25,
+    "glyph": 34,
+    "width": 36,
+    "height": 114,
+    "text": false,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 48
+  },
+  {
+    "table": 26,
+    "glyph": 33,
+    "width": 30,
+    "height": 30,
+    "text": false,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 49
+  },
+  {
+    "table": 27,
+    "glyph": 33,
+    "width": 36,
+    "height": 36,
+    "text": false,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 50
+  },
+  {
+    "table": 28,
+    "glyph": 33,
+    "width": 37,
+    "height": 27,
+    "text": false,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 51
+  },
+  {
+    "table": 29,
+    "glyph": 33,
+    "width": 140,
+    "height": 140,
+    "text": false,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 52
+  },
+  {
+    "table": 29,
+    "glyph": 34,
+    "width": 140,
+    "height": 140,
+    "text": false,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 53
+  },
+  {
+    "table": 30,
+    "glyph": 33,
+    "width": 92,
+    "height": 102,
+    "text": false,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 54
+  },
+  {
+    "table": 30,
+    "glyph": 34,
+    "width": 92,
+    "height": 102,
+    "text": false,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 55
+  },
+  {
+    "table": 30,
+    "glyph": 35,
+    "width": 92,
+    "height": 102,
+    "text": false,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 56
+  },
+  {
+    "table": 31,
+    "glyph": 33,
+    "width": 60,
+    "height": 53,
+    "text": false,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 57
+  },
+  {
+    "table": 32,
+    "glyph": 33,
+    "width": 25,
+    "height": 25,
+    "text": false,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 58
+  },
+  {
+    "table": 33,
+    "glyph": 33,
+    "width": 54,
+    "height": 54,
+    "text": false,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 59
+  },
+  {
+    "table": 34,
+    "glyph": 33,
+    "width": 58,
+    "height": 62,
+    "text": false,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 60
+  },
+  {
+    "table": 35,
+    "glyph": 33,
+    "width": 80,
+    "height": 80,
+    "text": false,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 61
+  },
+  {
+    "table": 36,
+    "glyph": 33,
+    "width": 50,
+    "height": 110,
+    "text": false,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 62
+  },
+  {
+    "table": 36,
+    "glyph": 34,
+    "width": 50,
+    "height": 110,
+    "text": false,
+    "sheet": "all-glyphs-5.png",
+    "cell_zero_based": 63
+  },
+  {
+    "table": 37,
+    "glyph": 33,
+    "width": 77,
+    "height": 86,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 0
+  },
+  {
+    "table": 37,
+    "glyph": 34,
+    "width": 77,
+    "height": 86,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 1
+  },
+  {
+    "table": 38,
+    "glyph": 33,
+    "width": 36,
+    "height": 114,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 2
+  },
+  {
+    "table": 38,
+    "glyph": 34,
+    "width": 36,
+    "height": 114,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 3
+  },
+  {
+    "table": 39,
+    "glyph": 33,
+    "width": 23,
+    "height": 28,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 4
+  },
+  {
+    "table": 39,
+    "glyph": 34,
+    "width": 23,
+    "height": 28,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 5
+  },
+  {
+    "table": 40,
+    "glyph": 33,
+    "width": 25,
+    "height": 24,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 6
+  },
+  {
+    "table": 40,
+    "glyph": 34,
+    "width": 25,
+    "height": 24,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 7
+  },
+  {
+    "table": 41,
+    "glyph": 33,
+    "width": 35,
+    "height": 47,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 8
+  },
+  {
+    "table": 41,
+    "glyph": 34,
+    "width": 35,
+    "height": 47,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 9
+  },
+  {
+    "table": 41,
+    "glyph": 35,
+    "width": 35,
+    "height": 47,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 10
+  },
+  {
+    "table": 42,
+    "glyph": 33,
+    "width": 54,
+    "height": 54,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 11
+  },
+  {
+    "table": 43,
+    "glyph": 33,
+    "width": 37,
+    "height": 42,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 12
+  },
+  {
+    "table": 44,
+    "glyph": 33,
+    "width": 51,
+    "height": 114,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 13
+  },
+  {
+    "table": 44,
+    "glyph": 34,
+    "width": 51,
+    "height": 114,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 14
+  },
+  {
+    "table": 45,
+    "glyph": 33,
+    "width": 51,
+    "height": 78,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 15
+  },
+  {
+    "table": 45,
+    "glyph": 34,
+    "width": 51,
+    "height": 78,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 16
+  },
+  {
+    "table": 46,
+    "glyph": 33,
+    "width": 64,
+    "height": 109,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 17
+  },
+  {
+    "table": 46,
+    "glyph": 34,
+    "width": 64,
+    "height": 109,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 18
+  },
+  {
+    "table": 47,
+    "glyph": 33,
+    "width": 34,
+    "height": 36,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 19
+  },
+  {
+    "table": 47,
+    "glyph": 34,
+    "width": 34,
+    "height": 36,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 20
+  },
+  {
+    "table": 48,
+    "glyph": 33,
+    "width": 48,
+    "height": 56,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 21
+  },
+  {
+    "table": 48,
+    "glyph": 34,
+    "width": 48,
+    "height": 56,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 22
+  },
+  {
+    "table": 48,
+    "glyph": 35,
+    "width": 48,
+    "height": 56,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 23
+  },
+  {
+    "table": 49,
+    "glyph": 33,
+    "width": 48,
+    "height": 56,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 24
+  },
+  {
+    "table": 49,
+    "glyph": 34,
+    "width": 48,
+    "height": 56,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 25
+  },
+  {
+    "table": 49,
+    "glyph": 35,
+    "width": 48,
+    "height": 56,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 26
+  },
+  {
+    "table": 50,
+    "glyph": 33,
+    "width": 36,
+    "height": 36,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 27
+  },
+  {
+    "table": 51,
+    "glyph": 33,
+    "width": 19,
+    "height": 32,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 28
+  },
+  {
+    "table": 52,
+    "glyph": 33,
+    "width": 39,
+    "height": 113,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 29
+  },
+  {
+    "table": 52,
+    "glyph": 34,
+    "width": 39,
+    "height": 113,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 30
+  },
+  {
+    "table": 53,
+    "glyph": 33,
+    "width": 36,
+    "height": 25,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 31
+  },
+  {
+    "table": 54,
+    "glyph": 33,
+    "width": 78,
+    "height": 86,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 32
+  },
+  {
+    "table": 54,
+    "glyph": 34,
+    "width": 78,
+    "height": 86,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 33
+  },
+  {
+    "table": 55,
+    "glyph": 33,
+    "width": 54,
+    "height": 54,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 34
+  },
+  {
+    "table": 56,
+    "glyph": 33,
+    "width": 62,
+    "height": 78,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 35
+  },
+  {
+    "table": 56,
+    "glyph": 34,
+    "width": 62,
+    "height": 78,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 36
+  },
+  {
+    "table": 56,
+    "glyph": 35,
+    "width": 62,
+    "height": 78,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 37
+  },
+  {
+    "table": 57,
+    "glyph": 33,
+    "width": 20,
+    "height": 20,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 38
+  },
+  {
+    "table": 58,
+    "glyph": 33,
+    "width": 25,
+    "height": 26,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 39
+  },
+  {
+    "table": 59,
+    "glyph": 33,
+    "width": 32,
+    "height": 29,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 40
+  },
+  {
+    "table": 60,
+    "glyph": 33,
+    "width": 112,
+    "height": 108,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 41
+  },
+  {
+    "table": 60,
+    "glyph": 34,
+    "width": 112,
+    "height": 108,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 42
+  },
+  {
+    "table": 61,
+    "glyph": 33,
+    "width": 35,
+    "height": 78,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 43
+  },
+  {
+    "table": 62,
+    "glyph": 33,
+    "width": 35,
+    "height": 78,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 44
+  },
+  {
+    "table": 63,
+    "glyph": 33,
+    "width": 25,
+    "height": 24,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 45
+  },
+  {
+    "table": 63,
+    "glyph": 34,
+    "width": 25,
+    "height": 24,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 46
+  },
+  {
+    "table": 64,
+    "glyph": 33,
+    "width": 32,
+    "height": 29,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 47
+  },
+  {
+    "table": 65,
+    "glyph": 33,
+    "width": 93,
+    "height": 60,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 48
+  },
+  {
+    "table": 65,
+    "glyph": 34,
+    "width": 93,
+    "height": 60,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 49
+  },
+  {
+    "table": 66,
+    "glyph": 33,
+    "width": 27,
+    "height": 38,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 50
+  },
+  {
+    "table": 66,
+    "glyph": 34,
+    "width": 27,
+    "height": 38,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 51
+  },
+  {
+    "table": 66,
+    "glyph": 35,
+    "width": 27,
+    "height": 38,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 52
+  },
+  {
+    "table": 67,
+    "glyph": 33,
+    "width": 47,
+    "height": 45,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 53
+  },
+  {
+    "table": 68,
+    "glyph": 33,
+    "width": 21,
+    "height": 32,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 54
+  },
+  {
+    "table": 69,
+    "glyph": 33,
+    "width": 99,
+    "height": 28,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 55
+  },
+  {
+    "table": 70,
+    "glyph": 33,
+    "width": 55,
+    "height": 97,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 56
+  },
+  {
+    "table": 71,
+    "glyph": 33,
+    "width": 37,
+    "height": 42,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 57
+  },
+  {
+    "table": 72,
+    "glyph": 33,
+    "width": 54,
+    "height": 54,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 58
+  },
+  {
+    "table": 72,
+    "glyph": 34,
+    "width": 54,
+    "height": 54,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 59
+  },
+  {
+    "table": 72,
+    "glyph": 35,
+    "width": 54,
+    "height": 54,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 60
+  },
+  {
+    "table": 73,
+    "glyph": 33,
+    "width": 64,
+    "height": 64,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 61
+  },
+  {
+    "table": 73,
+    "glyph": 34,
+    "width": 64,
+    "height": 64,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 62
+  },
+  {
+    "table": 74,
+    "glyph": 33,
+    "width": 80,
+    "height": 110,
+    "text": false,
+    "sheet": "all-glyphs-6.png",
+    "cell_zero_based": 63
+  },
+  {
+    "table": 74,
+    "glyph": 34,
+    "width": 80,
+    "height": 110,
+    "text": false,
+    "sheet": "all-glyphs-7.png",
+    "cell_zero_based": 0
+  },
+  {
+    "table": 74,
+    "glyph": 35,
+    "width": 80,
+    "height": 110,
+    "text": false,
+    "sheet": "all-glyphs-7.png",
+    "cell_zero_based": 1
+  },
+  {
+    "table": 75,
+    "glyph": 33,
+    "width": 20,
+    "height": 20,
+    "text": false,
+    "sheet": "all-glyphs-7.png",
+    "cell_zero_based": 2
+  },
+  {
+    "table": 76,
+    "glyph": 33,
+    "width": 21,
+    "height": 32,
+    "text": false,
+    "sheet": "all-glyphs-7.png",
+    "cell_zero_based": 3
+  },
+  {
+    "table": 77,
+    "glyph": 33,
+    "width": 35,
+    "height": 78,
+    "text": false,
+    "sheet": "all-glyphs-7.png",
+    "cell_zero_based": 4
+  },
+  {
+    "table": 78,
+    "glyph": 33,
+    "width": 20,
+    "height": 20,
+    "text": false,
+    "sheet": "all-glyphs-7.png",
+    "cell_zero_based": 5
+  },
+  {
+    "table": 79,
+    "glyph": 33,
+    "width": 99,
+    "height": 88,
+    "text": false,
+    "sheet": "all-glyphs-7.png",
+    "cell_zero_based": 6
+  },
+  {
+    "table": 80,
+    "glyph": 33,
+    "width": 92,
+    "height": 88,
+    "text": false,
+    "sheet": "all-glyphs-7.png",
+    "cell_zero_based": 7
+  },
+  {
+    "table": 80,
+    "glyph": 34,
+    "width": 92,
+    "height": 88,
+    "text": false,
+    "sheet": "all-glyphs-7.png",
+    "cell_zero_based": 8
+  },
+  {
+    "table": 81,
+    "glyph": 33,
+    "width": 78,
+    "height": 86,
+    "text": false,
+    "sheet": "all-glyphs-7.png",
+    "cell_zero_based": 9
+  },
+  {
+    "table": 81,
+    "glyph": 34,
+    "width": 78,
+    "height": 86,
+    "text": false,
+    "sheet": "all-glyphs-7.png",
+    "cell_zero_based": 10
+  },
+  {
+    "table": 82,
+    "glyph": 33,
+    "width": 54,
+    "height": 55,
+    "text": false,
+    "sheet": "all-glyphs-7.png",
+    "cell_zero_based": 11
+  },
+  {
+    "table": 83,
+    "glyph": 33,
+    "width": 81,
+    "height": 81,
+    "text": false,
+    "sheet": "all-glyphs-7.png",
+    "cell_zero_based": 12
+  },
+  {
+    "table": 83,
+    "glyph": 34,
+    "width": 81,
+    "height": 81,
+    "text": false,
+    "sheet": "all-glyphs-7.png",
+    "cell_zero_based": 13
+  },
+  {
+    "table": 84,
+    "glyph": 33,
+    "width": 115,
+    "height": 84,
+    "text": false,
+    "sheet": "all-glyphs-7.png",
+    "cell_zero_based": 14
+  },
+  {
+    "table": 85,
+    "glyph": 33,
+    "width": 51,
+    "height": 114,
+    "text": false,
+    "sheet": "all-glyphs-7.png",
+    "cell_zero_based": 15
+  },
+  {
+    "table": 85,
+    "glyph": 34,
+    "width": 51,
+    "height": 114,
+    "text": false,
+    "sheet": "all-glyphs-7.png",
+    "cell_zero_based": 16
+  },
+  {
+    "table": 86,
+    "glyph": 33,
+    "width": 35,
+    "height": 78,
+    "text": false,
+    "sheet": "all-glyphs-7.png",
+    "cell_zero_based": 17
+  },
+  {
+    "table": 87,
+    "glyph": 33,
+    "width": 23,
+    "height": 28,
+    "text": false,
+    "sheet": "all-glyphs-7.png",
+    "cell_zero_based": 18
+  },
+  {
+    "table": 87,
+    "glyph": 34,
+    "width": 23,
+    "height": 28,
+    "text": false,
+    "sheet": "all-glyphs-7.png",
+    "cell_zero_based": 19
+  },
+  {
+    "table": 88,
+    "glyph": 33,
+    "width": 62,
+    "height": 22,
+    "text": false,
+    "sheet": "all-glyphs-7.png",
+    "cell_zero_based": 20
+  },
+  {
+    "table": 89,
+    "glyph": 33,
+    "width": 72,
+    "height": 72,
+    "text": false,
+    "sheet": "all-glyphs-7.png",
+    "cell_zero_based": 21
+  },
+  {
+    "table": 89,
+    "glyph": 34,
+    "width": 72,
+    "height": 72,
+    "text": false,
+    "sheet": "all-glyphs-7.png",
+    "cell_zero_based": 22
+  },
+  {
+    "table": 90,
+    "glyph": 33,
+    "width": 53,
+    "height": 50,
+    "text": false,
+    "sheet": "all-glyphs-7.png",
+    "cell_zero_based": 23
+  },
+  {
+    "table": 90,
+    "glyph": 34,
+    "width": 53,
+    "height": 50,
+    "text": false,
+    "sheet": "all-glyphs-7.png",
+    "cell_zero_based": 24
+  },
+  {
+    "table": 90,
+    "glyph": 35,
+    "width": 53,
+    "height": 50,
+    "text": false,
+    "sheet": "all-glyphs-7.png",
+    "cell_zero_based": 25
+  },
+  {
+    "table": 90,
+    "glyph": 36,
+    "width": 53,
+    "height": 50,
+    "text": false,
+    "sheet": "all-glyphs-7.png",
+    "cell_zero_based": 26
+  },
+  {
+    "table": 90,
+    "glyph": 37,
+    "width": 53,
+    "height": 50,
+    "text": false,
+    "sheet": "all-glyphs-7.png",
+    "cell_zero_based": 27
+  },
+  {
+    "table": 90,
+    "glyph": 38,
+    "width": 53,
+    "height": 50,
+    "text": false,
+    "sheet": "all-glyphs-7.png",
+    "cell_zero_based": 28
+  },
+  {
+    "table": 90,
+    "glyph": 39,
+    "width": 53,
+    "height": 50,
+    "text": false,
+    "sheet": "all-glyphs-7.png",
+    "cell_zero_based": 29
+  },
+  {
+    "table": 90,
+    "glyph": 40,
+    "width": 53,
+    "height": 50,
+    "text": false,
+    "sheet": "all-glyphs-7.png",
+    "cell_zero_based": 30
+  },
+  {
+    "table": 90,
+    "glyph": 41,
+    "width": 53,
+    "height": 50,
+    "text": false,
+    "sheet": "all-glyphs-7.png",
+    "cell_zero_based": 31
+  },
+  {
+    "table": 90,
+    "glyph": 42,
+    "width": 53,
+    "height": 50,
+    "text": false,
+    "sheet": "all-glyphs-7.png",
+    "cell_zero_based": 32
+  },
+  {
+    "table": 91,
+    "glyph": 33,
+    "width": 85,
+    "height": 72,
+    "text": false,
+    "sheet": "all-glyphs-7.png",
+    "cell_zero_based": 33
+  },
+  {
+    "table": 91,
+    "glyph": 34,
+    "width": 85,
+    "height": 72,
+    "text": false,
+    "sheet": "all-glyphs-7.png",
+    "cell_zero_based": 34
+  },
+  {
+    "table": 91,
+    "glyph": 35,
+    "width": 85,
+    "height": 72,
+    "text": false,
+    "sheet": "all-glyphs-7.png",
+    "cell_zero_based": 35
+  },
+  {
+    "table": 91,
+    "glyph": 36,
+    "width": 85,
+    "height": 72,
+    "text": false,
+    "sheet": "all-glyphs-7.png",
+    "cell_zero_based": 36
+  },
+  {
+    "table": 91,
+    "glyph": 37,
+    "width": 85,
+    "height": 72,
+    "text": false,
+    "sheet": "all-glyphs-7.png",
+    "cell_zero_based": 37
+  },
+  {
+    "table": 92,
+    "glyph": 33,
+    "width": 116,
+    "height": 134,
+    "text": false,
+    "sheet": "all-glyphs-7.png",
+    "cell_zero_based": 38
+  }
+]
