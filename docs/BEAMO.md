@@ -60,6 +60,7 @@ The owner confirmed the regional identity of both units. The owner also reports 
 - [Country and market identity](#7-country-language-classification-and-market-identity)
 - [Factory-reset pairing](#9-factory-reset-pairing-observed-sequence)
 - [Bluetooth security and BS2 comparison](#10-bluetooth-security-and-body-scan-2-comparison)
+  - [Embedded WPPS / TLS 1.3 capability (firmware 781)](#101-embedded-wpps--tls-13-capability-firmware-781)
 - [Main processor and hardware security capabilities](#main-processor-and-hardware-security-capabilities)
 - [Firmware updates and measurement records](#12-firmware-updates-and-measurement-records)
 - [Hidden extra menu and T-Rex assets](#hidden-extra-menu-and-t-rex-assets)
@@ -480,6 +481,27 @@ Bonding material alone does not prove that link encryption was active at every p
 | Session configuration | Chunked `0x010D` JSON | Same command/field family |
 | Effective features | Targeted `0x09C3` feature records | Same general record family; device-specific consumers |
 | User menus | Measurement activation and selected-profile checks documented here | Additional structured per-profile screen-list protocol |
+
+### 10.1 Embedded WPPS / TLS 1.3 capability (firmware 781)
+
+Although the analyzed BeamO pairing captures exchanged WPP directly over BLE without a TLS wrapper, static analysis of firmware 781 confirms that BeamO **ships a complete embedded WPPS (WPP Secure / TLS 1.3 over BLE) stack** based on `picotls`, sharing the same general architecture documented for Body Scan 2.
+
+- **Conditional GATT registration (`0x0802a1ec`, `0x0806fe96`)**: At BLE service setup, firmware 781 checks whether a client TLS certificate is provisioned.
+  - When absent, only the direct `WPP v3` RX/TX characteristic is registered.
+  - When present, it registers `WPP v3` (`00000004-0000-5749-5448-494E47530000`), **`WPPS`** (`00000005-0000-5749-5448-494E47530000`), `Bonding` (`00000006-...`), `Semaphore` (`00000007-...`), and `Service Data` (`00000008-...`).
+- **WPPS state machine (`0x0802d758`)**:
+  - **State `0` (init / SNI preamble)**: Skips the 5-byte prefix of the first plaintext write and parses a version-`1` WPP frame for command **`0x09BF`** (`0x08060b84`), containing:
+    - Mode TLV **`0x0961`** (`u8`): accepts **`1`** or **`2`**.
+    - Context string TLV **`0x0207`** (1-byte length-prefixed string, max 63 chars): mode `1` requires an `"account:"` prefix before a base-10 account ID; mode `2` parses the base-10 account ID directly with no prefix.
+    - If the first write is shorter than 6 bytes or fails `0x09BF` validation, firmware 781 does **not** abort—it falls back to a default SNI and continues into `ClientHello`.
+  - **State `1` (TLS 1.3 handshake)**: BeamO acts as the **TLS client** (`[WPPS] Handshake started`, `[WPPS] Unable to send Client Hello`, `[WPPS] Handshake success` / `WPPS_HANDSHAKE_SUCCESS_EVT`), using `CHACHA20_POLY1305` and dynamic Ed25519 client-certificate initialization (`ptls_init_ed25519_client_certificate_dynamic`).
+  - **State `2` (established)**: Decrypts TLS application records and dispatches embedded version-`1` WPP frames. On `close_notify` or a TLS alert/error, it tears down the session (`WPPS_SESSION_CLOSED_EVT`).
+- **Client certificate and key reuse (`0x08075484`, `0x08075424`)**:
+  - Loads the provisioned client DER certificate (2-byte length prefix, up to 512 bytes) and 64-byte Ed25519 keypair (internal storage identifiers omitted).
+  - The TLS 1.3 client `CertificateVerify` callback (`0x08075424`) accepts only signature scheme **`0x0807`** (decimal `2055`, Ed25519).
+  - In firmware 781, `0x09B2` device-proof signing (`0x080473d8` / `0x080472a4`) loads the **same** provisioned Ed25519 keypair and scheme `0x0807`.
+- **Server certificate verification (`0x0802e578`)**: Selects either a redirect CA (when configured) or the built-in origin CA (`[verify_cert] redir CA` / `[verify_cert] origin CA`) to verify the peer's certificate.
+- **Scope caveat**: The presence of WPPS code establishes **firmware capability**, not that the analyzed captures negotiated TLS or that retail units necessarily ship with a provisioned TLS client certificate.
 
 ## 11. Firmware architecture
 
