@@ -58,10 +58,8 @@ The owner confirmed the regional identity of both units. The owner also reports 
 - [Feature-code map and actual precedence](#5-feature-code-map-and-actual-precedence)
 - [Device-wide list versus user authorization](#6-device-wide-list-versus-user-authorization)
 - [Country and market identity](#7-country-language-classification-and-market-identity)
-
 - [Factory-reset pairing](#9-factory-reset-pairing-observed-sequence)
 - [Bluetooth security and BS2 comparison](#10-bluetooth-security-and-body-scan-2-comparison)
-
 - [Main processor and hardware security capabilities](#main-processor-and-hardware-security-capabilities)
 - [Firmware updates and measurement records](#12-firmware-updates-and-measurement-records)
 - [Hidden extra menu and T-Rex assets](#hidden-extra-menu-and-t-rex-assets)
@@ -134,7 +132,7 @@ The application sends command `0x0101`, containing:
 
 An already-associated device can answer with command `0x0128`, TLV `0x0122`, instead of immediately returning its full identity. The application responds with command `0x0128`, including application information, an authentication proof in TLV `0x0123`, and a challenge structure in TLV `0x0122`. Successful continuation returns command `0x0101` with identity TLV `0x0101` and, where applicable, a reciprocal proof.
 
-The companion reference documents the separately verified SHA-1 existing-association proof. That mechanism must not be confused with the `0x09B2` negotiation or the firmware's native server-session authentication.
+The companion reference documents the separately verified SHA-1 existing-association proof (`SHA1(challenge[16] || MAC_ASCII[17] || KL_ASCII[32])`). In firmware 781 (`0x08044660`), the device checks the host proof using the **device's** MAC, while computing the reciprocal device proof using the **host's** MAC from TLV `0x0122`. Before `0x0128` succeeds, the dispatcher (`0x080451ec`) permits only `0x0101`, `0x0128`, and `0x0155` (MTU exchange); other commands return `-5` (`0xFFFFFFFB`). That mechanism must not be confused with the `0x09B2` negotiation or the firmware's native server-session authentication.
 
 The decoded identity includes the name, MAC address, manufacturing ID, bootloader and firmware values. Both regional units use the same initial command/TLV structure and field lengths. Their addresses and authentication material differ, as expected for distinct devices. A two-byte battery/status response also differs; that difference is not established as regional.
 
@@ -145,8 +143,8 @@ The decoded identity includes the name, MAC address, manufacturing ID, bootloade
 | Command / direction | TLV | Observed value size and structure |
 |---|---|---|
 | `0x09B2`, app → device | `0x09C2` | 33 bytes: `20` followed by 32 bytes |
-| `0x09B2`, device → app | `0x09C3` | 70 bytes of negotiation material |
-| `0x09B2`, device → app | `0x09C4` | 65 bytes, including a length-prefixed 64-byte field |
+| `0x09B2`, device → app | `0x09C3` | 70 bytes: length-prefixed host challenge (33B), length-prefixed device randomness (33B), and trailing BE32 `0x00000807` (2055, Ed25519 signature-scheme identifier) |
+| `0x09B2`, device → app | `0x09C4` | 65 bytes total when unfragmented (length-prefixed 64-byte Ed25519 signature); firmware 781 (`0x080472a4`) can split the 64-byte signature across multiple `0x09C4` TLVs if remaining packet space is smaller |
 | `0x09B2`, device → app | `0x0100` | Empty completion marker in the observed response |
 | `0x09C1`, device → app | `0x0961` | One byte, observed as `01` |
 | `0x09C1`, device → app | `0x09D3` | 33 bytes, including 32 opaque bytes |
@@ -173,7 +171,7 @@ The EU setup in initial regional setup exchange contains the following additiona
 | Additional setup and completion | `0x0112`, `0x0113` | 7184–7210 |
 | Disconnect | `0x0110` | 7291/7293 |
 
-Credential installation command `0x0134` contains TLV `0x0135` (37 bytes: account ID and length-prefixed association key/KL) and TLV `0x0136` (33 bytes: length-prefixed advertiser key). Account identity, user identity and device identity are distinct. No credential values are reproduced here.
+Credential installation command `0x0134` contains TLV `0x0135` (37 bytes: account ID and length-prefixed association key/KL) and TLV `0x0136` (33 bytes: length-prefixed advertiser key). In firmware 781 (`0x08020654`), `0x0135` updates an 8-slot association table (copying a 1-byte length plus up to 32 bytes for the secret), while `0x0136` updates a single advertiser-key entry. Account identity, user identity and device identity are distinct. No credential values are reproduced here.
 
 ### 3.4 Session JSON transfer: `0x010D`
 
@@ -385,7 +383,7 @@ Wi-Fi country command `0x0108` uses TLV `0x0108` with an operation byte, status 
 └─────────── operation 0: set
 ```
 
-Language command `0x011A` carries TLV `0x0121`, observed as `02 65 6E` (length 2, `en`).
+Language command `0x011A` carries TLV `0x0121`, observed as `02 65 6E` (length 2, `en`). In firmware 781 (`0x08035068`), matching compares the first two bytes against the supported locale list: `en_EN`, `fr_FR`, `de_DE`, `es_ES`, and `it_IT`.
 
 The EU unit receives Wi-Fi country `US` while its JSON contains `mcr: 0`. These are demonstrably different settings. Neither English language nor a US Wi-Fi country establishes US medical-feature eligibility.
 
@@ -476,8 +474,8 @@ Bonding material alone does not prove that link encryption was active at every p
 |---|---|---|
 | Application transport | Direct WPP over BLE in inspected pairing | WPP within TLS over BLE |
 | Bluetooth bonding | Stored LTK and remote IRK reported at pairing | Not determined by this BeamO comparison |
-| TLS account context and certificate | Not present as a WPP transport requirement in this capture | Account-context preamble and certificate-authenticated TLS |
-| Device proof | `0x09B2`, same field lengths and completion structure | Separate proof, beyond TLS certificate acceptance |
+| TLS account context and certificate | Not used in this capture; however, firmware 781 **does** ship the full WPPS/TLS 1.3 stack (Ed25519, ChaCha20-Poly1305, `0x09BF` `account:` preamble, characteristic `00000005-...`), conditionally registered when a client TLS certificate is provisioned (`0x0802a1ec` / `0x0806fe96`) | Account-context preamble and certificate-authenticated TLS |
+| Device proof | `0x09B2`, same field lengths and completion structure; in firmware 781, `0x09B2` and the TLS 1.3 client `CertificateVerify` callback (`0x08075424`) load the same Ed25519 keypair and use scheme `0x0807` (2055) | Separate proof, beyond TLS certificate acceptance |
 | Association installation | `0x0134`, KL and advertiser key | Same command/field family |
 | Session configuration | Chunked `0x010D` JSON | Same command/field family |
 | Effective features | Targeted `0x09C3` feature records | Same general record family; device-specific consumers |
@@ -513,6 +511,7 @@ type:u16 | value_length:u16 | offset:u32 | length:u32 | crc32:u32 | version:u32
 |---|---|---|---|---|
 | 1 | `0x0BDD80` | 781 | `B0A2B501` | Main application |
 | 4 | `0x008000` | 4 | `0E3F818D` | Bootloader |
+| 12 | `0x01345C` | `18022658` (`0x01130102`) | `0EF63C8B` | Unidentified auxiliary payload |
 | 13 | `0x06AC94` | 0 | `2ABEEC19` | Broadcom/Cypress Wi-Fi firmware |
 | 15 | 7 bytes, plus one padding byte | 0 | `8A766968` | `SCT02` family marker |
 
@@ -551,10 +550,11 @@ The device uses locally held credentials for authentication. The protocol descri
 
 ### Device-proof signing path
 
-The BeamO firmware now supplies evidence beyond the matching packet lengths:
+The BeamO firmware now supplies evidence beyond the matching packet lengths (`0x080473d8` / `0x080472a4`):
 
-2. It assembles the challenge followed by the fresh randomness.
-5. The resulting response is transferred using the previously documented `0x09C3` and `0x09C4` fields, followed by completion.
+1. It reads the host challenge from TLV `0x09C2` and generates 32 bytes of fresh randomness.
+2. It assembles the host challenge followed by the 32-byte device randomness and signs the concatenated buffer with Ed25519 (scheme `0x0807` / decimal `2055`, using the same provisioned key slot referenced by the TLS 1.3 client `CertificateVerify` callback).
+3. It returns TLV `0x09C3` (host challenge, device randomness, and BE32 `0x00000807`), one or more `0x09C4` TLVs carrying the 64-byte signature, and the empty `0x0100` completion marker.
 
 ### Update approval and transient RAM
 
@@ -631,7 +631,7 @@ The [table inventory](images/beamo/glyph-tables.json) summarizes glyph families 
 
 ### Hidden extra menu and T-Rex assets
 
-Firmware 781 contains a hidden **Extra 0** submenu with **Credits** and **T-Rex** entries. Its T-Rex screen displays **Press to play**. The recovered artwork corresponds visually to the Chrome Dino/T-Rex runner family: scrolling ground, cactus obstacles, flying pterodactyls, a running/ducking dinosaur, score digits, a high-score label and restart artwork.
+Firmware 781 contains a hidden **Extra** submenu (localized Settings entry `str[0x60]` at `0x0809175b`) with **Credits**, **T-Rex**, and **Quit** entries (`"Extra 0"` is only the debug log string emitted when **Credits** is selected in `0x08066194`). Its T-Rex screen displays **Press to play**. The recovered artwork corresponds visually to the Chrome Dino/T-Rex runner family: scrolling ground, cactus obstacles, flying pterodactyls, a running/ducking dinosaur, score digits, a high-score label and restart artwork.
 
 This identifies the intended game style, not the provenance of its source code. Embedded community ports exist, but no particular development-kit demo or third-party implementation has been matched to this firmware. The custom menu and input integration do not establish whether a complete game was intended to remain in this release.
 
@@ -671,9 +671,16 @@ The splash-screen handler accumulates three-bit button values using:
 state = (state OR (button_code AND 7)) << 3
 ```
 
-**This is a code-derived sequence, not a verified physical-device activation procedure.** The owner tried it repeatedly on firmware 781 without exposing the menu. No successful timing recipe is established.
+Firmware 781 maps the five button IDs (`0x80`–`0x84`) in its `[HMI] %s %s` table (`0x0801272c`) as `0 = Central`, `1 = Left`, `2 = Right`, `3 = Up`, and `4 = Down`, and dynamically remaps the four directional GPIOs whenever screen orientation changes (`0x08012468`). Shifting **`Up, Up, Down, Down, Left, Right`** (`3, 3, 4, 4, 1, 2`) produces the checked magic value **`0x000DC850`** (`0o3344120`).
 
-Earlier estimates of a fixed 1.8-second entry window are **not verified** and must not be used as instructions. The screen uses a fade counter and a 40-tick timer; orientation events and task scheduling affect progression. Startup also contains a center-button release barrier before normal event forwarding. How these interact on hardware remains unresolved.
+Statically traced requirements in firmware 781:
+
+1. **Wakeup reason (`0x080112fc`)**: Must be **`3` (`POWER ON`)** for `0x0800fef8` to launch the splash screen (`0x08061934`). Other wakeup reasons (such as `HARD RESET` / `4`, `SOFT RESET` / `5`, `GPIO` / `1`, `RTC` / `2`) skip the splash screen.
+2. **Boot mode (`0x08011228`)**: Must **not** be `3`, `4`, `5`, or `6` (`3 < mode - 3U`).
+3. **Splash input window (`0x08061888` / `0x08061784`)**: Enter `Up, Up, Down, Down, Left, Right` **relative to the current screen orientation** before the splash counter progresses from `0x800` to `0x8000` (30 steps of `0x400` on a 40-tick timer). Both `down` (`0x10f`) and `double` (`0x112`) events shift bits into `state`, so rapid double-taps register as extra inputs. Rotation events (`0x1d2` with `param_3` 2 or 5) step the counter back by `0x400` and remap the directions without clearing `state`.
+4. **Confirmation and menu entry**: If `state == 0x000DC850` when the counter hits `0x8000`, the splash flashes RGB565 `0x5359` (`#5269cd`), redraws the logo, and pauses 500 ms. Opening the Settings menu (`0x08065868`) in the same power cycle (via normal UI state `8`, top-level state `4`, or boot mode `-3` from holding `Central` through 7 long-hold reports) then appends the hidden **Extra** item.
+
+**Note:** These requirements are statically derived from firmware 781. Physical-device reproduction on hardware has not yet been confirmed; the owner tried entering the sequence repeatedly without exposing the menu, and startup includes a center-button release barrier before normal event forwarding.
 
 #### Button holds and observed reboot behavior
 
@@ -741,7 +748,7 @@ A whole-package signature scan found no recognizable RIFF/WAV, Ogg, FLAC, ID3-ta
 4. Establish whether a separate Afib permission exists or whether availability follows ECG algorithm selection and other policy inputs.
 5. Determine whether tag 12 affects analysis execution in addition to its observed display behavior.
 6. Repeat firmware analysis against another version before generalizing the accepted-tag list or profile rules.
-7. Verify the hidden-menu entry procedure on hardware, including the actual POWER ON path, button-event delivery and startup timing.
+7. Confirm physical-hardware reproduction of the hidden **Extra** menu entry procedure (the `POWER ON` wakeup gate, `Up, Up, Down, Down, Left, Right` sequence, `0x000DC850` check, and dynamic GPIO remapping are now statically established in firmware 781).
 8. Determine whether another release retains a complete dinosaur-game renderer and establish its sprite colors and layer composition if present.
 9. Identify the remaining instructional composites and the T21 animation's exact user-visible role.
 
