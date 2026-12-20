@@ -4,7 +4,7 @@
 
 See the [Security Design overview and flowcharts](SECURITY_DESIGN.md) for the separation between factory identity, local access, provisioning, firmware approval and boot integrity.
 
-Updated: December 12, 2026
+Updated: December 20, 2026
 
 - [Scope and version coverage](#scope-and-version-coverage)
 - [Architecture and ordered setup](#architecture-and-ordered-setup)
@@ -911,10 +911,10 @@ The supplied selected menu has 11 entries, matching the first profile's record c
 | 7 | 466 | 26 | SpO2 |
 | 8 | 58 | 12 | Pulse Wave Velocity |
 | 9 | 118 | 3 | Heart Rate |
-| 10 | 465 | 25 | Vascular Age |
+| 10 | 465 | 25 | Vascular Age *(firmware `embeddedid=25` dispatches to `icg`/`ICG`)* |
 | 11 | 464 | 23 | Nerve Response |
 
-Body Water, Bone Mass, Weather and Air Quality are not selected in the supplied menu. Their IDs cannot be assigned from this list alone. In particular, the remaining pairs 41/15 and 65/10 in other profiles must not be arbitrarily assigned to those four labels.
+Body Water, Bone Mass, Weather and Air Quality are not selected in the supplied menu. Component 11's embedded-screen dispatch table (detailed under [Display firmware and glyphs](#display-firmware-and-glyphs)) resolves all four IDs plus `41/15` and `65/10`: **`10` = `weather`** (`65/10`), **`14` = `WATER`** (Body Water), **`15` = `BONE`** (`41/15`, Bone Mass), and **`21` = `aqi`** (Air Quality). It also shows `465/25` dispatches to `icg`/`ICG`, whereas **`18`** is the `VA` screen.
 
 Under this alignment, the explicit parent relationship connects Pulse Wave Velocity (screen 58) to Heart Rate (screen 118). This is consistent with a cardiovascular grouping, but the relationship does not by itself establish all display or measurement dependencies.
 
@@ -1380,7 +1380,7 @@ Returned records included session metadata (`0x0116`), numerical measurements (`
 
 The returned session can also contain longer names such as `nhsmmrval`, `edammrval`, `escmmrval` and related timestamps. Those names are absent from the inspected firmware-1831 string/schema mapping; the response alone does not establish that this build consumes them. Likewise, the observed `ecg` field is not mapped by the inspected per-user descriptor list, and its numeric values are not assigned an authorization enum here.
 
-Introductory guidance screens have been observed to stop appearing after repeated use. Their counter, cutoff and persistence record remain unidentified; they are not assigned to the guided-measurement fields above.
+Introductory guidance screens are tracked per user in a versioned per-user measurement-settings record (separate from the guided-measurement fields above). Each user slot stores `tuto_count` (incremented up to a cap of `255`): the first three uses (`tuto_count` `0–2`) select `tuto_state = 3`, and the fourth use onward (`tuto_count > 2`) selects `tuto_state = 2`. A separate `force_tuto_count` field is stored in the same slot; its display trigger remains untraced.
 
 ## Recorded ECG and risk-result fields
 
@@ -1468,11 +1468,11 @@ The actual BIA measurement and body-composition prediction equations, coefficien
 
 The corresponding 1811 scheduler lacks that check. Avoiding an uninitialized clock is a plausible purpose, not a documented product requirement.
 
-Internal calibration command **`0x57`** retains the four-byte request `01 00 0F 00`, while its expected response grows from **28 to 32 bytes**. This is an internal subsystem exchange, not WPP command `0x0057`.
+Internal force-gauge temperature-calibration command **`0x57`** retains the four-byte request `01 00 0F 00`, while its expected response grows from **28 to 32 bytes**. This is an internal subsystem exchange, not WPP command `0x0057`.
 
-Both success and failure diagnostics add `init_std`, alongside standard error, temperature delta and initial sensor temperature. Component 11 adds the corresponding `Init_std` field. Its precise physical unit and numerical acceptance threshold remain unresolved; it is not a new body-temperature reading or a statement about displayed weight precision.
+Both success and failure diagnostics add `init_std`, alongside standard error, temperature delta and initial sensor temperature. Component 11 adds the corresponding `Init_std` field (`Std_error=%lu, Init_std=%lu)`). Its precise physical unit and numerical acceptance threshold remain unresolved; it is not a new body-temperature reading or a statement about displayed weight precision.
 
-1831 checks an additional condition before calibration and after a nominally successful response; the second check can reject the result. It handles transport failure separately and initializes failure-report fields. The exact physical condition represented by the additional check remains unresolved. The persistent calibration-record size in this path remains **24 bytes**.
+1831 checks the handle Hall-sensor state (internal command **`0x3E`**, 100 ms timeout) before calibration and again after a nominally successful response; failing either check aborts or rejects the result with failure code **`-6`**. The check passes only when the command succeeds and returns **`0`**. (By contrast, the measurement-screen-ready check is internal command **`0x4C`**.) It handles transport failure separately and initializes failure-report fields. The persistent calibration-record size in this path remains **24 bytes**.
 
 The standard-error diagnostic changes from signed `%ld` to unsigned `%lu`. That formatting change does not establish different CSV precision.
 
@@ -1597,9 +1597,50 @@ The build banner specifies version **7.45.96_TOB (test)**, build revision `gc019
 
 ### Secondary application: graphics and display assets, revision 1831
 
-The display inventory covers text, numerals, icons, layered composites and gradients.
+The display inventory covers text, numerals, icons, layered composites and gradients. Palettes use RGB565 in the identified drawing paths. Several glyphs combine into a single colored image; table or glyph count is not image count. Wi-Fi, Bluetooth and QR-like symbols are present in the identified collections. Birthday/New Year fireworks are procedurally drawn rather than stored as a single fireworks image. Asset presence does not by itself establish new or enabled medical capabilities.
+
+### Display hardware, controller driver and init sequence (component 11, revision 1831)
+
+Although the internal IPC and shell interfaces retain legacy `oled` naming (commands `0x2B–0x2F`), the driver behavior indicates a **backlit TFT/IPS LCD** rather than a self-emissive OLED panel: contrast control is a no-op stub, and component 11 implements a **separate backlight driver** (commands `0x30–0x32`). No exact panel or controller-IC part number appears in the binary strings.
+
+- **Resolution & pixel format:** **`640 × 172`** pixels, **big-endian RGB565**, streamed directly over **SPI** in 128-pixel (`256`-byte) chunks with no full-screen RAM framebuffer (`220 KiB`).
+- **Display commands:** `0x2A` (`CASET`), `0x2B` (`RASET`), `0x2C` (`RAMWR`) for windowed writes, `0x28` (`DISPOFF`), `0x29` (`DISPON`), and `0x36` (`MADCTL`: `0x00` normal, `0x05` flipped).
+- **Control GPIOs:** D/C (`PC12`), enable/power (`PC2`), and reset (`PC13`, pulsed low 11 ms → high 11 ms → low 21 ms → high 121 ms).
+- **Display & backlight internal commands:** `0x2B` init, `0x2C` on, `0x2D` showtest (`edges`, `block`, `line`, `rect_circle_arc`, `ellipse_arc`), `0x2E` off, `0x2F` release, and `0x30–0x32` backlight init/set/release.
+- **31-command panel init sequence (identical in 1811 and 1831):** unlocks with `0xBB` (`00 00 00 00 00 00 5A A5`), writes configuration/timing/power registers (`0xA0`, `0xA2`, `0xD0`, `0xA3`, `0xC1`, `0xC3–0xC9`, `0xCF`, `0xD5–0xD9`, `0xDD`, `0xDF`) and gamma tables (`0xE0–0xE5`), relocks with `0xBB` (`00×8`), then executes `0x11` (`SLPOUT`, +201 ms), `0x22` (all pixels off), and `0x29` (`DISPON`, +101 ms).
+
+### Embedded screen ID dispatch table (component 11, revision 1831)
+
+Component 11 maps `embeddedid` values `1–26` (`source == 1`) to screen definitions with a firmware screen name and display timeout in milliseconds:
+
+| `embeddedid` | Hex | Firmware screen name | Timeout (ms) | Notes |
+|---:|---|---|---:|---|
+| 1 | `0x01` | `FAT` | 3,000 | Matches `116/1` |
+| 2 | `0x02` | `BMI` | 3,000 | Matches `109/2` |
+| 3 | `0x03` | `HR` | 3,000 | Matches `118/3` |
+| 6 | `0x06` | `weight` | 5,000 | Alternate weight screen (`66/11` routed separately) |
+| 8 | `0x08` | `steps` | 3,000 | Steps |
+| 10 | `0x0A` | `weather` | 3,000 | Matches `65/10`; gates `v2/weather` fetch |
+| 12 | `0x0C` | `PWV` | 3,000 | Matches `58/12` |
+| 14 | `0x0E` | `WATER` | 3,000 | Body Water |
+| 15 | `0x0F` | `BONE` | 3,000 | Matches `41/15` (Bone Mass) |
+| 16 | `0x10` | `MUSCLE` | 3,000 | Matches `54/16` |
+| 18 | `0x12` | `VA` | 3,000 | Vascular Age |
+| 19 | `0x13` | `nhs` / `sudo` | 0 / 3,000 | Dynamic on nerve-health status |
+| 20 | `0x14` | `ecg_inprogress` / `ecg_result` / `HR INC` | 0–4,000 | Matches `253/20` (dynamic state) |
+| 21 | `0x15` | `aqi` | 3,000 | Air Quality; gates `v2/weather` fetch |
+| 22 | `0x16` | `VISCERAL` | 3,000 | Matches `302/22` |
+| 23 | `0x17` | `eda` / `sudo` | 0 / 3,000 | Matches `464/23` (dynamic on nerve-health status) |
+| 25 | `0x19` | `icg` / `ICG` | 0 / 3,000 | Matches `465/25`; dispatches to `cardio_icg`, not `VA` (`18`) |
+| 26 | `0x1A` | `spo2_inprogress` / `spo2_result` / `SPO2 INC` | 0–3,000 | Matches `466/26` (dynamic state) |
+
+IDs `4, 5, 7, 9, 11, 13, 17, 24` log `[warn][SCALE] Screen %u not implemented`. Additional non-menu UI screens present in component 11 include `wbli`, `wresult`, `wcalib`, `zcalib`, `home`, `ko_screen`, `Charging`, `BIRTHDAY`, `NEWYEAR`, `BYE`, `esc`, `longevity`, `start_app`, `updating`, `setup_inprogress`, `setup_ok`, `setup_ng`, `PAIRING`, `info_menu`, `main_menu`, `reset_menu`, `unit_menu`, `unit_ok`, `demo_menu`, `CALIB_MENU`, `DEMO MISSIONS`, `DYNAMIC`, and `LongevityButtons`.
+
+The graphics inventory contains **86** descriptors spanning formats `0–6` (`0`: 1, `1`: 4, `2`: 8, `3`: 27, `4`: 26, `5`: 7, `6`: 13), including assets up to `256×256` and full-height `238×172`. (`T17` is the sole `fmt=0` table.)
 
 ### Glyph contact sheets
+
+The accompanying sheets show **184 identified non-text entries**: 68 reconstructed combined images and 116 standalone glyphs from component 11. Combined images preserve identified palettes; four standalone glyphs use recovered RGB565 foreground colors from direct drawing call sites; the others are explicitly marked monochrome masks, not assertions of white on-device appearance. Regenerated sheets apply `Table 36`'s 3-state battery runtime tint (`0%` orange, `1–99%` blue, `100%` mint), zoom `Table 19` glyph `51`, and mark runtime-tinted overrides, composites and animation/state pairs with colored borders and labels. Table/glyph labels correspond to the extraction inventory. Text/number fonts, empty slots and redundant per-layer masks are excluded. These are identified assets, not proof that every graphic encoding or procedurally drawn screen is included.
 
 [Complete contact sheet](images/body-scan-2/glyphs-complete.png)
 
@@ -1610,6 +1651,68 @@ The display inventory covers text, numerals, icons, layered composites and gradi
 ![Graphics sheet 3 of 4](images/body-scan-2/glyphs-sheet-3.png)
 
 ![Graphics sheet 4 of 4](images/body-scan-2/glyphs-sheet-4.png)
+
+### Runtime tints, composites and animation groups
+
+Re-checking component 11 (`wbs15_1831`) against its glyph renderer and sprite helpers identifies several cases where the original contact sheets lacked runtime color overrides, composite pairing or animation grouping.
+
+Packed rectangle encodings used by the glyph renderer are:
+
+| Format | Bytes/rect | Decoded `(x, y, w, h)` |
+|---:|---:|---|
+| `0` | 2 (`u16` LE) | `(u & 0xF, (u >> 4) & 0xF, ((u >> 8) & 0xF) + 1, (u >> 12) + 1)` |
+| `1` | 2 (`u16` LE) | `(u & 0x3F, (u >> 6) & 0x1F, 1, (u >> 11) + 1)` |
+| `2` | 2 (`u16` LE) | `(u & 0x1F, (u >> 5) & 0x3F, (u >> 11) + 1, 1)` |
+| `3` | 3 | `(b0 & 0x3F, b1 & 0x3F, (b2 & 0x3F) + 1, ((b0 >> 6) \| ((b1 >> 4) & 0x0C) \| ((b2 >> 2) & 0x30)) + 1)` |
+| `4` | 3 | `(b0, b1, 1, b2 + 1)` |
+| `5` | 3 | `(b0, b1, b2 + 1, 1)` |
+| `6` | 4 | `(b0, b1, b2 + 1, b3 + 1)` |
+
+- **`Table 36` (`188×90`, battery pill outline):** stored with ROM placeholder color `0x0000`, so the original sheet 3 rendered it solid black. At runtime, it is tinted **`0xFC40` (`#FF8900`)** at `0%`, **`0x001F` (`#0000FF`)** at `1–99%`, and **`0x07F2` (`#00FF94`)** at `100%`. Regenerated sheet 3 displays all three states as vertical color bands on the pill outline.
+- **Other runtime-tinted sprite overrides:** `T21` battery silhouette and `T34` Wi-Fi-off icon → `0x7BEF` (`#7B7D7B`); `T24` down triangle, `T32` up triangle, and `T64` fast-forward arrows → `0x7CDF` (`#7B99FF`); `T55` question mark → `0x0000` (black); `T56` (`26×28`), `T63` (`60×65`), and `T66` (`60×65`) are stored as `0xFFFF` in ROM and tinted **`0xCD7C` (`#CDAEE6`)** at runtime. For `T63` and `T66`, the tint comes from a category-color lookup (`0, 1, 2, 4` → `0xCD7C` `#CDAEE6`; `3, 5, 6` → `0xE310` `#E66183` for `T18` glyph `66`; `> 6` → `0xFFFF`). A separate helper tints only non-`0x0000` layers (used for `T67`).
+- **Confirmed entries & tiny glyph:** `T14` (`90×86`) and `T15` (`41×39`) gradient Withings heart logos layer glyphs `33–92` using a 60-entry RGB888 gradient (`#B6C2FB` → `#617DDB` → `#8286B6` → `#F77D4D` → `#E74141` → `#CA3939`), matching sheet 1. `T19` glyph tints `34`/`35`/`37` (`0x9D7F`, `0x07F2`, `0xF800`) match sheet 3; `T19` glyph `51` contains a single `1×7`-pixel rectangle at `(0, 235)`, making it invisible when thumbnailed at full `256×256` scale (zoomed in regenerated sheet 3 and the annotated sheet below).
+- **Status-icon composites:** **17** entries pair base shapes (`T70`/`T71`) with overlay glyphs (`T68`/`T69`/`T72`/`T73`/`T74`) and RGB565 tints (`0x7BEF`, `0x0000`, `0x06AF`, `0xC986`, `0xFAA0`, `0x07F2`). All 66 sprite headers `T20–T85` are directly referenced in component 11.
+- **Composite and animation/state groupings:**
+  - `T20` (`112×108` rounded frame) + `T15` (`41×39` heart logo) drawn centered as a composite.
+  - `T18` glyphs `53–64`: 12-frame clockwise rotating spinner.
+  - `T18` glyphs `88–92`: 5-frame rotating sync-arrows animation.
+  - `T80`/`T81` (left foot dim/lit) and `T82`/`T83` (right foot dim/lit): foot-placement indicator pairs.
+  - `T76`/`T77` (left arrow off/on) and `T78`/`T79` (right arrow off/on): button state pairs.
+  - `T57`/`T58` (`208×145`): left/right handle-grip tutorial pair.
+  - `T59`/`T84` (`195×172`) and `T85` (`238×172`): multi-angle handle-pull posture tutorial frames.
+  - **Shared-font geometry pairs in `Table 18` (no color assigned in BS2):** `g83`+`g84` (CPU outline + centered die), `g93`+`g94` (globe + upper-right pin), and `g95`+`g96` (factory + adjacent pillar, meeting along `x=30`), plus matching `23×23` checkbox glyphs `g85`–`g87`. Across revisions `1781`, `1811` and `1831`, component 11 only holds direct references to `Table 18` glyphs `g38` and `g66`, so these pairs are not called by Body Scan 2 UI code.
+- **Cellular icon:** `T18` glyph `109` is an `LTE-M` icon, consistent with the unpopulated cellular footprint (`J1100`/`CELL`) on the mainboard; it does not establish active cellular hardware on this unit.
+
+![Runtime tints, composites and animation groups](images/body-scan-2/runtime-tints-and-animations.png)
+
+### Text/number fonts (`T0–T13`) and localized strings (component 11, revision 1831)
+
+Component 11 stores **14 text/number font tables**:
+
+| Table | Format | Size (`w×h`) | Char range | Slots |
+|---:|---:|---|---|---:|
+| `T0` | `3` | `33×34` | `32..255` | 224 |
+| `T1` | `3` | `37×25` | `65..90` | 26 |
+| `T2` | `3` | `56×46` | `48..90` | 43 |
+| `T3` | `3` | `31×31` | `32..255` | 224 |
+| `T4` | `6` | `69×61` | `44..93` | 50 |
+| `T5` | `6` | `59×81` | `45..58` | 14 |
+| `T6` | `3` | `28×32` | `32..255` | 224 |
+| `T7` | `6` | `50×78` | `42..59` | 18 |
+| `T8` | `3` | `28×32` | `32..255` | 224 |
+| `T9` | `3` | `39×45` | `32..255` | 224 |
+| `T10` | `3` | `34×39` | `32..255` | 224 |
+| `T11` | `3` | `31×35` | `32..255` | 224 |
+| `T12` | `3` | `20×23` | `65..255` | 191 |
+| `T13` | `3` | `24×28` | `32..255` | 224 |
+
+Localized UI text covers **5 languages** (`en_EN`, `fr_FR`, `de_DE`, `es_ES`, `it_IT`) with **127 strings per language** (**635** total).
+
+### Component 11 coprocessor subsystems and revision diff
+
+Beyond the display/graphics stack, component 11 hosts coprocessor-side drivers for Hall sensors (left/right handle-dock sensing), the `LP5817` LED driver, haptics, optical PPG/SpO2 (`MAX86174`), force gauge (`DF880x`), and handle ECG (capture, lead-off detection, streaming, and QRS/noise feature extraction).
+
+Across revisions `1781`, `1811` and `1831`, component 11 is **byte-for-byte identical** in `1781` and `1811` (`408,576` B, internal version **`1170`**). In `1831` (`408,712` B, internal version **`1210`**, `+136` B), all **78** internal inter-MCU (`WUCP`) opcodes and the 31-command display init sequence remain unchanged; the only string changes are the build timestamp and the force-gauge temperature-calibration diagnostic (`Std_error=%ld)` → `Std_error=%lu, Init_std=%lu)`).
 
 The artwork remains the property of its respective rights holder. No firmware binary or credentials are included. Asset presence does not establish feature enablement or medical authorization.
 
@@ -1632,6 +1735,32 @@ A separate `WSFLASH` component-update sequence reports bootloader version **11**
 ### External firmware banks and internal-image validation
 
 CRC-based boot validation and the normal updater's cryptographic approval are separate. No public-key verification was identified in this traced boot-validation path; no successful direct serial custom-image installation has been demonstrated. See the [security overview](SECURITY_DESIGN.md#7-debug-access-and-secure-boot-are-separate-boundaries).
+
+### Weather and air-quality forecast caching (1831)
+
+The scale fetches weather and air quality **directly from the Withings cloud service during normal cloud sync** (not over BLE from the phone), rather than during a weigh-in or via a dedicated morning weather alarm.
+
+- **Sync gate:** scans all 8 user profiles and fetches forecasts if any profile contains embedded screen **`10` (`weather`)** or **`21` (`aqi`)** (`source == 1`), or if an internal feature check passes.
+- **Alarm types (`alarm_manager`):** `WIFI connect`, `WIFI update`, `WIFI polling`, `Bluetooth polling`, `Tare`, `Bluetooth update`, and `Force Temp Calib` (no weather-specific alarm exists; refreshes happen opportunistically on post-measurement sync or scheduled `WIFI polling`).
+- **Request:** HTTPS call to the device's configured web-service host at path `v2/weather` with form body:
+  ```text
+  action=getforecast&sessionid=%s&short=1&enrich=t&airquality=1
+  ```
+  Location is resolved server-side from the authenticated device `sessionid` (no coordinates are transmitted).
+- **Parsed JSON schema:** expects `body.series.w[]` (`ti`: uint32, `te`: float, `ic`: uint8) and `body.series.aq[]` (`ti`: uint32, `aqi`: uint16).
+- **Persistent cache layout (72 bytes, 8 slots):** persisted when slot 0 has a nonzero timestamp, storing `uint32[8]` `time` (Unix timestamps), `int16[8]` `te` (temperature), `int16[8]` `ic` (weather icon code), and `uint8[8]` `aqi` (air quality index).
+
+Inspected state held half-day forecast slots spanning roughly 3.5 days, allowing offline display immediately when stepping onto the scale before the post-measurement sync runs. The main application forwards updates to component 11 via the internal AQI/weather IPC command (`0x49`). Specific forecast timestamps, locations and values are omitted.
+
+### Additional resolved internal behaviors (1831)
+
+The following internal behaviors previously left partial or unresolved are established at a high level; internal record identifiers, memory addresses and secret values are omitted:
+
+- **BLE address randomization:** the device persists a 16-byte BLE Identity Resolving Key (`IRK`), auto-generated via RNG if absent, and uses it to derive Resolvable Private Addresses.
+- **Diagnostic and mode flags:** persistent debug `trace`, `wpp_trace`, and demo-mode states are stored as empty presence flags rather than payload-bearing records.
+- **Cardio AFE mux override:** a separate `uint32` setting overrides cardio/ECG-IPG `afe_mux` configuration (default `1`; not a Bluetooth connection setting).
+- **Calibration and impedance verification:** factory/calibration persistence uses a `factory save` record containing a `uint32` selector and two `68`-byte blocks (internal block layout remains unresolved). Impedance-frequency processing uses 13 frequency entries validated across 8 channels/paths (remaining field semantics unresolved). Per-frequency `zverif` records store impedance-verification values (13 observed, max 15 slots; negative entries log `[CALIB] zverif failed`).
+- **User and storage state:** the user/measurement identifier and attribute table (`[HANDLE_USERS]`) is iterated alongside baby-mode state (complete layout remains unresolved), and a WFTL state byte is read before inspecting the persistent flash region (exact bit semantics remain unresolved).
 
 ## Protocol emulator
 

@@ -229,15 +229,15 @@ Firmware 221 coverage includes:
 
 Firmware and protocol coverage includes:
 
-- TLS-over-BLE transport, device proof, association, configuration delivery and ordered per-user menus.
-- Authenticated local measurement retrieval and interpretation of recorded ECG/risk fields.
-- Challenge-bound firmware approval, firmware architecture, certificate/key roles and shared Wi-Fi components.
-- Revision history for **1781, 1811 and 1831**, including high-level BIA and calibration changes.
-- The separate display firmware, **86 graphics tables**, reconstructed color composites, glyphs and procedural celebration graphics.
+- TLS-over-BLE transport, device proof, association, configuration delivery, ordered per-user menus, and resolved embedded screen IDs (`1–26`, including `weather`, `WATER`, `BONE`, `aqi`, and `icg`/`ICG` vs. `VA`).
+- Authenticated local measurement retrieval, introductory guidance tracking, and interpretation of recorded ECG/risk fields.
+- Challenge-bound firmware approval, firmware architecture, certificate/key roles, shared Wi-Fi components, weather/AQI cloud-sync forecast caching (`v2/weather`), and high-level resolved internal behaviors.
+- Revision history for **1781, 1811 and 1831**, including high-level BIA changes and force-gauge calibration diagnostics/Hall-sensor checking (`0x3E` vs. screen-ready `0x4C`).
+- The separate display firmware (`640 × 172` backlit TFT/IPS LCD over SPI despite legacy `oled` naming), **86 graphics tables**, **14 text/number font tables**, localized UI strings (**5 languages, 635 strings**), runtime tints/composites/animation groups, regenerated glyph contact sheets, coprocessor subsystems, and procedural celebration graphics.
 
 The [Raspberry Pi 4 WPP emulator](tools/BodyScan-2-WPP-Emulator/README.md) reproduces selected discovery, TLS and WPP exchanges for pairing an existing scale identity. It does not take measurements, create additional device identities or replace the physical scale. Stop it with Ctrl-C once pairing succeeds.
 
-[View the complete graphics sheet](docs/images/body-scan-2/glyphs-complete.png) · [View firmware revision history](docs/BODY_SCAN_2.md#firmware-revision-history) · [View firmware architecture](docs/BODY_SCAN_2.md)
+[View the complete graphics sheet](docs/images/body-scan-2/glyphs-complete.png) · [View runtime tints and animations](docs/images/body-scan-2/runtime-tints-and-animations.png) · [View firmware revision history](docs/BODY_SCAN_2.md#firmware-revision-history) · [View firmware architecture](docs/BODY_SCAN_2.md)
 
 ### Body Smart: protocol, provisioning and firmware
 
