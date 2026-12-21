@@ -217,11 +217,11 @@ Firmware 781 coverage includes:
 
 Firmware 221 coverage includes:
 
-- Five component images, their firmware architecture, the Sonix controller image, and shared Wi-Fi/auxiliary payloads.
+- Five component images (`121 → 221` comparison and 2,927-byte SPI flash diff accounted for), bootloader CRC/FUS-SHCI checks, the Sonix 5-stage UART IAP update, shared Wi-Fi, and the resolved **STM32WB55 wireless coprocessor image (`1.19.1.2`)**.
 - Separate device-proof signing and firmware-update approval, including the signature binding to firmware hash, device identity and a fresh challenge.
 - Certificate and public-key roles in authentication and update approval.
 - US/EU BP classification tables and the distinction between firmware ECG/Afib capabilities and profile eligibility.
-- **1,580 nonempty glyphs**, including **171 symbols/image layers**, complete contact sheets, and recovered color composites.
+- **`ST7789V2` `320 × 240` LCD** + PWM backlight, **5 languages / 445 localized UI strings**, **70** shell commands, and **1,580 nonempty glyphs** across 15 verified tables (**171 symbols/image layers**, complete contact sheets, and recovered color composites).
 
 [View the color heart reconstruction](docs/images/bpm-vision/color-composites.png) · [View symbol and status glyphs](docs/images/bpm-vision/icons-1.png) · [View illustration layers](docs/images/bpm-vision/icons-2.png)
 

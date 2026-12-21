@@ -2,7 +2,7 @@
 
 See the [Security Design overview and flowcharts](SECURITY_DESIGN.md) for the separation between factory identity, local access, provisioning, firmware approval and boot integrity.
 
-**Updated:** 2026-12-12
+**Updated:** 2026-12-20
 
 **Scope:** BPM Vision firmware 221: WPP setup, device authentication, configuration, regional classification, update security, component architecture and display graphics; retained package 121 and confirmed serial-shell behavior.
 
@@ -375,9 +375,12 @@ Both packages matched between reads and passed their header and all component CR
 | 1 | `0x098E48` | 121 | `7B21F3F6` |
 | 4 | `0x008000` | 1 | `C51582C9` |
 | 9 | `0x010000` | 0 | `2EE568E9` |
+| 12 | `0x01345C` | `0x01130102` | `0EF63C8B` |
 | 13 | `0x06AC94` | 0 | `2ABEEC19` |
 
-The complete flash reads differed by **2,927 bytes outside both firmware packages**. Both complete images were retained; unchanged packages do not imply that all device storage stayed constant. These observations establish retained firmware revisions and package integrity, not successful restoration or acceptance of an older revision by the normal update path. No firmware files or private flash images are distributed here.
+Between `121` and `221`, component 1 grows from **626,248 to 632,568 bytes** (`+6,320` B; build timestamps May 28 → November 5, 2025). Notable additions include **Italian (`it_IT`) UI localization**, updated English/French/German/Spanish ECG wording, chunked-update start logging, `ecg test <diag>`, `fake2 ... vasistas_type` (renamed from `activity_type`), and `[ADC]` channel-range text (`1-%d`). Components 4, 9, 12 and 13 are **byte-for-byte unchanged**.
+
+The complete flash reads differed by **2,927 bytes outside both firmware packages**, accounted for by writable database state (`7` bytes and `9` bytes in the two ping-pong banks, including reset-context history, connection extras and BPM history/lab state), **64 bytes** in the WFTL persistent region, and **2,847 bytes** in the raw-recording region (both erased `0xFF` in Read 1 and written in Read 2). Both complete images were retained; unchanged packages do not imply that all device storage stayed constant. These observations establish retained firmware revisions and package integrity, not successful restoration or acceptance of an older revision by the normal update path. No firmware files or private flash images are distributed here.
 
 ### Main MCU and bootloader
 
@@ -385,15 +388,15 @@ The reported **`WB55VGY6`** mainboard marking in the [XNAWPM07 internal-photo ex
 
 The Vision firmware's WB register map and wireless-stack/FUS startup evidence agree with the processor family identified in the shared-mainboard photographs. WB55 supplies hardware cryptography, memory protections and FUS customer-key storage with protected AES key loading, but no Cortex-M4 TrustZone. Authenticated serial access and encrypted firmware updates are feasible in principle on the existing MCU; present use of protected key storage and complete boot-chain enforcement remain unverified. [ST FUS documentation](https://wiki.st.com/stm32mcu/wiki/Connectivity:STM32WB_FUS). See the [hardening addendum](SECURITY_DESIGN.md#existing-hardware-and-firmware-update-feasibility).
 
-Main-image mapping:
+The type-4 bootloader (version 1, December 20, 2024 build timestamp) performs external-table and component CRC-32 checks (`[FWBLK]`), compares internal flash against both banks, and handles STM32WB55 wireless-coprocessor updates (`[WCO]`) via ST **FUS/SHCI** with FUS version checks. As on Body Scan 2 and BeamO, no public-key signature verification was identified in the traced boot-validation path.
 
 ### Sonix controller
 
-The type-9 payload is not a second main Cortex-M bootloader. Its internal executable mapping and complete responsibility split remain unresolved. Blood-pressure controller commands and factory/calibration operations are present, but this document does not attribute every medical algorithm to a particular processor.
+The type-9 payload is not a second main Cortex-M bootloader; its header is non-Cortex-M (carrying `DFRM:01000` / `CRCFRM:07311b` markers). The main application updates it over UART through a **5-stage in-application programming (IAP) sequence**: IAP entry (38,400 / 115,200 bps, `GOIAP`) → key check → handshake → ROM update (`IAP 7`) → exit, followed by a post-update boot wait. Its internal instruction-set mapping and complete responsibility split remain unresolved. Blood-pressure controller commands and factory/calibration operations are present, but this document does not attribute every medical algorithm to a particular processor.
 
 ### Shared auxiliary and Wi-Fi images
 
-Types **12 and 13 are byte-for-byte identical to the corresponding components in BeamO firmware 781**. Type 12 has no established decoded structure or target; shared bytes alone do not establish that it is BLE firmware, audio or graphics.
+Types **12 and 13 are byte-for-byte identical to the corresponding components in BeamO firmware 781**. Type 12 (`0x01130102`, `78,940` B, CRC `0x0EF63C8B`) ends with little-endian FUS footer magic **`0xD3A12C5E`**, identifying it as STMicroelectronics' encrypted **STM32WB55 wireless coprocessor firmware (`1.19.1.2`)**, installed by the bootloader via FUS/SHCI rather than executed as a plain Cortex-M image.
 
 Type 13 identifies a Broadcom `43430a1` SDIO Wi-Fi build, `7.45.96_TOB (test)`. This is a component's internal build string, not a statement that the complete BPM Vision release is a test release. Its independent image/address space must not be interpreted with the main MCU mapping.
 
@@ -460,6 +463,12 @@ ECG diagnostics describe a **500 Hz** input recording path. This confirms that E
 Cuff connection, placement, air-leakage results, factory calibration and pressure-controller messages are also present. Actual proprietary measurement equations and confidential calibration material are not published.
 
 ## 15. Graphics, colors and composites
+
+### Display hardware, localized strings and shell inventory (revision 221)
+
+Although legacy shell commands retain `oled` naming, BPM Vision 221 drives an **`ST7789V2`** TFT/IPS LCD (`st7789v2 init/deinit/fill`) at **`320 × 240`** with a separate PWM **`backlight`** (`0–100%`). Panel initialization writes `GCTRL` (`0xB7 0x46`), `FRCTRL2` (`0xC6 0x0F`), `VDVSET` (`0xC4 0x20`), `VRHS` (`0xC3 0x0F`), `MADCTL` (`0x36 0xA0`), `VCOMS` (`0xBB 0x1B`), 14-byte negative/positive gamma tables (`0xE1`/`0xE0`), `0xD6 0xA1`, `PWCTRL1` (`0xD0 0xA4 0xA1`), `LCMCTRL` (`0xC0 0x2C`), `PORCTRL` (`0xB2 0x0C 0x0C 0x00 0x33 0x33`), `INVON` (`0x21`), `DISPON` (`0x29`), and `COLMOD` (`0x3A 0x55`, RGB565). All **15** RRE graphics tables (`1,580` nonempty glyphs) verified with **`0` out-of-bounds** rectangles.
+
+Localized UI text covers **5 languages** (`en_EN`, `fr_FR`, `de_DE`, `es_ES`, `it_IT`) with **89 strings per language** (**445** total; see the [localized strings table](BPM_VISION_LOCALIZED_STRINGS.md)). The serial shell registers **70** commands, naming peripherals and subsystems including `st7789v2`, `backlight`, `oled`, `bq25170` (charger), `sonix` (daughterboard MCU), `bpm`, `ecg`, `rre_font`, `screen_test`, `timelimit`, `trace`, `wpp_trace`, `dblib`, `spiflash`, `wftl`, `sfs`, `uslib`, `wslib`, `vasistas`, `wlog`, and `wpm`.
 
 ### Catalog and rendering
 
@@ -536,9 +545,9 @@ The firmware contains factory-test/calibration handling, ECG diagnostics, a seri
 
 ### Console startup and runtime limit, revision 221
 
-No BeamO-style T-Rex asset group, hidden game menu or confirmed game entry path has been established in this firmware. No embedded audio bank or confirmed playback/codec path has been identified in this pass. These are bounded findings, not proof that all possible hidden features or sounds are absent. In particular, opaque type 12 remains unassigned.
+No BeamO-style T-Rex asset group, hidden game menu or confirmed game entry path has been established in this firmware. No embedded audio bank or confirmed playback/codec path has been identified in this pass. These are bounded findings, not proof that all possible hidden features or sounds are absent. (Component 12 is now resolved as the STM32WB55 encrypted wireless-coprocessor image `1.19.1.2`.)
 
-Remaining questions include the Sonix image's internal mapping and exact processor/measurement responsibility split; the opaque auxiliary payload; complete screen transitions and dynamic color assignments; and service-side retail/eligibility policy. No conclusion about a hardware region should be drawn from a shared firmware image alone.
+Remaining questions include the Sonix image's internal instruction-set mapping and exact processor/measurement responsibility split; complete screen transitions and dynamic color assignments; and service-side retail/eligibility policy. No conclusion about a hardware region should be drawn from a shared firmware image alone.
 
 ## 17. Evidence summary
 
