@@ -1706,7 +1706,7 @@ Component 11 stores **14 text/number font tables**:
 | `T12` | `3` | `20×23` | `65..255` | 191 |
 | `T13` | `3` | `24×28` | `32..255` | 224 |
 
-Localized UI text covers **5 languages** (`en_EN`, `fr_FR`, `de_DE`, `es_ES`, `it_IT`) with **127 strings per language** (**635** total).
+Localized UI text covers **5 languages** (`en_EN`, `fr_FR`, `de_DE`, `es_ES`, `it_IT`) with **127 strings per language** (**635** total; see the [localized strings table](BODY_SCAN_2_LOCALIZED_STRINGS.md)).
 
 ### Component 11 coprocessor subsystems and revision diff
 

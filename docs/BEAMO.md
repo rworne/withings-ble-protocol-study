@@ -384,7 +384,7 @@ Wi-Fi country command `0x0108` uses TLV `0x0108` with an operation byte, status 
 └─────────── operation 0: set
 ```
 
-Language command `0x011A` carries TLV `0x0121`, observed as `02 65 6E` (length 2, `en`). In firmware 781 (`0x08035068`), matching compares the first two bytes against the supported locale list: `en_EN`, `fr_FR`, `de_DE`, `es_ES`, and `it_IT`.
+Language command `0x011A` carries TLV `0x0121`, observed as `02 65 6E` (length 2, `en`). In firmware 781 (`0x08035068`), matching compares the first two bytes against the supported locale list: `en_EN`, `fr_FR`, `de_DE`, `es_ES`, and `it_IT` (**110 strings per language**, **550** total; see the [localized strings table](BEAMO_LOCALIZED_STRINGS.md)).
 
 The EU unit receives Wi-Fi country `US` while its JSON contains `mcr: 0`. These are demonstrably different settings. Neither English language nor a US Wi-Fi country establishes US medical-feature eligibility.
 
