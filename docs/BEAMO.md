@@ -695,7 +695,7 @@ The splash-screen handler accumulates three-bit button values using:
 state = (state OR (button_code AND 7)) << 3
 ```
 
-Firmware 781 maps the five button IDs (`0x80`–`0x84`) in its `[HMI] %s %s` table (`0x0801272c`) as `0 = Central`, `1 = Left`, `2 = Right`, `3 = Up`, and `4 = Down`, and dynamically remaps the four directional GPIOs whenever screen orientation changes (`0x08012468`). Shifting **`Up, Up, Down, Down, Left, Right`** (`3, 3, 4, 4, 1, 2`) produces the checked magic value **`0x000DC850`** (`0o3344120`).
+Firmware 781 maps the five button IDs (`0x80`–`0x84`) in its `[HMI] %s %s` table (`0x0801272c`) as `0 = Central`, `1 = Left`, `2 = Right`, `3 = Up`, and `4 = Down`, and dynamically remaps the four directional GPIOs whenever screen orientation changes (`0x08012468`). Shifting **`Up, Up, Down, Down, Left, Right`** (`3, 3, 4, 4, 1, 2`) produces the checked magic value **`0x000DC850`** (`0o3344120`, decimal `903248`). In Settings, the gate compares that volatile state against `0x000DC850` and increments the menu item count by `+1` on a match, exposing the fifth entry **Extra**, which opens the submenu containing **Credits**, **T-Rex**, and **Quit**.
 
 Statically traced requirements in firmware 781:
 
@@ -704,7 +704,9 @@ Statically traced requirements in firmware 781:
 3. **Splash input window (`0x08061888` / `0x08061784`)**: Enter `Up, Up, Down, Down, Left, Right` **relative to the current screen orientation** before the splash counter progresses from `0x800` to `0x8000` (30 steps of `0x400` on a 40-tick timer). Both `down` (`0x10f`) and `double` (`0x112`) events shift bits into `state`, so rapid double-taps register as extra inputs. Rotation events (`0x1d2` with `param_3` 2 or 5) step the counter back by `0x400` and remap the directions without clearing `state`.
 4. **Confirmation and menu entry**: If `state == 0x000DC850` when the counter hits `0x8000`, the splash flashes RGB565 `0x5359` (`#5269cd`), redraws the logo, and pauses 500 ms. Opening the Settings menu (`0x08065868`) in the same power cycle (via normal UI state `8`, top-level state `4`, or boot mode `-3` from holding `Central` through 7 long-hold reports) then appends the hidden **Extra** item.
 
-**Note:** These requirements are statically derived from firmware 781. Physical-device reproduction on hardware has not yet been confirmed; the owner tried entering the sequence repeatedly without exposing the menu, and startup includes a center-button release barrier before normal event forwarding.
+**The physical button sequence above is code-derived, not a verified button-only activation procedure.** The owner tried it repeatedly on firmware 781 without exposing the menu, and startup includes a center-button release barrier before normal event forwarding.
+
+Because the Settings gate checks only a **volatile RAM flag** initialized to zero when the splash screen starts, setting that state via the local debug interface (serial command and memory address omitted) and exiting the shell returns BeamO to normal operation so **Settings** → **Extra** → **T-Rex** can be opened directly. This unlock is **non-persistent** and clears on reboot or whenever the splash screen re-initializes.
 
 #### Button holds and observed reboot behavior
 
@@ -720,11 +722,23 @@ Statically traced requirements in firmware 781:
 
 The nominal three-/seven-second interpretations depend on the tick timebase and startup scheduling; they are not universal button actions on every screen. The owner's approximately 15-second reboot observation supersedes any implication that the shorter software thresholds exhaust all hold behavior. No full-power-off button combination has been verified.
 
+#### On-device photos
+
+The photos below show the unlocked menus and intro screen on hardware (connected via a USB-C breakout board):
+
+![BeamO Settings menu showing the unlocked Extra entry](images/beamo/beamo_extra_menu.jpg)
+
+Settings menu displaying **Information**, **Update**, **Quit**, and the unlocked **Extra** entry highlighted.
+
+![BeamO Extra submenu showing Credits, T-Rex, and Quit](images/beamo/beamo_game_menu.jpg)
+
+**Extra** submenu displaying **Credits**, **T-Rex** (highlighted), and **Quit**.
+
+![BeamO T-Rex intro screen displaying Press to play](images/beamo/beamo_press_to_play.jpg)
+
+T-Rex intro screen in landscape orientation displaying **Press to play** (black text over the light-blue RGB565 `0xDEF6` background).
+
 #### Illustrative screen reconstructions
-
-![Extra menu and intro reconstruction](images/beamo/extra-menu-intro-reconstruction.png)
-
-Menu labels and intro text/font/background are recovered; menu geometry and exact text placement in this illustration are approximate.
 
 ![Illustrative game reconstruction](images/beamo/illustrative-gameplay.gif)
 
