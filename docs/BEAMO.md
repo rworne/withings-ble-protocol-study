@@ -560,6 +560,8 @@ Between these packages, the application grows from **742,488 to 777,600 bytes**.
 
 The complete reads differed by 62 bytes in writable database banks, while both firmware packages remained identical. A nonmatching whole-flash snapshot must therefore be distinguished from a nonmatching firmware package. Matching CRCs and retained older packages do not demonstrate installation approval, rollback acceptance or successful restoration.
 
+**Bootloader (component 4, v4):** performs external-table and component CRC-32 checks (`[FWBLK]`), compares internal flash against both banks, and handles STM32WB55 wireless-coprocessor updates (`[WCO]`) via ST **FUS/SHCI** with FUS version checks. As on Body Scan 2 and BPM Vision, no public-key signature verification was identified in the traced boot-validation path. No DFU mode or unguarded alternate WPP firmware-transfer path was identified; see [alternate offline update paths and direct flash-manipulation risk](SECURITY_DESIGN.md#alternate-offline-update-paths-and-direct-flash-manipulation-risk).
+
 ### Shared Wi-Fi payload
 
 Type 13 is **byte-for-byte identical** to the corresponding component in the inspected BS2 firmware 1831. The BS2 reference identifies that payload as Broadcom/Cypress **43430a1-family Wi-Fi firmware**, with an SDIO interface, version `7.45.96_TOB (test)`, build `gc019aadd`, and FWID `01-cb831533`.

@@ -207,7 +207,25 @@ flowchart TD
 
 If one external bank fails validation, the selection logic can use the other valid bank. This is conditional redundancy, **not a guarantee against bricking**: the bootloader, a usable remaining image and the required storage operations must still function. The diagram does not establish that all failures automatically recover or that every reset takes the restore path.
 
-Serial-shell flash-write commands exist, but a successful custom-image installation through them has not been demonstrated. Direct physical/debug modification is outside the guarded update workflow and must not be described as inheriting its checks or recovery guarantees. No step-by-step modification procedure is provided here.
+### Alternate offline update paths and direct flash-manipulation risk
+
+Inspection of the examined firmware and serial debug shells found **no DFU mode** and **no alternate unguarded WPP firmware-transfer command** capable of bypassing the normal challenge-bound approval flow.
+
+In theory, the only identified offline alternative would be using raw flash controls exposed by the serial debug shell to modify stored firmware directly. At a high level—without addresses, offsets, commands, or implementation details—that would require:
+
+1. Modifying stored firmware so the update/integrity check accepts an image without a valid vendor signature, or replacing the stored firmware payload directly.
+2. Recomputing and updating the matching checksum/integrity metadata expected by the bootloader so the altered image passes boot-time consistency checks.
+3. Rebooting so the device executes or restores the modified image.
+
+This approach has **not** been demonstrated or validated, and it is **strongly discouraged** for several reasons:
+
+- **High risk of bricking:** Interrupting a write, losing power, or leaving the bootloader or its checksum metadata inconsistent can render the device permanently unbootable with no guaranteed recovery path.
+- **No guarded-update safety:** Direct flash edits bypass the atomic staging, validation, redundancy, and rollback handling of the normal update pipeline.
+- **Risk of destroying irreplaceable device data:** Accidental erases or mis-aligned writes can wipe factory-provisioned device identity, certificates, keys, or calibration data that cannot be recreated from a firmware package.
+- **Broken integrity and safety guarantees:** On health and measurement devices, bypassing vendor integrity checks undermines trust in measurement accuracy, coprocessor compatibility (e.g., radio/controller firmware pairing), and security boundaries.
+- **Fragile across updates:** Any subsequent vendor update can overwrite modifications, leave components mismatched, or fail unexpectedly.
+
+No step-by-step procedure, addresses, offsets, or commands for modifying flash contents are provided in this repository.
 
 The application update-approval mechanism must not be relabeled as proof of an immutable hardware root of trust or cryptographic verification of every image at every boot stage. Hardware debug protections, key isolation, complete secure-boot coverage and every alternate programming path remain incompletely characterized.
 

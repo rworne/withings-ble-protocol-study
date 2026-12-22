@@ -1734,7 +1734,7 @@ A separate `WSFLASH` component-update sequence reports bootloader version **11**
 
 ### External firmware banks and internal-image validation
 
-CRC-based boot validation and the normal updater's cryptographic approval are separate. No public-key verification was identified in this traced boot-validation path; no successful direct serial custom-image installation has been demonstrated. See the [security overview](SECURITY_DESIGN.md#7-debug-access-and-secure-boot-are-separate-boundaries).
+CRC-based boot validation and the normal updater's cryptographic approval are separate. No public-key verification was identified in this traced boot-validation path, and no DFU mode or unguarded alternate WPP firmware-transfer path was identified. See [alternate offline update paths and direct flash-manipulation risk](SECURITY_DESIGN.md#alternate-offline-update-paths-and-direct-flash-manipulation-risk) in the security overview.
 
 ### Weather and air-quality forecast caching (1831)
 
