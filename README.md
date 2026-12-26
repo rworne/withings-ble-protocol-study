@@ -129,7 +129,7 @@ The detailed binary structures are documented in `docs/COMMAND_REFERENCE.md`.
 
 ### BPM Connect reference
 
-[BPM Connect firmware 1501](docs/BPM_CONNECT.md) covers the completed BLE setup sequence, failed existing-association exchanges, session configuration, blood-pressure classification tables and firmware architecture. Independent verification confirms its older firmware package is Ed25519-signed; the newer challenge-bound update flow is not assumed.
+[BPM Connect firmware 1501](docs/BPM_CONNECT.md) covers the completed BLE setup sequence, failed existing-association exchanges, session configuration, clarified WPP commands (`0x0131` feature/mask query returning `−3` on 1501, `0x014A` `measureInterval` get, `0x014B`/`0x014C` triple-measurement intervals `30`/`60`/`90`/`120`), blood-pressure classification tables and firmware architecture. Independent verification confirms its older firmware package is Ed25519-signed; the newer challenge-bound update flow is not assumed.
 
 ### Measurement Retrieval
 
@@ -176,10 +176,10 @@ A recording can be associated with its parent measurement session using identifi
 | Device | Consolidated reference | Firmware covered |
 |---|---|---|
 | Body Scan 2 | [Protocol, provisioning, menus and firmware](docs/BODY_SCAN_2.md) | Revision-specific findings identified in the reference |
-| BeamO | [Protocol, provisioning and firmware](docs/BEAMO.md) | 781; package and recording-duration comparison with 691 |
+| BeamO | [Protocol, provisioning and firmware](docs/BEAMO.md) | 691, 771 and 781; package and recording-duration comparison |
 | BPM Vision | [Protocol, provisioning and firmware](docs/BPM_VISION.md) | 221; retained package 121 |
 | BPM Connect | [Protocol, provisioning and firmware](docs/BPM_CONNECT.md) | 1501 |
-| Sleep (WSM02) | [Protocol, configuration and firmware](docs/SLEEP.md) | 6201 |
+| Sleep (WSM02) | [Protocol, configuration and firmware](docs/SLEEP.md) | 6201 (firmware); 6251 (live pairing trace) |
 | Body Smart | [Protocol, provisioning and firmware](docs/BODY_SMART.md) | 1311 |
 
 Each reference groups the device’s setup, configuration and firmware findings in one place. Graphics catalogs distinguish glyph masks from confirmed color rendering; firmware capabilities do not establish availability on every retail unit or user profile.
@@ -194,22 +194,22 @@ It also identifies unresolved questions and areas where further research is need
 
 **[WPP Command & TLV Reference](docs/COMMAND_REFERENCE.md)**
 
-A quick-reference guide to commands, data structures, authentication, provisioning, and measurement transfers.
+A quick-reference guide to commands, data structures, authentication, provisioning, and measurement transfers — including resolved `0x09D5` feature-tag timestamps/status fields, `0x0131`, `0x014A`, and `0x0106` Wi-Fi connect-result status codes.
 
 ### BeamO: protocol, provisioning and firmware
 
-[BeamO protocol, provisioning and firmware](docs/BEAMO.md) documents the complete captured setup and refresh flows, regional feature lists, per-profile activation, feature-name mappings and firmware-781 precedence rules. It distinguishes Guest settings from inherited defaults and separates ECG Requires Review from user ECG activation.
+[BeamO protocol, provisioning and firmware](docs/BEAMO.md) documents the complete captured setup and refresh flows, regional feature lists, per-profile activation, feature-name mappings and firmware **`691`, `771`, and `781`** comparisons. It distinguishes Guest settings from inherited defaults, separates ECG Requires Review (`tag 12` metadata + display gate) from user ECG activation, notes no separate Afib tag exists, identifies tags `133`/`134` as partner cloud AI (`StethoMe AI 3.3.0.1` / `eMurmur Heart AI 2.2.1.1`), and confirms tag `49` (Eyes-Closed Mode) is a scale-display feature.
 
-Firmware 781 coverage includes:
+Firmware 691/771/781 coverage includes:
 
-- firmware architecture, certificate/key roles, device proof and signed update approval.
+- firmware architecture, certificate/key roles, device proof, signed update approval, and the shared 8-tag allow-list across all three builds.
 - Regional and per-user provisioning, including the distinction between review requirements and ECG activation.
-- Glyph tables, recovered color heart composites, symbol colors and animation/composite groupings.
-- The hidden Extra menu, credits/T-Rex assets and renderer findings, with illustrative reconstructions clearly distinguished from confirmed on-device behavior.
+- Glyph tables, recovered color heart composites, symbol colors, `T21` thermometer-screen animation, and mapped `T19` screen references.
+- The hidden Extra menu, credits/T-Rex intro-only `T20` stub across `691`/`771`/`781`, and on-device photos (`beamo_extra_menu.jpg`, `beamo_game_menu.jpg`, `beamo_press_to_play.jpg`).
 - Audio support and its remaining uncertainties.
 - A confirmed increase in the normal stethoscope recording target from **15 seconds in 691 to 20 seconds in 781**, with additional recording-quality diagnostics.
 
-[View recovered color composites](docs/images/beamo/color-composites.png) · [View colored symbols](docs/images/beamo/color-symbols.png) · [View menu/intro reconstruction](docs/images/beamo/extra-menu-intro-reconstruction.png)
+[View recovered color composites](docs/images/beamo/color-composites.png) · [View colored symbols](docs/images/beamo/color-symbols.png) · [View Extra menu photo](docs/images/beamo/beamo_extra_menu.jpg) · [View localized UI strings (550)](docs/BEAMO_LOCALIZED_STRINGS.md)
 
 ### BPM Vision: protocol, provisioning and firmware
 
@@ -220,7 +220,7 @@ Firmware 221 coverage includes:
 - Five component images (`121 → 221` comparison and 2,927-byte SPI flash diff accounted for), bootloader CRC/FUS-SHCI checks, the Sonix 5-stage UART IAP update, shared Wi-Fi, and the resolved **STM32WB55 wireless coprocessor image (`1.19.1.2`)**.
 - Separate device-proof signing and firmware-update approval, including the signature binding to firmware hash, device identity and a fresh challenge.
 - Certificate and public-key roles in authentication and update approval.
-- US/EU BP classification tables and the distinction between firmware ECG/Afib capabilities and profile eligibility.
+- US/EU BP classification tables, shared `WPM08`/`WPM07` EU ECG e-label versions and UDIs, `mit` (`30`/`60`/`90`/`120`) triple-measurement interval clarification, and the distinction between firmware ECG/Afib capabilities and profile eligibility.
 - **`ST7789V2` `320 × 240` LCD** + PWM backlight, **5 languages / 445 localized UI strings**, **70** shell commands, and **1,580 nonempty glyphs** across 15 verified tables (**171 symbols/image layers**, complete contact sheets, and recovered color composites).
 
 [View the color heart reconstruction](docs/images/bpm-vision/color-composites.png) · [View symbol and status glyphs](docs/images/bpm-vision/icons-1.png) · [View illustration layers](docs/images/bpm-vision/icons-2.png)
@@ -255,7 +255,7 @@ Coverage includes:
 
 ### Sleep: protocol, configuration and firmware
 
-A complete Sleep BLE provisioning trace remains pending; firmware-supported paths are distinguished from verified live exchanges.
+A live pairing and initial setup trace is confirmed on **firmware `6251`** (plaintext WPP over SMP legacy Just Works link-layer-encrypted GATT on handle `0x000C` / CCCD `0x000D`, no `WPPS`/TLS 1.3, `0x0131` → `−3`, and a `542`-byte `0x010D` session JSON confirming `mm`/`ps`/`apnea`/`highfreqsync`/`livezcr`). [View Sleep details](docs/SLEEP.md).
 
 **Example: Anonymized Sleep intervals**
 
@@ -362,6 +362,8 @@ This project benefited from the publicly available research and source code of t
 That work provided valuable reference material during the investigation. The findings presented here were further developed and validated through independent BLE packet captures, protocol analysis, and experiments with actual Withings devices.
 
 Thanks to the withings-local contributors for sharing their work with the community.
+
+This project also acknowledges the **YourOwnWeigh** project, in particular for its firmware work, which provided valuable reference material for this study.
 
 ## License
 

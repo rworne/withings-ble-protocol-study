@@ -59,12 +59,12 @@ This sequence describes the observed connection, not a mandatory recipe for ever
 | `0x0105` | Battery | TLV `0x0107`, two bytes |
 | `0x010F` | Signal-related request | TLV `0x0114`, two bytes |
 | `0x0147` | Signal-related query | Empty `0x0100` TLV in this exchange |
-| `0x014A` | Setup query; exact role unresolved | Empty response |
+| `0x014A` | WPM parameter get (`measureInterval`) | Empty response in this capture |
 | `0x0135` | Setup operation | Empty response |
 | `0x0104` | Wi-Fi-related query | TLV `0x0104`, 18 bytes; exact encoding unresolved here |
 | `0x0102` | Wi-Fi scan | Nine `0x0103` network entries, then empty `0x0100` terminator |
 | `0x0134` | Association credential installation | TLVs `0x0135` (37 bytes) and `0x0136` (33 bytes); acknowledgement |
-| `0x0131` | Unsupported operation in this setup | General error `−3` |
+| `0x0131` | Feature/mask query (`0x0131` get → TLV `0x0133` `u32` mask) | General error `−3` (unsupported on BPM Connect 1501) |
 | `0x0108` | Wi-Fi country | TLV `0x0108`, five bytes |
 | `0x0109` | Locale | TLVs `0x010D` (six bytes), `0x010E` (one byte) |
 | `0x010D` | Session JSON | Six `0x0112` chunks and an empty `0x0100` terminator |
@@ -155,7 +155,7 @@ A row does not require both values to be inside its printed intervals: the class
 
 Firmware handlers implement classification-region get/set commands **`0x014D` / `0x014E`**. Region values are restricted to 0 or 1 and stored in persistent record **`0x011F`**. The setter refuses to overwrite an already-present classification region, reporting an error. This is not a general-purpose region-unlock operation.
 
-The firmware also handles WPM parameter operations **`0x014B` / `0x014C`**, backed by persistent record **`0x0034`**, a 12-byte state structure. The setter accepts 30, 60, 90 and 120 and updates state fields. The exact units and user-facing interpretation are not established here; they should not be presented as proven measurement intervals solely from their numeric values.
+The firmware also handles WPM parameter operations **`0x014A` / `0x014B` / `0x014C`**, backed by persistent record **`0x0034`**, a 12-byte state structure. Command **`0x014A`** queries `measureInterval`, and the setter accepts **`30`, `60`, `90`, and `120`**—the **x3 (triple) measurement interval time** between consecutive readings in triple mode. No explicit unit literal (`seconds` vs. `minutes`) is hardcoded in the parameter enum itself, so units remain unverified even though `30/60/90/120` seconds aligns with triple-measurement rest intervals.
 
 These handlers are firmware findings, not operations exercised by the supplied successful setup.
 
@@ -167,7 +167,7 @@ No complete bitmap catalog or color reconstruction is claimed here. A scanner fo
 
 Firmware also contains an auxiliary-controller update path. The type-9 component's exact controller assignment remains unresolved; its presence alone is insufficient to label it a display image or to identify a controller model.
 
-Local diagnostic and shell-related code exists, but this does not prove an exposed BLE console. Physical serial access, activation conditions, pin assignment and voltage are not established by these captures. No USB-C console wiring is asserted.
+Static firmware analysis of revision `1501` indicates a **62-command local serial debug shell** with no USB CDC virtual serial driver and no shell-over-WPP capability. Physical routing (candidate Micro-USB vs. internal pads) and activation remain **unverified on hardware**. No USB-C console wiring is asserted.
 
 ## 9. Evidence summary
 

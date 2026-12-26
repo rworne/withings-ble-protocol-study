@@ -45,6 +45,8 @@ The device identifies as **BPM Vision**. Firmware version **221** is the version
 
 The [Withings BPM Vision product guide](https://support.withings.com/hc/en-us/article_attachments/40009329405841) lists regulatory model **WPM07**, reference **WPM07-08**, and FCC ID **XNAWPM07**. The [filing index](https://fccid.io/XNAWPM07) is titled **BPM Pro 2**, the medical-monitoring version of the Vision platform with an added **cellular daughtercard**. The common mainboard provides the CPU evidence below. Regulatory identifiers and firmware-family names retain their respective meanings.
 
+Both `WPM08` (BPM Vision) and `WPM07` (BPM Pro 2) share the same three EU ECG regulatory/software entries: **Withings ECG App Display** (`2.2.3`, `AW_E_LABEL_ECG-APP-DSP_EU_B`, UDI `(01) 03700546711459`), **Withings ECG Device Display** (`1.0.0`, `AW_E_LABEL_ECG-DVC-DSP_EU_B`, UDI `(01) 03700546711466`), and **Withings ECG Monitor 2** (`6.4.1`, `AW_E_LABEL_ECGSW2_EU_B`, UDI `(01) 03700546711442`).
+
 The identity response includes a firmware version, a bootloader value, a manufacturing identifier and a device address. The manufacturing identifier's market encoding is unresolved. Its presence is not evidence of an independently decoded US/EU retail designation.
 
 The device's displayed **CE 0123** marking is not a demonstrated provisioning-region field and is not used here to infer its configuration.
@@ -220,10 +222,10 @@ The generic ECG selector also contains an older ID **4** (`ECG SW1`) fallback. H
 For command `0x09C3`, a feature record uses structure `0x09D5` with a 12-byte value:
 
 ```text
-first_field:BE32 | second_field:BE32 | feature_id:BE16 | feature_value:BE16
+start_time:BE32 | end_time:BE32 | feature_id:BE16 | status:BE16
 ```
 
-The final tag/value pair is retained in the feature profile. The first two fields should not be assigned a complete expiry/scheduling interpretation without confirming their semantics in the relevant operation. No such feature records occur in the separate transfer described above.
+The first two BE32 fields are `start_time` and `end_time` Unix timestamps (`0` when unset), and the final BE16 `status` uses bit `0` (mask `0x0001`) as the active flag (`0` inactive, `1` active). No such feature records occur in the separate transfer described above.
 
 ## 5. Per-user storage and lookup
 
@@ -312,7 +314,7 @@ The Wi-Fi initialization path has an **FR fallback** if the country setting is a
 
 Locale is supplied separately using command `0x011A`, structure `0x0121`. The setup sends **en**, while the session indicator contains **en_EN**. These are different representations in different configuration fields, not evidence that either determines retail market authorization.
 
-The session indicators also contain `stp: 51` and `mit: 60`. Their values are preserved in the sanitized example, but their full semantics/units are not established in this report.
+The session indicators also contain `stp: 51` and `mit: 60`. **`mit`** is the **x3 (triple) measurement interval time** key (`measureInterval`), accepting only **`30`, `60`, `90`, and `120`** (explicit unit literal unverified, though `30/60/90/120` seconds aligns with triple-measurement rest intervals); the full semantics of `stp: 51` are not established here. The companion manual classification-region key is `mcru`.
 
 ## 9. Menus and user selection
 
@@ -544,6 +546,8 @@ Machine-readable companion inventories: [tables](images/bpm-vision/tables.json),
 The firmware contains factory-test/calibration handling, ECG diagnostics, a serial diagnostic shell, USB charger/status handling and the internal Sonix programming path. Local hardware testing now confirms **readable output, an interactive `shell>` prompt and complete command responses through the USB-C connector**. The **10 kΩ resistor between 3.3 V and SBU**, initially added as a safety precaution, prevented reliable communication on the tested BPM Vision. Removing it and connecting verified 3.3 V directly to SBU restored shell operation. Earlier partial output and the “Withings (shell)” LCD state must not be interpreted as absence of the shell. See [USB-C serial debug interface](USB_C_DEBUG_INTERFACE.md) for the resistor findings, schematic and measured BS2 contact mapping. This is TTL UART routing on USB contacts, not USB serial enumeration.
 
 ### Console startup and runtime limit, revision 221
+
+Hardware startup observation on firmware `221` confirmed the November 5, 2025 build timestamp, daughterboard/Sonix coprocessor firmware **`1.0.1`** with valid factory calibration and matching configuration, manufacturing/PLS test-station timestamps, and an LPC log entry following a `GPIO` wakeup.
 
 No BeamO-style T-Rex asset group, hidden game menu or confirmed game entry path has been established in this firmware. No embedded audio bank or confirmed playback/codec path has been identified in this pass. These are bounded findings, not proof that all possible hidden features or sounds are absent. (Component 12 is now resolved as the STM32WB55 encrypted wireless-coprocessor image `1.19.1.2`.)
 

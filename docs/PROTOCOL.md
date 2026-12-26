@@ -467,16 +467,24 @@ Wi-Fi was examined **only in official-app captures** to complete the protocol re
 | Command `0x0103` response, TLVs `0x0106`, `0x010A` | Network/setup result and additional device/network information; most internal fields not established |
 | Command `0x0109`, TLVs `0x010D`, `0x010E` | Additional post-Wi-Fi operation; exact purpose unresolved |
 
-**Observed first byte of TLV `0x0106`:**
+**Wi-Fi connect-result fields and `p_wifi` status codes (TLV `0x0106`):**
 
-| Code | Interpretation | Evidence |
+The `0x0106` connect-result payload carries seven fields: `p_wifi`, `p_dhcp`, `p_dns_resolv`, `p_web_srv_ip`, `p_http`, `p_ws_assoc`, and `p_blindcode`.
+
+| `p_wifi` code | Defined constant | Observed evidence |
 |---|---|---|
-| `0x00` | Wi-Fi setup success | Successful BPM Vision official-app pairing |
-| `0x02` | **Wi-Fi authentication failure** | BeamO capture with empty password on a password-protected network; **official app explicitly displayed authentication failure** |
-| `0x03` | Unknown Wi-Fi setup failure | BeamO with correct credentials, client blocked in UniFi |
-| `0x05` | Unknown Wi-Fi setup failure | BeamO with correct credentials, client blocked in UniFi |
+| `0x00` | `SUCCESS` | Successful BPM Vision pairing |
+| `0x01` | `FAIL` | Generic failure constant |
+| `0x02` | `BADPWD` | BeamO capture with empty password on a password-protected network (authentication failure) |
+| `0x03` | `NOSSID` | BeamO with correct credentials, client blocked in UniFi |
+| `0x04` | `LOWRSSI` | Low signal strength constant |
+| `0x05` | `NOANSWER` | BeamO with correct credentials, client blocked in UniFi |
+| `0x06` | `REFUSED` | Connection refused constant |
+| `0x07` | `ETHDOWN` | Ethernet link down constant |
 
-The later BeamO attempts used **the same SSID and password bytes** as the successful BPM Vision attempt. The BeamO was blocked using UniFi's **client → Block** control, which reportedly prevented LAN and internet traffic. This does **not** establish whether `0x03` or `0x05` specifically means DNS, IP configuration, or cloud-server failure. The device may perform its own network exchange during official setup, but BLE captures alone do not prove its remote destination or transaction semantics.
+Additional sub-status constants: **`p_http`** defines `2` = `PARSE_ERROR`; **`p_ws_assoc`** defines `2` = `BLINDCODE`, `3` = `TOOMANYUSERS`, `4` = `PROASSOCIATIONMISMATCH`.
+
+The later BeamO attempts used **the same SSID and password bytes** as the successful BPM Vision attempt. The BeamO was blocked using UniFi's **client → Block** control, which reportedly prevented LAN and internet traffic; the `0x03` (`NOSSID`) and `0x05` (`NOANSWER`) codes reflect the device-reported failure stage rather than proving a specific remote server response.
 
 ## 11. Measurement inventory, transfer, and associated data
 
@@ -630,7 +638,9 @@ Additional indexed commands:
 
 | Command | Function | Evidence / limits |
 |---|---|---|
+| `0x0131` | Feature/mask query (reply TLV `0x0133` `p_mask` `u32`) | Returns `−3` on BPM Connect 1501 and Sleep 6251; support is device-dependent |
 | `0x0144` | Get locale information | Registered BeamO handler; not waveform-chunk TLV 0x0144 |
+| `0x014A` | WPM parameter get (`measureInterval`) | Valid intervals: `30`, `60`, `90`, `120` (triple-measurement interval) |
 | `0x0151` | Reboot | Registered BeamO / BS2 update path; state-changing |
 | `0x0155` | MTU exchange | Registered BeamO handler; payload not expanded here |
 | `0x0156` | WUP device setting | Registered BeamO name; complete semantics unresolved |
@@ -663,7 +673,7 @@ Selected TLVs:
 | `0x0145` | `0x09C3` | Profile target ID (BE uint32); target 0 is Guest on inspected BeamO firmware |
 | `0x0961`, `0x09D3` | `0x09C1` | Negotiation response fields |
 | `0x09C2`, `0x09C3`, `0x09C4` | `0x09B2` | Challenge and device reply fields |
-| `0x09D5` | `0x09C3` | Feature ID/value setting |
+| `0x09D5` | `0x09C3` | `start_time:BE32`, `end_time:BE32`, `feature_id:BE16`, `status:BE16` (bit `0` = active) |
 
 Unknown identifiers must remain visible in decoded reports with raw bytes and source locations. A protocol dictionary is a convenience, not a substitute for validating the capture.
 
@@ -681,7 +691,7 @@ The emulator therefore uses **`simulation.connection_reason: 1`**, matching thos
 
 The following response shapes are established from the WBS15 firmware-1831 handlers. They describe local WPP messages; they do not establish every persistence rule, accepted feature ID, or behavior on another model.
 
-For `0x09C3`, target TLV `0x0145` is a BE32 identifier; each `0x09D5` value contains `start:BE32 | end:BE32 | feature_id:BE16 | value:BE16` (12 bytes). Retain target and transfer state across WPP frames until the logical completion marker. Likewise, the repeated 18-byte `0x0516` menu records in `0x050C` form a logical list across frames; a BLE fragment boundary is not a document boundary. Screen protocol version `1` in `0x050D` is not a firmware version. See [BS2 menus](BODY_SCAN_2.md#per-user-menus-and-screen-configuration) for field layouts and version limits.
+For `0x09C3`, target TLV `0x0145` is a BE32 identifier; each `0x09D5` value contains `start_time:BE32 | end_time:BE32 | feature_id:BE16 | status:BE16` (12 bytes; `status` bit `0` / mask `0x0001` = active). Retain target and transfer state across WPP frames until the logical completion marker. Likewise, the repeated 18-byte `0x0516` menu records in `0x050C` form a logical list across frames; a BLE fragment boundary is not a document boundary. Screen protocol version `1` in `0x050D` is not a firmware version. See [BS2 menus](BODY_SCAN_2.md#per-user-menus-and-screen-configuration) for field layouts and version limits.
 
 #### Unit operation: `0x0112` / TLV `0x0119`
 

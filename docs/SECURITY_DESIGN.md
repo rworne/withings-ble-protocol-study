@@ -93,6 +93,14 @@ These are separate roles, even when a particular implementation reuses device si
 
 The scale acts as the TLS client and the local app as the TLS server. The application data inside that transport is WPP. Valid existing account-specific TLS certificate/key material has established protected communication. Acceptance of independently generated replacement **TLS certificate/key material** has not been demonstrated; the complete TLS trust policy remains unresolved. This limitation concerns TLS credentials, not association KL replacement.
 
+#### Account-level certificate characteristics and normal-vs-pairing authorization
+
+Controlled testing using two independent accounts and a physically owned **Body Scan 2 (`WBS15`, firmware `1781`)** clarifies the structure and device-side enforcement of manufacturer-issued account-level TLS certificates *(retrieval methods and key data are intentionally omitted)*:
+
+- **Identity, issuer, and validity:** Issued client certificates use `CN=account:<account-id>` as the subject, carry `TLS Web Server Authentication` and `TLS Web Client Authentication` EKUs, are signed with **Ed25519** by the model-specific CA (`CN=WBS15` for model `19` / Body Scan 2; `CN=WBS16` for model `20` / Body Fit), and carry ~99-year validity periods (August 2125 for `WBS15`; November 2125 for `WBS16`). Separate accounts received distinct private keys.
+- **Normal-operation vs. pairing-mode authorization:** During normal operation, the associated account (**Account A**) completed TLS 1.3 (`TLS_CHACHA20_POLY1305_SHA256`), WPP mutual authentication (`0x0128`), and `GET_ALL`. An unassociated account (**Account B**) holding a valid `CN=WBS15`-signed certificate was **rejected with TLS alert `bad_certificate`**—even when supplying Account A's ID during initialization—demonstrating that normal operation does not accept arbitrary `CN=WBS15`-signed account certificates. In **pairing mode**, Account B completed TLS 1.3 and received `0x0101` (`TLVs=0101,012c`), without completing WPP mutual authentication or retrieving measurements; afterward, Account A remained authorized and Account B was again rejected with `bad_certificate`. The exact internal check enforcing the normal-mode rejection alongside CA-chain verification has not been fully traced.
+- **Revocation status:** Whether an independent revocation mechanism exists for these long-lived certificates is not established by these tests.
+
 ### Replaceable association KL: demonstrated on BeamO and Body Scan 2
 
 Arbitrary association KL values were successfully installed and accepted on the tested BeamO and BS2. An independent local client using the matching chosen KL retrieved measurements. This establishes that local measurement access does not require retaining the original association KL.

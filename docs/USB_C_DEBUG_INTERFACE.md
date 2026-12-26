@@ -82,3 +82,7 @@ The firmware has a **20-minute power-on time limit** that remains active during 
 The direct 3.3 V-to-SBU connection accompanies the latest working arrangement on the three tested models. Its exact detection threshold and whether the bias is required in every state remain unresolved; the detached-board continuity mapping is established only for BS2. Do not infer that SBU carries the UART stream: on the measured BS2 daughterboard the debug stream is routed through D+/D−.
 
 This is a local serial interface. Diagnostic database export over WPP is a separate protocol facility and does not establish an interactive BLE shell.
+
+### Additional static-only shell findings
+
+Firmware analysis also identifies local serial debug shells (no USB CDC virtual serial driver and no shell-over-WPP capability) on **BPM Connect (`WPM05 1501`, 62 commands)** and **Sleep / Sleep Analyzer (`WSM02 6201`, 56 commands)**. Physical routing and activation conditions on those models remain **unverified on hardware**.

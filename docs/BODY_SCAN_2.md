@@ -193,7 +193,7 @@ An accepted certificate in the documented authentication context had these prope
 | Basic constraints | `CA:FALSE` |
 | Extended key usage | TLS server and client authentication |
 
-The subject identifies an account rather than a particular scale. The issuer name is observable in the certificate; the certificate issuance process and trust-anchor implementation have not been established.
+The subject identifies an account rather than a particular scale. Controlled two-account testing on firmware `1781` documents the structure and device-side enforcement of these manufacturer-issued account-level certificates (see [Account-level certificate characteristics and normal-vs-pairing authorization](SECURITY_DESIGN.md#account-level-certificate-characteristics-and-normal-vs-pairing-authorization); retrieval methods and key data are omitted): certificates use `CN=account:<account-id>`, are Ed25519-signed by the model-specific CA (`WBS15` for model `19`; `WBS16` for model `20`), carry ~99-year validity (August 2125 / November 2125), and use distinct keys across separate accounts.
 
 ### Certificate acceptance outcomes
 
@@ -206,6 +206,17 @@ Three configurations were presented to both a previously paired device and a ful
 | Reconstructed certificate retaining the accepted public key, but with a different certificate signature | Rejected |
 
 Rejected certificates produced the TLS fatal alert **`bad_certificate` (42 / `0x2A`)**. The alternative certificates retained the subject, issuer, serial number, validity period, and extensions of the accepted certificate.
+
+Separate two-account testing on firmware `1781` further confirms distinct **normal-operation vs. pairing-mode** authorization policies:
+
+| Device state | Account certificate (both `CN=WBS15`-signed) | Result |
+| --- | --- | --- |
+| Normal operation | Associated account (Account A) | TLS 1.3 + WPP `0x0128` + `GET_ALL` succeeded |
+| Normal operation | Unassociated account (Account B), with or without Account A's ID at init | Rejected with **`bad_certificate`** |
+| Pairing mode | Unassociated account (Account B) | TLS 1.3 established; received `0x0101` (`TLVs=0101,012c`), WPP auth not completed |
+| After failed pairing | Account A / Account B | Account A stayed authorized (`GET_ALL` succeeded); Account B rejected with **`bad_certificate`** |
+
+These results show that matching certificate metadata—or even reusing the accepted public key—is not sufficient, and that **normal operation additionally rejects unrelated valid `CN=WBS15`-signed account certificates**; the exact internal check enforcing that additional normal-mode rejection has not yet been traced.
 
 ### Handshake and offline behavior
 
@@ -221,7 +232,7 @@ An already accepted account certificate completed TLS without internet connectiv
 
 On macOS, CoreBluetooth peripheral identifiers changed between discovery sessions. Discover the device afresh and use the resulting peripheral object. Advertised names are not authenticated device identities.
 
-Earlier uncertainty about whether session configuration used text or binary structures is superseded by the session and TLV formats below. Credential origin, certificate issuance and complete offline enrollment remain separate unresolved questions.
+Earlier uncertainty about whether session configuration used text or binary structures is superseded by the session and TLV formats below. While the manufacturer-issued certificate structure, validity period, tampered-certificate outcomes, and normal-vs-pairing acceptance policies are now documented above and in [SECURITY_DESIGN.md](SECURITY_DESIGN.md#account-level-certificate-characteristics-and-normal-vs-pairing-authorization), whether an independent revocation mechanism exists and complete offline enrollment remain unresolved.
 
 ## Connection authentication and credential roles
 
@@ -399,10 +410,10 @@ Command **`0x09C3`** carries the following structures.
 | TLV | Value length | Value structure |
 |---|---:|---|
 | `0x0145` | 4 | `target_user_id:BE32` |
-| `0x09D5` | 12 | `start_field:BE32 \| end_field:BE32 \| feature_id:BE16 \| value:BE16` |
+| `0x09D5` | 12 | `start_time:BE32 \| end_time:BE32 \| feature_id:BE16 \| status:BE16` |
 | `0x0100` | 0 | Apply/completion marker |
 
-The shared feature structure defines the first two fields as start/end time fields. Do not assign units or expiry behavior to an unexplained nonzero value without validation. The profile table and boolean lookups described in this document retain/use the ID/value pair; they do not establish a device-side scheduling rule for those time fields.
+The first two BE32 fields are `start_time` and `end_time` Unix timestamps (`0` when unset). The final BE16 `status` field uses bit `0` (mask `0x0001`) as the active flag (`0` inactive, `1` active). The profile table and boolean lookups described in this document retain/use the ID/value pair; they do not establish a device-side scheduling rule for those time fields.
 
 A target selection groups the feature records that follow it. Target selection and the logical transfer can span several complete WPP frames. Keep the selected target across frame boundaries until another target is selected or the transfer ends.
 
@@ -1520,6 +1531,16 @@ The corresponding provisioning behavior retains the ten accepted feature IDs, EC
 
 No additional BIA accuracy improvement is established for 1831. Temperature-dependent weight changes can indirectly alter composition results because weight is an input; that dependency does not demonstrate a new fat/muscle model or corrected accuracy against reference measurements.
 
+### BIA sweep, raw record `0xAC`, and metric audit (1831)
+
+Static review of revision `1831` establishes the following high-level behavior (proprietary BIA equations, mux/register tables, and internal firmware/flash addresses are omitted):
+
+- **13-frequency sweep (1–800 kHz):** the scale sweeps 8 electrode paths across 13 frequencies (`1`, `5`, `10`, `20`, `30`, `40`, `50`, `100`, `150`, `200`, `250`, `500`, `800 kHz`), **but only three frequencies (`5`, `50`, `250 kHz`, magnitude-only) feed the local whole-body and segmental body-composition library**; phase angles are not used locally.
+- **Frequency label & position-ID cautions:** the lowest local-BIA table entry is stored as `5,000 Hz` (`5 kHz`), whereas some external notes label `z6` as `6.25 kHz`. In the firmware's position-name table, ID **`10` is `Left leg` and `11` is `Right leg`** (some external scripts swap them).
+- **`500` & `800 kHz` failure handling:** failures at `500` or `800 kHz` have **zero numerical effect** on local body composition and cannot block computation or structured upload of lower frequencies, though they share the sweep loop's retry counter.
+- **Raw record `0xAC` (48 bytes) and debug gating:** every sweep attempt emits a 48-byte raw `0xAC` record (timestamp, frequency, electrode/mux identifiers, high/low-current `Z` and phase, status/retry/mode metadata) to a local circular FIFO. `500`/`800 kHz` and raw `0xAC` records are **absent from ordinary structured BIA uploads** and appear in HTTP `type=5` or BLE raw-data dumps **only when debug-mask bit `0x10` is enabled** (`type=6` excludes `0xAC`).
+- **"6-zone" / cellular age / ACM / metabolic efficiency audit (stock 1831):** outputs cover whole-body metrics, **5 segments** (left/right arm, left/right leg, and residual torso), and visceral-fat index (`[1.0, 20.0]`). No separate local abdomen/core zone, cellular age, active cell mass (ACM/BCM), or metabolic efficiency computation is present in stock `1831`. Firmware alone cannot establish whether the backend enables debug-mask bit `0x10`, consumes `0xAC` from `type=5` dumps, or computes additional metrics off-device.
+
 ## Firmware architecture
 
 The package information below describes the tested firmware. Internal address maps are omitted.
@@ -1772,8 +1793,9 @@ The [Body Scan 2 WPP Protocol Emulator](../tools/BodyScan-2-WPP-Emulator/README.
 | App device entry | Treated as the original scale, not a new independent device; an already-paired physical scale continues to work |
 | Measurements | Not implemented; it does not take measurements or upload measurement records |
 | Wi-Fi/settings | Simulated; does not change the Pi's connection or configure a physical scale |
-| Previously-associated authentication (`0x0128`) | Not implemented |
-| Firmware image transfer and nonempty custom-screen content | Not implemented |
+| Previously-associated authentication (`0x0128`) | Implemented and confirmed in a live user test (`0x0122` challenge, 21-byte `0x0123` SHA-1 proof or accepted zero marker, reciprocal proof appended to `0x0101`) |
+| App-selected BLE-only setup | Implemented and confirmed in a live user test (`0x0102` scan runs before choosing **None**, which skips `0x0103` and continues through setup) |
+| Firmware image transfer and nonempty custom-screen content | Not implemented (empty `0x0152` terminator is acknowledged) |
 | New device identities | Does not provide a way to create or register additional fictitious scales |
 
 **Stop the emulator with Ctrl-C as soon as pairing succeeds.** If it remains running, the app can attempt pairing again. This tool is not intended to run continuously as a measurement or synchronization service.
@@ -1788,13 +1810,18 @@ Later synchronization has its own systems for session/profile updates, measureme
 
 ### Remaining work
 
-The strongest newly resolved part is the complete structured menu record and its multi-packet replacement behavior. These remaining areas must not be silently filled with guesses:
+The strongest newly resolved parts are the complete structured menu record with its multi-packet replacement behavior, and the live-tested **reset-device**, **previously-associated (`0x0128`)**, and **app-selected BLE-only** pairing sequences in the protocol emulator (`0x0102` scan → network or **None** → `0x0134` → `0x010D` → `0x050D` → `0x050C` → `0x09C3` → empty `0x0152` → `0x0112` → `0x0113` → `0x0110`). The emulator also codifies observed session framing (`0x010D`/`0x0112` up to 64 KiB with optional trailing NUL), `0x050D` capabilities (`16` screens/user), and common error statuses (`−3` unsupported / `0x0131`, `−4` invalid category or `0x0128` layout, `−5` invalid unit value, `−6` unexpected/invalid `0x0128` proof).
 
-- The outer installation coordinator's full chronological orchestration of transport, network choice, association, any upgrade/reconnect and final setup completion.
+These remaining areas must not be silently filled with guesses:
+
+- Actual mid-onboarding firmware download/installation and post-upgrade reconnect orchestration (not implemented in the emulator).
 - The complete upstream screen-selection policy: active-state filtering, dependency handling, rank normalization, nonembedded content and every fallback branch.
-- A complete authorized session document schema and the full meaning/default behavior of every profile field.
-- A verified way to request an empty user menu, rather than omitting the profile or replacing it with a nonempty list.
-- Every timeout, retry, capability distinction and error/status mapping for each firmware version.
+- A complete authorized session document schema and the full meaning/default behavior of every profile field (beyond the established `0x010D`/`0x0112` framing and documented fields).
+- Server-side credential issuance/replacement and recovery from interruption at each onboarding stage (device-side `0x09C1`/`0x09C2` firmware-approval verification and `0x0128` mutual auth are established).
+- A verified device-side way to clear/request an empty user menu, rather than omitting the profile or replacing it with a nonempty list.
+- Complete timeout, retry, capability and error/status tables across every firmware version.
+- Whether the backend enables debug-mask bit `0x10`, consumes `0xAC` records from `type=5` dumps, or computes any 6th abdomen/core zone, cellular age, ACM, or metabolic efficiency metric off-device.
+- Whether an independent revocation mechanism exists for long-lived account-level certificates, and the exact internal check causing normal-mode `bad_certificate` rejection of an unassociated valid `CN=WBS15`-signed account certificate.
 
 The existence of defined WPP messages makes an independent client feasible to investigate. It does not establish hardware-free device authentication, the ability to manufacture vendor approval signatures, or complete independent factory enrollment.
 

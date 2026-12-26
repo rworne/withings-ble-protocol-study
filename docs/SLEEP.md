@@ -40,7 +40,7 @@ The owner confirms these settings in the current application:
 
 The owner also confirms that medical sleep-apnea availability is region-dependent. These observations support the setting interpretations below; they do not expose the complete service-side eligibility policy.
 
-Only one firmware revision is covered. No revision-to-revision changelog is inferred from this image.
+Revision **6201** is the primary analyzed image. A brief comparison against earlier revision **1531** (`wsm02_1531_[REDACTED].bin`) is included in section 2.2; firmware **`6251`** is observed live in section 5.4.
 
 ## 2. Firmware architecture
 
@@ -57,6 +57,18 @@ The package information below describes the tested firmware. Internal address ma
 | Bootloader component version | **6** |
 
 This is not the same bare directory layout as the newer BeamO/BPM Vision packages. It has a **44-byte legacy header**, followed by a component directory and its CRC, then the component bodies and a final package CRC.
+
+### 2.2 Revision comparison (`1531` vs. `6201`)
+
+| Property | `wsm02_1531_[REDACTED].bin` | `wsm02_6201_[REDACTED].bin` |
+|---|---:|---:|
+| Complete package size | `863,768` B (`0xD2E18`) | `914,360` B (`0xDF3B8`) |
+| Main application | `466,032` B | `498,260` B (`+32 KB`) |
+| Wi-Fi image | `0x58D1D` | Identical |
+| Broadcom BT patch | `17,405` B | `35,769` B |
+| Bootloader | `16,384` B, **rev `4`** | `16,384` B, **rev `6`** |
+
+Feature/protocol strings introduced between `1531` and `6201` (absent → present in `6201`) include `hrv_sdnn_1`, `hrv_rmssd`, `hrv_quality_score`, `afib_proba`, `apnea_hypopnea_index`, `breathing_event_probability`, `highfreqsync`, `livezcr`, `ed25519` (TLS client-cert helper), `WUP01`, and expanded `TLS` references. Peripheral clues in `6201` are consistent with a Freescale/NXP Kinetis-class Cortex-M part (exact part number remains unconfirmed from firmware alone).
 
 ## 3. Sensor and processing architecture
 
@@ -105,13 +117,13 @@ The firmware has **temporary and main interval banks**. When flushing temporary 
 
 ### 4.1 Separate controls
 
-| User-facing or semantic control | Firmware state | Persistent record | Width | Evidence |
-|---|---|---|---:|---|
-| **Sound Sensor On/Off** | `mic_mute` | `0x00F4` | 1 byte | User-facing name owner-confirmed; session response applies microphone mute state |
-| **Increase Sensitivity On/Off** | Sensitive presence | `0x0117` | 1 byte | User-facing name owner-confirmed; independent presence-sensitivity setting |
-| Regional medical apnea availability | Medical sleep-apnea enablement | `0x0134` | 1 byte | Firmware response application plus owner confirmation of regional availability |
-| Higher-frequency synchronization | High-frequency sync | `0x018E` | 1 byte | Firmware-established response setting; exact policy/interval unresolved |
-| Live signal option | Live zero-crossing rate | `0x018F` | 1 byte | Firmware-established response setting; full semantics unresolved |
+| User-facing or semantic control | Firmware state | Session key | Persistent record | Width | Evidence |
+|---|---|---|---|---:|---|
+| **Sound Sensor On/Off** | `mic_mute` | `mm` | `0x00F4` | 1 byte | User-facing name owner-confirmed; session response applies microphone mute state (disabling the sound sensor disables Sleep Apnea estimation, as snoring data is used for it) |
+| **Increase Sensitivity On/Off** | Sensitive presence | `ps` | `0x0117` | 1 byte | User-facing name owner-confirmed; independent presence-sensitivity setting |
+| Regional medical apnea availability | Medical sleep-apnea enablement | `apnea` | `0x0134` | 1 byte | Firmware response application plus owner confirmation of regional availability |
+| Higher-frequency synchronization | High-frequency sync | `highfreqsync` | `0x018E` | 1 byte | Firmware-established response setting; exact policy/interval unresolved |
+| Live signal option | Live zero-crossing rate | `livezcr` | `0x018F` | 1 byte | Firmware-established response setting; full semantics unresolved |
 
 The Sound Sensor control and the internal mute state have opposite naming polarity. Do not interpret `mic_mute = 1` as “sound sensor on.” The session-application path also performs microphone-related cleanup when muting is applied. This does not establish the complete effect on every derived measurement without further execution evidence.
 
@@ -119,7 +131,7 @@ Sensitive presence is independently configurable; it must not be described as th
 
 ### 4.2 How settings arrive
 
-This demonstrates that configuration can be delivered through the service/session-response path. It does not establish that every UI toggle always takes the same route, or provide the exact complete JSON schema for a setup request. Semantic names above must not be mistaken for verified wire key spellings.
+This demonstrates that configuration can be delivered through the service/session-response path. Defined sleep-apnea protocol enumerations cover `status` values `{0, 1}` and AHI enum values `{15, 30, 150, 360}`; descriptive service/API keys include `mic_mute`, `apnea_activated`, `apnea_hypopnea_index`, `sleep_apnea_burden`, and `vasistas_apnea`. It does not establish that every UI toggle always takes the same route, or provide the complete JSON schema for every setup request.
 
 ### 4.3 Region is not just Wi-Fi country
 
@@ -150,12 +162,13 @@ Preserve command, TLV, storage-record and component-type namespaces independentl
 
 | Command | Identified behavior | Qualification |
 |---|---|---|
-| `0x0808` | Retrieve timestamp-selected interval records | Parser takes a starting timestamp and a maximum count; iteration and reply path established |
+| `0x0808` | Retrieve timestamp-selected interval records | Request carries `p_utc_start:u32` and `p_max:u16`; reply carries interval records (`p_utc`, `p_presence`, `p_sleep_stage`, `p_hr_median`, `p_rr_median`, plus `p_value_1..11` in v1 or `p_value_1..16` in v2) |
+| `0x080B` | Apply general Sleep setting argument | Extracts one byte and stores a zero-extended four-byte value (distinct from **TLV** `0x080B` `p_private_mode`, used in `0x0910` settings responses) |
 | `0x080A` | Reply used by the general-setting handler | Do not assume every response echoes the request's command ID |
 
-The `0x0808` request parser selects a structure numbered `0x0808`; that equality of command and structure IDs is contextual, not a universal WPP rule. The return path sends command `0x0808`, using a separate interval serializer.
+The `0x0808` request parser selects a structure numbered `0x0808`; that equality of command and structure IDs is contextual, not a universal WPP rule. The return path sends command `0x0808`, using a separate interval serializer. In the v1 interval structure, `p_hr_median`, `p_hr_variability`, `p_rr_median`, and `p_rr_frequency_{min,max}` are `u8` and `p_rr_amplitude_{min,max}` / `p_value_1..11` are `u16`; in v2, `p_hr_median` and `p_rr_median` widen to `u16`, `p_value_1..10` are `u32`, and `p_value_11..16` are `u16`.
 
-The setting argument's full bitfield/semantic interpretation is unresolved. It must not be labeled the Sound Sensor or Increase Sensitivity toggle without independently tracing that mapping. The known named settings in section 4 use different stored records.
+Within `0x0801..0x080B`, commands `0x0801–0x0803`, `0x0806–0x0809`, and `0x080B` are dispatched while `0x0804`, `0x0805`, and `0x080A` return `−1`. The command `0x080B` setting argument's full bitfield/semantic interpretation remains unresolved; it must not be labeled the Sound Sensor or Increase Sensitivity toggle (those use separate records in section 4).
 
 ### 5.3 Generic setup and ownership paths
 
@@ -170,7 +183,91 @@ A defensible logical setup outline is:
 5. Apply Sleep-specific settings and complete setup.
 6. Calibrate and resume ordinary acquisition/synchronization.
 
-This is a responsibility outline, **not a reconstructed packet-by-packet Sleep pairing trace**. It deliberately does not borrow BS2's private-proof stage or BeamO's regional feature-tag lists where no equivalent Sleep exchange has been established.
+This is a responsibility outline. The live pairing and initial setup capture documented in section 5.4 confirms the packet-level sequence on firmware **`6251`**, without borrowing BS2's private-proof stage or BeamO's regional feature-tag lists.
+
+### 5.4 Live pairing and initial setup trace (firmware 6251)
+
+A local capture (`4,634` records; `58.21 s` total) documents a complete initial pairing and setup session on a Sleep (`WSM02`) unit reporting **firmware `6251`** (newer than the `6201` firmware package analyzed elsewhere in this document; `bl/hw = 6`, `fw = 6251` in TLV `0x0101`). The setup runs across `25.39 s` ending with host disconnect (`reason=0x16`). All MAC addresses, SSIDs, passwords, keys, account/user identifiers, and timestamps are redacted.
+
+#### Transport and SMP pairing
+
+- **Plaintext WPP over BLE link-layer-encrypted GATT** — **no `WPPS` / TLS 1.3** (zero `0x09BF` SNI preambles and zero TLS record headers).
+- The initial CCCD write (`0x000D = 01 00`) returned **`ATT_ERR 0x05` (*Insufficient Authentication*)**, triggering **SMP pairing**:
+  - Host `Pairing Request`: `io=0x04`, `oob=0x00`, `authReq=0x2D` (Bonding + MITM + SC + Keypress), `maxKeySize=16`, `initKeys=0x0B`, `respKeys=0x0B`.
+  - Device `Pairing Response`: `io=0x03` (NoInputNoOutput → **legacy Just Works**), `authReq=0x01` (Bonding only), `maxKeySize=16`, `initKeys=0x02`, `respKeys=0x03`.
+  - After link encryption enabled and key distribution completed, CCCD `0x000D = 01 00` succeeded.
+- **ATT handles:** WPP traffic runs on attribute handle **`0x000C`** (Write Request host→device, Notification device→host; CCCD **`0x000D`**). Primary service discovery was cached by the host in this capture, so the 128-bit UUID of handle `0x000C` was not re-queried on the wire.
+
+#### Observed WPP setup sequence (`43` frames on `0x000C`)
+
+| # | Direction | Cmd | TLVs / Result (redacted) |
+|---:|---|---:|---|
+| 1 | H→D | `0x0101` | `0x012A` (6 B), `0x0976` (`0x01`) |
+| 2 | D→H | `0x0101` | `0x0101` (70 B identity, `fw=6251`), `0x012C` (`0x01`) |
+| 3 | H↔D | `0x0111` | Empty req → `0x0118` (`reason=1`, user request) |
+| 4 | H↔D | `0x0503` | Empty req → `0x0503` (18 B time/timezone reply) |
+| 5 | H↔D | `0x0104` | Empty req → empty reply (no stored Wi-Fi settings) |
+| 6 | H↔D | `0x0102` | Empty req → **8** × `0x0103` scan entries + empty `0x0100` terminator |
+| 7 | H↔D | `0x0103` | `0x0104` (26 B Wi-Fi creds, redacted) → `0x0106` (14 B, **`p_wifi = 0x00` `SUCCESS`**), `0x010A` (7 B) |
+| 8 | H↔D | `0x0134` | `0x0135` (37 B), `0x0136` (33 B) → empty `0x0100` ack |
+| 9 | H↔D | `0x0502` | `0x0503` (24 B), `0x0513` (33 B) → empty reply |
+| 10 | H↔D | `0x0131` | Empty req → `0x0100` error TLV `0x0110` (**`orig_cmd=0x0131`, `err=-3`** unsupported) |
+| 11 | H↔D | `0x010D` | **9 × `0x0112` chunks** (`8×63 + 38 = 542` B JSON, no trailing NUL) + empty `0x0100` → empty reply |
+| 12 | H↔D | `0x0109` | `0x010D` (`00 00 00 00 00 00`), `0x010E` (`0x01`) → empty reply |
+| 13 | H↔D | `0x0113` | Empty req → empty reply (setup complete) |
+| 14 | H↔D | `0x0110` | Empty req → empty reply (disconnect) |
+
+No `0x0108` Wi-Fi country, `0x011A` locale, `0x09C3` feature-tag transfer, `0x0118` diagnostic export, `0x0808`, `0x080B`, `0x09B2`, `0x09C1`, or `0x09C2` appeared in this setup.
+
+#### Live-verified `0x010D` session JSON schema (`542` B; synthetic sample data)
+
+This live transfer confirms all five Sleep session wire keys verbatim (`mm`, `ps`, `apnea`, `highfreqsync`, `livezcr`). All identifying, demographic, timestamp, timezone, and session values below are synthetic sample data preserving the exact observed JSON structure and field types.
+
+```json
+{
+  "status": 0,
+  "body": {
+    "sessionid": "00000000-0000-0000-0000-000000000000",
+    "deviceid": 1000001,
+    "sp": {
+      "users": [
+        {
+          "id": 100001,
+          "sn": "U1",
+          "wt": 75.0,
+          "ht": 1.75,
+          "agt": 0.0,
+          "sx": 0,
+          "fm": 131,
+          "cr": 1704067200,
+          "att": 0,
+          "ft": [100, 114, 135],
+          "fn": "User",
+          "ln": "One",
+          "bd": 631152000
+        }
+      ]
+    },
+    "ind": {
+      "lg": "en_EN",
+      "imt": 1,
+      "stp": 19,
+      "f": 0,
+      "g": 10000,
+      "mm": false,
+      "ps": false,
+      "apnea": true,
+      "highfreqsync": false,
+      "livezcr": false,
+      "ft": [2, 1]
+    },
+    "syp": { "utc": 1704067200, "fwupd": "false" },
+    "ctp": { "goff": 0, "dst": 1711846800, "ngoff": 3600 },
+    "duration": 900,
+    "creation_time": 1704067200
+  }
+}
+```
 
 ## 6. Sleep records and synchronization
 
@@ -189,7 +286,7 @@ The firmware constructs a device interval-upload format whose named columns incl
 | Variability/quality | `hrv_sdnn_1`, `hrv_rmssd`, `hrv_quality_score` |
 | Other classifier/feature outputs | `afib_proba`, `mvt_score` |
 
-This is a **device upload schema**, not a claim about the customer's downloadable CSV headers. The exact unit, scaling and missing-data encoding of each field must be decoded separately. For example, `mcu_temp` is an internal acquisition field, not established as a core-body-temperature measurement.
+This is a **device upload schema**, not a claim about the customer's downloadable CSV headers. The HTTP body prefix is `action=store&source=1&type=4&sessionid=%s&mac=%s&data=`, emitting `userid` followed by the interval fields (`hr_median`, `rr_median`, and `mcu_temp` are scaled by `÷ 10` formatted as `%d.%d`; `breathing_event_probability`, `apnea_hypopnea_index`, and `afib_proba` are **signed 16-bit integers**, explaining negative raw values). The exact meaning of negative sentinel values remains unresolved. `mcu_temp` is an internal acquisition field, not established as a core-body-temperature measurement.
 
 An `afib_proba` column confirms an available field name. It does **not** establish clinically valid AFib detection, active execution, a user notification feature, a configured entitlement or medical clearance. Likewise, the named HRV fields do not establish that every account/export exposes them.
 
@@ -291,6 +388,7 @@ This illustrates **field names and redaction**, not a complete executable reques
 
 ```text
 endpoint: v2/event
+body:     action=fire&sessionid=%s&type=%u&epoch=%ld&userid=%lu&ttl_app=%ld&data=%s
 
 action=fire
 sessionid=[REDACTED]
@@ -298,7 +396,7 @@ type=[UNRESOLVED EVENT CODE]
 epoch=[REDACTED TIMESTAMP]
 userid=[REDACTED, OPTIONAL]
 ttl_app=[OPTIONAL DURATION]
-data=[REDACTED EVENT DATA]
+data=[REDACTED EVENT DATA; defaults to "{}" when empty]
 ```
 
 ## 8. Security objects and TLS
@@ -345,9 +443,9 @@ This is separate from the CRCs in section 2:
 | Native request SHA-256 | Authentication/request construction context; not a payload signature |
 | TLS certificate/signature checks | Connection trust/authentication context; not automatically firmware-signature enforcement |
 
-The newer devices' Ed25519 approval over **SHA-512 + MAC + challenge** has **not been established** in this Sleep path. Conversely, the identified digest/CRC checks do not prove that arbitrary modified images would be accepted: a complete installation/trust chain has not been demonstrated.
+The newer devices' Ed25519 approval over **SHA-512 + MAC + challenge** has **not been established** in this Sleep path. The `ed25519` references in `6201` belong to **Picotls client-certificate TLS authentication**, not firmware-image signing. Conversely, the identified digest/CRC checks do not prove that arbitrary modified images would be accepted: a complete installation/trust chain has not been demonstrated.
 
-The `CHKD` magic comparison in the chunked-update machinery also shows that update/download framing can differ from the flat on-disk package representation. The complete streamed envelope is unresolved.
+The `CHKD` magic (`0x43484B44` big-endian) brackets the chunked-update parser (`0x100`-byte chunks), confirming that update/download framing differs from the flat on-disk package representation. The complete streamed envelope remains unresolved.
 
 ### 9.3 Bootloader and recovery states
 
@@ -401,20 +499,29 @@ Identified diagnostic/control areas include pressure calibration, pump/valve ope
 
 A local control path logs a triple-click emptying operation. That establishes a code branch, not a verified user procedure: the precise input source, timing and entry conditions remain unresolved. Diagnostic facilities are not automatically supported consumer controls.
 
+Static firmware analysis of `6201` indicates a **56-command local serial debug shell** with no USB CDC virtual serial driver and no shell-over-WPP capability (earlier `1531` also contains the `shell>` prompt and command table). Physical routing and activation remain **unverified on hardware**.
+
 ## 11. Evidence summary
 
 Static analysis supports the behavior described in this report. Packet captures establish the messages exchanged, while device tests establish the observed effects. Conclusions apply to the revisions listed here.
 
 ## 12. Remaining questions
 
-- A complete live Sleep pairing trace, including actual GATT characteristics, selected transport, TLS parameters and setup ordering.
-- Exact wire key names and route selection for every user-facing setting.
-- The regional eligibility decision used by the service for medical apnea.
-- Full firmware interval packing, scaling and negative/missing-value encoding; the examined exported/database intervals are confirmed as 60 seconds.
-- Which HRV, AFib-probability and quality-related fields are computed, uploaded or exposed for each configuration.
-- Exact event codes and end-to-end mapping to the IFTTT bed-entry/bed-exit triggers.
-- The complete streamed-update envelope and any additional installation/signature policy.
-- Exact MCU identity, storage-bank topology and physical debug access.
-- Differences from other WSM02 revisions or retail variants.
+Resolved in `6201` / live `6251`:
+
+- **Live Sleep pairing trace (`6251`, section 5.4):** plaintext WPP over SMP legacy Just Works link-layer-encrypted GATT on handle `0x000C` (CCCD `0x000D`), no `WPPS`/TLS 1.3, 14-step setup (`0x0131` → `−3`, `0x010D` `542` B JSON confirming `mm`/`ps`/`apnea`/`highfreqsync`/`livezcr`). The 128-bit UUID for handle `0x000C` remains unconfirmed on the wire because primary service discovery was cached by the host.
+- **Upload scaling and signedness (`6201`, section 6.1):** `hr_median`/`rr_median`/`mcu_temp` scaled by `÷ 10`; `breathing_event_probability`, `apnea_hypopnea_index`, and `afib_proba` are signed 16-bit integers.
+- **`0x0801..0x080B` dispatch & `0x080B` setting write (section 5.2):** `0x0804`/`0x0805`/`0x080A` return `−1`; `0x080B` writes a zero-extended byte separate from section 4's named settings.
+- **`v2/event` POST body format (section 7.3):** `action=fire&sessionid=%s&type=%u&epoch=%ld&userid=%lu&ttl_app=%ld&data=%s` (default `{}`).
+- **`1531` vs. `6201` diff & `Ed25519`/`CHKD` scope (sections 2.2 and 9.2):** bootloader rev `4→6`, added HRV/AFib/apnea/`highfreqsync`/`livezcr`/`WUP01`/`ed25519`, TLS-only `Ed25519`, and `CHKD` (`0x43484B44` BE) `0x100`-byte chunk parser.
+
+Still open:
+
+- Exact negative `s16` sentinel/error meanings and which HRV/AFib fields are exposed per account configuration.
+- Exact integer `type` codes and end-to-end mapping to IFTTT bed-entry/bed-exit triggers.
+- Regional eligibility decision used by the service for medical apnea (server-side policy).
+- Route selection and additional settings schemas beyond the live-confirmed `0x010D` JSON keys (`mm`, `ps`, `apnea`, `highfreqsync`, `livezcr`).
+- Complete streamed-update envelope and any additional installation/signature policy.
+- Exact Kinetis-family MCU part number, physical debug-pad routing, and hardware verification of serial shell access.
 
 These gaps are not filled by assuming that another Withings model's commands, credentials, graphics or update policy apply unchanged.

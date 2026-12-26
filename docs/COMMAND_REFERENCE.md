@@ -110,7 +110,9 @@ This encodes inventory command `0x010F` with TLV `0x0114 = 01 00`.
 
 | Command | Direction / role | Description | Evidence / caution |
 |---|---|---|---|
+| `0x0131` | Host ↔ device | Feature/mask query (reply TLV `0x0133` `p_mask` `u32`) | Returns `−3` on BPM Connect 1501 and Sleep 6251; device-dependent |
 | `0x0144` | Host ↔ device | Get locale information | Registered BeamO handler; not waveform-chunk TLV 0x0144 |
+| `0x014A` | Host ↔ device | WPM parameter get (`measureInterval`) | Valid triple-measurement intervals: `30`, `60`, `90`, `120` |
 | `0x0151` | Host → device | Reboot | Registered BeamO / BS2 update path; state-changing |
 | `0x0155` | Host ↔ device | MTU exchange | Registered BeamO handler; payload not expanded here |
 | `0x0156` | Host → device | WUP device setting | Registered BeamO name; complete semantics unresolved |
@@ -402,7 +404,7 @@ Target selection can span WPP frames. Preserve the current target across frames 
 | TLV | Length | Interpretation | Evidence |
 |---|---:|---|---|
 | `0x0145` | 4 | Target ID, BE `uint32`; `0` Guest on BeamO firmware 781; nonzero per-user; other models require verification | Captured / tested |
-| `0x09D5` | 12 | Two leading BE32 fields (zero in documented examples), BE16 feature ID, BE16 value | Captured / firmware-backed; leading-field semantics unresolved |
+| `0x09D5` | 12 | `start_time:BE32`, `end_time:BE32`, `feature_id:BE16`, `status:BE16` (`0` = unset timestamps; bit `0` / mask `0x0001` = active) | Captured / protocol-defined |
 | `0x0100` | 0 | Marker/status | Captured |
 
 **Constructed encoding example (not from a capture):** set feature 27 (`0x001B`) to 1 for target 0 (Guest in the inspected BeamO path):
@@ -424,7 +426,7 @@ The following feature labels and device behaviors are distinguished: a label alo
 | 3 / 15 | SpO2 Non-Medical / SpO2 Medical | Tag 3 takes precedence when present; otherwise tag 15 is checked |
 | 4 / 27 | ECG SW1 / ECG SW2 | Legacy/newer ECG algorithm paths; activation precedence differs by consumer |
 | 12 | ECG Requires Review | Owner-observed: records ECG while hiding waveform and results; not the ECG authorization switch |
-| 49 | Eyes-Closed Mode | Accepted by firmware 781; no BeamO-specific consumer established |
+| 49 | Eyes-Closed Mode | Scale-display feature hiding numerical body measurements on scale screens; accepted by BeamO firmware 781 with no BeamO consumer |
 | 57 | How to Use | Tutorial/help feature |
 | 80 | ECG No Library | Basic ECG activation/fallback mode |
 | 81 | Body Temperature | Temperature activation |
@@ -627,7 +629,7 @@ These messages were observed in official-app setup captures; they are **not used
 | `0x0103` response / `0x010A` | Additional network/device data | Mostly unknown |
 | `0x0109` / `0x010D`, `0x010E` | Interface settings / Wi-Fi enable controls in the inspected firmware | Other internal fields remain model-dependent |
 
-Observed `0x0106` first-byte values included `0x00` (successful BPM Vision case), `0x02` (BeamO case with displayed authentication failure), and `0x03` / `0x05` (**unknown failure meanings**). These Wi-Fi status bytes are **not** WPP general error codes.
+Observed `0x0106` `p_wifi` status byte definitions: `0x00` `SUCCESS`, `0x01` `FAIL`, `0x02` `BADPWD`, `0x03` `NOSSID`, `0x04` `LOWRSSI`, `0x05` `NOANSWER`, `0x06` `REFUSED`, `0x07` `ETHDOWN`. The full `0x0106` payload also carries `p_dhcp`, `p_dns_resolv`, `p_web_srv_ip`, `p_http` (`2` = `PARSE_ERROR`), `p_ws_assoc` (`2` = `BLINDCODE`, `3` = `TOOMANYUSERS`, `4` = `PROASSOCIATIONMISMATCH`), and `p_blindcode`. These Wi-Fi status bytes are **not** WPP general error codes.
 
 ## 8. General errors and unresolved areas
 
@@ -661,7 +663,7 @@ See [PROTOCOL.md](PROTOCOL.md) for the full experimental narrative, caveats, and
 
 The [BS2 configuration-response table](PROTOCOL.md#bs2-configuration-responses-and-completion-framing) adds firmware-1831 acknowledgment shapes for `0x0104`, `0x0109`, `0x010D`, `0x011A`, `0x0134`, `0x050D`, `0x09C3`, `0x050C`, `0x0112` and `0x0113`. In particular, five-byte header-only replies and nine-byte replies containing an empty `0x0100` TLV are distinct. Feature and menu transfers retain state across WPP frames until their logical end marker.
 
-For unit command `0x0112`, TLV `0x0119` is six bytes: operation `u8`, status `i8`, category `BE16`, unit code `BE16`. The linked protocol section records accepted categories/codes and contextual error statuses. Empty request command `0x0131` remains unresolved; no correct successful response is claimed.
+For unit command `0x0112`, TLV `0x0119` is six bytes: operation `u8`, status `i8`, category `BE16`, unit code `BE16`. The linked protocol section records accepted categories/codes and contextual error statuses. Command `0x0131` is a feature/mask query returning TLV `0x0133` (`p_mask` `u32`) where supported, and `−3` on unsupported devices such as BPM Connect 1501 and Sleep 6251.
 
 ## Device-held information
 

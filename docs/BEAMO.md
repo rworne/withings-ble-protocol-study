@@ -208,7 +208,7 @@ In the complete document, `ind` is under `body`. Other fields include session in
 | TLV | Value format | Interpretation |
 |---|---|---|
 | `0x0145` | `target_id:BE32` | Selects the target profile/group for following tag records |
-| `0x09D5` | Two BE32 fields, then `tag_id:BE16`, `value:BE16` | Feature record; the first eight bytes are zero in these captures and their broader meaning is unresolved |
+| `0x09D5` | `start_time:BE32`, `end_time:BE32`, `tag_id:BE16`, `status:BE16` | Feature record: start/end timestamps (`0` when unset), tag ID, and status (bit `0` / mask `0x0001` = active) |
 | `0x0100` | Empty | Ends the transfer and triggers application/persistence in the inspected path |
 
 Target selection can change within one WPP frame and can continue across frames. **Do not reset the selected target merely because a new frame begins.** In the US capture, one profile's final tag is in the next frame, and guest records also span frames.
@@ -267,22 +267,27 @@ The following feature IDs and names identify measurement, presentation, tutorial
 | **15 / `0x000F`** | **SpO2 Medical**; SpO₂ activation fallback | Used when legacy tag 3 is missing |
 | **81 / `0x0051`** | **Body Temperature**; temperature activation | Associated with the temperature activation tutorial |
 | **82 / `0x0052`** | **Heart Respiratory Sounds**; stethoscope recording | Associated with the sound-recording activation tutorial |
-| **12 / `0x000C`** | **ECG Requires Review**; ECG recording hidden from the user | Owner-observed: records an ECG while hiding the waveform and results from the user. **Not ECG authorization**; full algorithm effects and the review-clearing workflow remain unresolved |
+| **12 / `0x000C`** | **ECG Requires Review**; ECG/PTT metadata + display gate | Records normally and stamps metadata attribute `9` (vs `0`) into the saved ECG/PTT record header while suppressing on-device result rendering. **Not ECG authorization**; does not block acquisition or analysis |
 | **3 / `0x0003`** | **SpO2 Non-Medical**; legacy activation check | Takes precedence over tag 15 when present |
-| **4 / `0x0004`** | **ECG SW1**; legacy ECG activation/algorithm fallback | Checked by some routines; not in firmware 781's accepted-tag table |
-| **49 / `0x0031`** | **Eyes-Closed Mode** | Accepted by the firmware filter; no BeamO-specific consumer established |
-| **57 / `0x0039`** | **How to Use** | Tutorial/help eligibility; precise behavior remains unresolved |
-| **83 / `0x0053`** | **Share Healthcare Professional** | Healthcare-professional sharing feature, not a physiological measurement toggle |
-| **84 / `0x0054`** | **Share Family** | Family-sharing feature |
-| **85 / `0x0055`** | **Share Device** | Device-sharing feature |
-| **133 / `0x0085`** | **StethoMe medical** | Medical stethoscope-analysis eligibility label; exact activation path unresolved |
-| **134 / `0x0086`** | **eMurmur medical** | Medical stethoscope-analysis eligibility label; exact activation path unresolved |
+| **4 / `0x0004`** | **ECG SW1**; legacy ECG activation/algorithm fallback | Checked by some routines; not in firmware 691/771/781's accepted-tag table |
+| **49 / `0x0031`** | **Eyes-Closed Mode** | Hides numerical body measurements on scale displays; accepted by the BeamO firmware filter with **0 callers** querying it in firmware 781 (no `eyes` strings in 691/771/781) |
+| **57 / `0x0039`** | **How to Use** | Outside the 691/771/781 per-profile allow-list; 0 firmware callers (app/backend-only) |
+| **83 / `0x0053`** | **Share Healthcare Professional** | Healthcare-professional sharing feature; outside allow-list, 0 firmware callers |
+| **84 / `0x0054`** | **Share Family** | Family-sharing feature; outside allow-list, 0 firmware callers |
+| **85 / `0x0055`** | **Share Device** | Device-sharing feature; outside allow-list, 0 firmware callers |
+| **133 / `0x0085`** | **StethoMe medical** | Partner cloud lung-sound analysis (`StethoMe AI 3.3.0.1`, Class IIa EU / Wellness USA, UDI `(01)5903839024276`); outside allow-list, 0 `stethome` strings in 691/771/781 |
+| **134 / `0x0086`** | **eMurmur medical** | Partner cloud heart-sound analysis (`eMurmur Heart AI 2.2.1.1`, UDI `(01)9120087560059(10)2.2.1.1`); outside allow-list, 0 `emurmur` strings in 691/771/781 |
 
 The app's feature namespace includes tutorial, sharing and medical-analysis capabilities as well as hardware measurement activation. This explains why `body.ind.ft` must not be treated as a list of switches that all execute inside BeamO firmware.
 
-IDs 57, 83, 84, 85, 133 and 134 remain outside the inspected firmware-781 per-profile allow-list. Their names do not contradict that filtering result: a feature can be understood by the app/backend while being ignored by this firmware handler. The names alone do not establish where StethoMe/eMurmur analysis executes.
+In firmware **781**, all **15 direct callers** of the tag getter query only tags **`3`, `4`, `12`, `15`, `27`, and `80`** (plus `81`/`82` in the activation table). **Zero callers** query `49`, `57`, `83`, `84`, `85`, `132`, `133`, or `134`, and `stethome`, `emurmur`, and `eyes` strings do not appear in **691**, **771**, or **781**. IDs `57`, `83`, `84`, `85`, `133`, and `134` remain outside the per-profile allow-list in all three builds, so any effect they have must execute in the companion app or backend rather than BeamO's main MCU firmware.
 
-Tag 12's name, **ECG Requires Review**, is a state/restriction label. It does not make tag 12 the per-user ECG authorization switch. The owner's corrected observation is that BeamO records an ECG while hiding the waveform and results from the user. This supersedes the earlier waveform-only description. The firmware display checks support a restricted presentation mode; they do not independently establish the complete review workflow or what clears the state.
+Tag 12's name, **ECG Requires Review**, is a state/restriction label rather than a per-user ECG authorization switch. Its helper reads tag `12` (`0x0C`) for the current user and returns **`9` if bit 0 is set, else `0`**. Its **five** callers in firmware `781` split cleanly into two roles:
+
+- **Measurement record tagging (no analysis block):** ECG and PTT recording paths store `9` or `0` into the saved measurement record header without blocking or altering acquisition/analysis.
+- **On-device display suppression:** UI initialization inverts that return value into a display flag, and result rendering is skipped unless tag `12` is clear and the ECG algorithm tag is `27`.
+
+This matches the owner-reported **US activation workflow**: during the Withings app tutorial on a US unit (`tag 12 = 1`), BeamO records an ECG and leaves the on-device result screen blank; after roughly 24–48 hours of review, approval unlocks normal ECG display. EU/ROW units have ECG unlocked from the start (`mcr: 0`, no `tag 12` in the EU `body.ind.ft`). A controlled before/after BLE capture has not yet been taken to record the exact packet-level delta.
 
 ### 5.1 Missing is not the same as off
 
@@ -348,13 +353,13 @@ Lookup matches the selected user ID exactly. It **does not automatically fall ba
 
 The BLE parser assembles settings in a working buffer and applies them on the empty `0x0100` marker. A target declaration selects and clears that target's working slot before its feature records are added. This is not simply an append-only list of independent global flags.
 
-The accepted per-profile IDs in firmware 781 are:
+The accepted per-profile IDs are **identical across firmware `691`, `771`, and `781`**:
 
 ```text
 80, 12, 3, 15, 81, 82, 27, 49
 ```
 
-Both the inspected BLE and direct-server feature insertion paths use this filter. Its rejection of IDs 133/134 demonstrates why an acknowledged write must not be taken as proof of an enabled function. Other processors, firmware versions, or application-level uses remain possible.
+Both the inspected BLE and direct-server feature insertion paths use this filter. Its rejection of IDs `57`, `83`, `84`, `85`, `132`, `133`, and `134` demonstrates why an acknowledged write must not be taken as proof of an enabled on-device function. **No separate Afib feature tag or permission exists** in firmware `691`, `771`, or `781`: every `AFib`/`AFIB` string is a display or diagnostic label only, so AFib availability follows ECG algorithm selection (`27` / `80` / legacy `4`) and upstream policy. Other processors, earlier/later firmware versions, or application-level uses remain possible.
 
 ## 6. Device-wide list versus user authorization
 
@@ -680,8 +685,12 @@ The supported conclusion is therefore **a hidden menu, intro and retained game a
 | T20 / 89–98 | Upright dinosaur poses, running variants and small detail masks | Visual identification; not all consecutive entries are independent frames |
 | T20 / 99–103 | Ducking dinosaur poses and detail masks | Visual pairing; timing unresolved |
 | T18 / 88–92 | Circular-arrow variants | Visually consistent with a rotating synchronization indicator |
-| T19 / 36–58 | Device, hand and contact illustrations with separate detail components | Exact instructional combinations unresolved |
-| T21 / 33–63 | Base/highlight shapes used in a changing layered graphic | Frame selection and movement supported by code |
+| T19 / 36–58 | Device, hand and contact illustrations with separate detail components | Screen owners located (15 refs in 781); exact per-glyph pairings unresolved |
+| T21 / 33–63 | **Thermometer screen** animated layered graphic (base/highlight shapes) | **Confirmed** — thermometer-screen animation, not part of the dinosaur game |
+
+In firmware `781`, **T21** is used solely by the **thermometer-screen animation** (plus the diagnostic `screen_test` handler), not the dinosaur game. **T19** has **15** references across UI screens: `thermometer screen`, `setup screen`, `stethoscope location screen`, `stethoscope recording area screen`, `pulse transit time screen`, `calibration screen`, `ecg screen`, `oximeter screen`, and two pre-`setup` splash/status helpers (exact per-glyph pairings remain untraced).
+
+**Across all three available BeamO releases (`691`, `771`, and `781`), T20 holds the same intro-only stub** (single descriptor reference and consecutive color setters with no sprite-drawing calls). Firmware `771` shares the same main-application size, 8-tag allow-list, and `AFIB`/`T-Rex`/`Extra 0` counts as `781`; no earlier EU release (such as `601`) is available to check whether a pre-`691` build retained a complete renderer. On hardware, the owner confirmed that pressing **Left** on the **Press to play** screen exits back to the menu.
 
 ![Candidate game sprite pairings](images/beamo/game-sprite-pairings.png)
 
@@ -780,15 +789,23 @@ A whole-package signature scan found no recognizable RIFF/WAV, Ogg, FLAC, ID3-ta
 
 ## 14. Remaining work
 
-1. Capture a controlled US user before and after ECG authorization, preserving target relationships while removing personal data.
-2. Establish how eligibility and authorization correspond to effective WPP target/tag records.
-3. Establish any BeamO-specific effect of Eyes-Closed Mode (49), the exact tutorial/sharing workflows (57/83/84/85), and the activation/execution paths for StethoMe/eMurmur medical features (133/134).
-4. Establish whether a separate Afib permission exists or whether availability follows ECG algorithm selection and other policy inputs.
-5. Determine whether tag 12 affects analysis execution in addition to its observed display behavior.
-6. Repeat firmware analysis against another version before generalizing the accepted-tag list or profile rules.
-7. Confirm physical-hardware reproduction of the hidden **Extra** menu entry procedure (the `POWER ON` wakeup gate, `Up, Up, Down, Down, Left, Right` sequence, `0x000DC850` check, and dynamic GPIO remapping are now statically established in firmware 781).
-8. Determine whether another release retains a complete dinosaur-game renderer and establish its sprite colors and layer composition if present.
-9. Identify the remaining instructional composites and the T21 animation's exact user-visible role.
+Resolved across firmware `691`, `771`, and `781`:
+
+- **No separate Afib feature tag:** all `AFib`/`AFIB` strings are display/diagnostic labels only; availability follows ECG algorithm selection and upstream policy.
+- **Tag 12 analysis vs. display behavior:** tags saved ECG/PTT record headers (`9` vs `0`) without blocking acquisition or analysis, while suppressing on-device result rendering.
+- **Cross-version allow-list:** `691`, `771`, and `781` share the identical 8-tag allow-list (`80, 12, 3, 15, 81, 82, 27, 49`).
+- **Tags 49, 57/83/84/85, 133/134 (on-device scope):** zero callers query them in `781`, and zero `stethome`/`emurmur`/`eyes` strings appear in `691`, `771`, or `781`. Tag `49` (Eyes-Closed Mode) is a scale-display feature with no BeamO consumer; tags `133` (**StethoMe AI 3.3.0.1**) and `134` (**eMurmur Heart AI 2.2.1.1**) run off-device on partner cloud servers.
+- **Dinosaur-game renderer (`691`/`771`/`781`):** all three contain the same intro-only `T20` stub.
+- **`T21` role:** confirmed as the `thermometer screen` animation.
+
+Still open:
+
+1. Capture a controlled US user before and after the tutorial ECG review/unlock (24–48 h blank-display window reported on US units; EU/ROW unlocked from start), preserving target relationships while removing personal data.
+2. Establish the upstream server/app rule mapping eligibility and authorization to effective WPP target/tag records (beyond what `body.ind.ft` delivers).
+3. Establish the exact server-side activation/tutorial workflows for sharing/help tags (`57`/`83`/`84`/`85`) and the exact role of unknown tag `132` (`0x84`).
+4. Confirm physical-hardware reproduction of the **button-only** hidden-menu entry procedure (`POWER ON` path, button-event delivery, and startup timing). The volatile debug unlock (`781`) and pressing **Left** on **Press to play** to exit are confirmed on hardware.
+5. Inspect an earlier EU release (such as `601`, if obtained) to determine whether any pre-`691` build retained a complete dinosaur-game renderer, sprite colors, and layer composition.
+6. Trace exact per-glyph composite pairings across the 15 located `T19` UI screen references in firmware `781`.
 
 This document describes interoperability research. It does not establish medical validity, regulatory authorization, or clinical suitability of a function enabled by a configuration change. Withings and BeamO are trademarks of their respective owners; this study is independent and unaffiliated.
 
