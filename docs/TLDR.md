@@ -16,7 +16,7 @@ These findings apply to the specific devices and firmware versions documented in
 
 **On some models, yes. On others, no working method has been demonstrated.** [YourOwnWeigh](https://github.com/TomAnthony/YourOwnWeigh/) supports specific versions of Body Smart and several older scales. Check that project's current compatibility list for exact models and versions.
 
-For Body Scan 2, BeamO and BPM Vision, the modern update path includes cryptographic approval tied to fresh challenge material and device identity. No DFU mode or alternate unguarded WPP transfer path was found in the examined firmware; the only theoretical offline alternative—direct flash manipulation via the serial debug shell—is unverified and carries a high risk of bricking or corrupting irreplaceable device data. See [alternate offline update paths and direct flash-manipulation risk](SECURITY_DESIGN.md#alternate-offline-update-paths-and-direct-flash-manipulation-risk) in the security design overview, or [YourOwnWeigh](https://github.com/TomAnthony/YourOwnWeigh/) for supported older models.
+For Body Scan 2, BeamO and BPM Vision, the modern update path includes cryptographic approval tied to fresh challenge material and device identity. No DFU mode or alternate unguarded WPP transfer path was found in the examined firmware. See [YourOwnWeigh](https://github.com/TomAnthony/YourOwnWeigh/) for supported older models.
 
 ### 2. Can I change regions or enable restricted features such as SpO2 or ECG/Afib?
 
