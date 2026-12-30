@@ -237,7 +237,7 @@ Firmware and protocol coverage includes:
 
 The [Raspberry Pi 4 WPP emulator](tools/BodyScan-2-WPP-Emulator/README.md) reproduces selected discovery, TLS and WPP exchanges for pairing an existing scale identity. It does not take measurements, create additional device identities or replace the physical scale. Stop it with Ctrl-C once pairing succeeds.
 
-[View the complete graphics sheet](docs/images/body-scan-2/glyphs-complete.png) · [View runtime tints and animations](docs/images/body-scan-2/runtime-tints-and-animations.png) · [View firmware revision history](docs/BODY_SCAN_2.md#firmware-revision-history) · [View firmware architecture](docs/BODY_SCAN_2.md)
+[View the complete graphics sheet](docs/images/body-scan-2/glyphs-complete.png) · [View runtime tints and animations](docs/images/body-scan-2/runtime-tints-and-animations.png) · [View firmware revision history](docs/BODY_SCAN_2.md#firmware-revision-history) · [View WBS08 vs. WBS15 executive summary](docs/WBS08_VS_WBS15_EXECUTIVE_SUMMARY.md) · [View WBS08 vs. WBS15 comparison](docs/WBS08_VS_WBS15_COMPARISON.md) · [View firmware architecture](docs/BODY_SCAN_2.md)
 
 ### Body Smart: protocol, provisioning and firmware
 

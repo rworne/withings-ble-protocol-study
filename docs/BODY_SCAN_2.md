@@ -4,6 +4,8 @@
 
 See the [Security Design overview and flowcharts](SECURITY_DESIGN.md) for the separation between factory identity, local access, provisioning, firmware approval and boot integrity.
 
+See also the **Body Scan (`WBS08`) vs. Body Scan 2 (`WBS15`)** comparisons: [executive summary](WBS08_VS_WBS15_EXECUTIVE_SUMMARY.md) and [technical comparison](WBS08_VS_WBS15_COMPARISON.md).
+
 Updated: December 20, 2026
 
 - [Scope and version coverage](#scope-and-version-coverage)
@@ -1755,7 +1757,7 @@ A separate `WSFLASH` component-update sequence reports bootloader version **11**
 
 ### External firmware banks and internal-image validation
 
-CRC-based boot validation and the normal updater's cryptographic approval are separate. No public-key verification was identified in this traced boot-validation path, and no DFU mode or unguarded alternate WPP firmware-transfer path was identified. See [alternate offline update paths and direct flash-manipulation risk](SECURITY_DESIGN.md#alternate-offline-update-paths-and-direct-flash-manipulation-risk) in the security overview.
+CRC-based boot validation and the normal updater's cryptographic approval are separate. No public-key verification was identified in this traced boot-validation path, and no DFU mode or unguarded alternate WPP firmware-transfer path was identified. See [alternate offline update paths](SECURITY_DESIGN.md#alternate-offline-update-paths) in the security overview.
 
 ### Weather and air-quality forecast caching (1831)
 

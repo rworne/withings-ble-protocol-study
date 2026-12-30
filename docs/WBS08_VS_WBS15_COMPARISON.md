@@ -1,0 +1,204 @@
+# WBS08 (Body Scan) vs. WBS15 (Body Scan 2) — Firmware & Hardware Comparison
+
+Offline comparison of stock firmware images (companion [executive summary](WBS08_VS_WBS15_EXECUTIVE_SUMMARY.md) · [Body Scan 2 reference](BODY_SCAN_2.md)):
+- **WBS08 (`Body Scan`, `v3201`)** — built `2025-10-16`
+- **WBS15 (`Body Scan 2`, `v1831`)** — built `2026-10-30`, plus component delta check against `v1781` and `v1811`
+
+> **Scope & evidence basis:** All findings in this document are based **solely** on: (1) **static analysis** of the stock firmware binaries (`WBS08 v3201`, `WBS15 v1781`/`v1811`/`v1831`), (2) **schemas, types, and counts** from the Withings app SQLite databases and GDPR CSV export, and (3) **Withings's own public documentation and marketing** (plus press repeating it). No hardware teardown, PCB/schematic inspection, bench RC-load testing, or access to Withings's server-side source code or remote flags was performed.
+>
+> **Redaction note:** Download tokens, keys, certificates, device IDs, build hostnames, internal firmware/flash addresses, and proprietary equations/coefficients are intentionally omitted. Findings below cover hardware, container layout, protocol, and feature differences only.
+
+---
+
+## 1. High-Level Summary
+
+WBS15 is **not a clean-sheet rewrite** of WBS08. The two models share the same codebase lineage (`63.5%` of WBS08's `≥6`-character ASCII strings also appear in WBS15; `44.3%` Jaccard overlap), the same build host, the same **`MAX30009`** bioimpedance/IPG AFE, the same **`MX25RXX35F`** external flash, the same **`SUDOSCAN`** nerve/EDA subsystem, and **byte-identical Wi-Fi radio firmware (`t=13`, `43430a1-roml`)**.
+
+The major generational differences fall into **four areas** *(note: WBS15 also updates the local body-composition algorithm from `1.6.3.0` to `1.6.4.1` — same core `5 / 50 / 250 kHz` family, with `789 / 796` matching `float32` constants, 6 active coefficient updates, and minor code changes)*:
+1. **MCU & container/recovery architecture** (192 KB RAM stack / legacy single-image container vs. STM32 256 KB RAM stack + boot selector + rescue/display app).
+2. **BLE security & provisioning** (no `WPPS` + soft-AP `WLAP`/`DHCPD`/`HTTPD` on WBS08 vs. `WPPS` TLS 1.3 + `0x09B2` + `getupdate` + BLE-only Wi-Fi provisioning on WBS15).
+3. **Redesigned smart handle (`WUCP`)** — display moved from the scale body onto the handle, paired with a new **`MAX86174`** green optical PPG AFE and **`DF880X`** force gauge.
+4. **Expanded BIA measurement table & cardio modes** (`1 kHz`, `500 kHz`, `800 kHz` added to the measurement table — though stock `v1831` only **reads/logs** them to raw `0xAC`, while local body composition still uses `5 / 50 / 250 kHz` only; active **`ICG`** step; **`bia_between_arms`** and **`ipg_ecg_left_body`** mux modes).
+
+---
+
+## 2. Container & Component Layout
+
+| Feature | WBS08 (`v3201`) | WBS15 (`v1831`) |
+| :--- | :--- | :--- |
+| Total file size | `1,325,892 B` (`1.3 MB`) | `1,710,660 B` (`1.6 MB`) |
+| Container header | Legacy `0x84`-byte header (with inner TLV directory) | Modern `0x80`-byte TLV header |
+| `t=1` Main app | `824,052 B` (`0x0C92F4`), `ver=3201` | `798,880 B` (`0x0C30A0`), `ver=1831` |
+| `t=4` Bootloader | `16,384 B` (`16 KB`), `ver=12` | `32,768 B` (`32 KB`), `ver=6` |
+| `t=9` Boot selector | *(absent)* | `32,768 B` (`FIRST_BOOT` / `UPDATE_BOOT_1/2`) |
+| `t=11` Rescue app | *(absent)* | `408,712 B` (recovery + Bluetooth update) |
+| `t=13` Wi-Fi FW | **`437,396 B`, SHA-256 `7287a09540c78713`** | **Byte-for-byte identical** (`43430a1-roml`, Feb 2022) |
+| `t=14` BT patchram | `47,924 B` (`BRCMcfgS`, `BCM43436S BT5.2`) | *(absent from container)* |
+| `t=15` Model tag | *(absent)* | `7 B` (`'WBS15'`) |
+
+### WBS15 Version Progression (`1781` → `1811` → `1831`)
+- **`1781` → `1811`:** only `t=1` (main app, `+304 B`) changed; `t=4`, `t=9`, `t=11`, `t=13`, and `t=15` are byte-identical.
+- **`1811` → `1831`:** `t=1` (`+376 B`) **and** `t=11` (rescue app, `+136 B`) changed; `t=4`, `t=9`, `t=13`, and `t=15` are byte-identical.
+
+---
+
+## 3. MCU & Memory Profile
+
+| Metric | WBS08 (`v3201`) | WBS15 (`v1831`) |
+| :--- | :--- | :--- |
+| RAM stack size | 192 KB RAM | 256 KB RAM |
+| Flash base family | Non-STM32 base (zero-based) | STM32 flash base |
+| Bootloader size | `16 KB` | `32 KB` |
+| Approx. IRQ vectors | `~255` | `~255` |
+| STM32 indicators | No `ECCR`/`LPTIM` strings | Explicit `STM32`, `ECCR`, `LPTIM`, `pwr_` |
+
+Both binaries also reference `bcm43438_request`/`release` and the WICED + lwIP networking stack.
+
+---
+
+## 4. Shared vs. Different Hardware & Subsystems
+
+### Confirmed Shared Hardware
+- **`MAX30009`** bioimpedance (BIA) and IPG analog front-end
+- **`MX25RXX35F`** external OSPI/SPI flash
+- **`43430a1-roml`** Wi-Fi radio firmware (`t=13`, identical SHA-256)
+- **`SUDOSCAN`** (nerve health / EDA sweat-gland conductance)
+- **`HALL` / `REED` / `HANDLE_DETECT`** markers
+
+### Hardware & Handle Architecture Differences
+- **Display placement & driver stack:**
+  - **WBS08:** display sits on the scale body; main app contains explicit **`ST7789XX` / `st7789v2`**, `BACKLIGHT`, and `RRE FONT` tags.
+  - **WBS15:** display moves onto the handle (larger screen). Those scale-body display driver tags are gone from `WBS15`'s main app; UI/screen events flow over **`WUCP`** (with `SCALE SCREEN FILTER` on the scale side).
+- **`WUCP` smart-handle link (`WBS15`-only, `44` string hits):**
+  - Subsystem tags: `WUCP`, `WUCP_CALIB_LOCK`, `WUCP_PRINT`, `WUCP_WLOG`, `HANDLE_PWR` (`power_request handle`, `[HANDLE_PWR] Probe missed`), `HANDLE CARDIO` (`[HANDLE CARDIO] Can't allocate ECG/IPG/BCG buffer`).
+  - Handles screen timeout events (`WUCP_TYPE_IS_LONGEVITY_SCREEN_TIMEOUT`) and forwards handle shell commands (e.g., `max86174`).
+- **`MAX86174` optical PPG AFE (`WBS15`-only, `5` hits):**
+  - `max86174 factory <mode> <duration> [<output> <green_current> <green_ti...>]`
+  - Green-LED optical PPG sensor absent from WBS08; aligns with `WBS15`'s `"PLACE YOUR THUMBS"`, `Longevity Scan`, and `ECG/PPG/ICG/IPG/BCG` storage strings.
+- **`DF880X` force gauge (`WBS15`-only):**
+  - `[DF880X] Force gauge factory calibation table not found` — calibrated force-gauge driver absent from WBS08.
+
+---
+
+## 5. BIA Frequencies, Mux Modes & Measurement Pipeline
+
+### Frequency Tables (`uint32` Hz arrays)
+- **Driver lookup table (identical in both):**
+  - Both WBS08 and WBS15 contain `10k, 20k, 40k, 50k, 100k, 200k, 5k, 6.25k, 70k, 150k, 250k, 500k, 800k, 30k, 48k, 248k`.
+  - Thus the `MAX30009` driver table on WBS08 **already includes `500 kHz` and `800 kHz`**.
+- **Measurement frequency table (differs):**
+  - **WBS08 (11 entries):** `5k, 50k, 250k, 6.25k, 10k, 20k, 30k, 40k, 100k, 150k, 200k` — stops at **`250 kHz`**.
+  - **WBS15 (13 entries):** `5k, 50k, 250k, 1k, 10k, 20k, 30k, 40k, 100k, 150k, 200k, 500k, 800k` — keeps the same `5k / 50k / 250k` lead trio, and adds **`1 kHz`, `500 kHz`, and `800 kHz`**.
+
+*(Note: `max30009` CLI help on WBS08 lists `5, 6.25, 50, 100, 200, 250 kHz`, while WBS15 lists all 13 frequencies up to `800 kHz`.)*
+
+### How `500 kHz` & `800 kHz` Are Actually Used in Stock WBS15 (`v1831`)
+From static analysis of stock `WBS15 v1831`:
+- **Read & logged only:** only **slots `0..2` (`5, 50, 250 kHz`, magnitude-only, no phase)** feed WBS15's local whole-body and segmental body-composition routines. Slots `3..12` — including **`500 kHz` (`slot 11`) and `800 kHz` (`slot 12`)** — have **zero numerical effect** on local body composition.
+- **No error impact on BIA:** failures in `slots 11 & 12` cannot flip BIA error flags (`0xCF`/`0xD5`) or block computation/upload of `slots 0..10`. Their only operational side-effect is sharing the sweep's retry counter (`5` per measurement / `79` total), which can add elapsed time before the cardio step-off check on retries/timeouts.
+- **Not in standard uploads:** absent from structured BIA records (`0xB0..0xB2` / `0xC8..0xCB`).
+- **Preserved only in raw `0xAC`:** every attempt (32-bit Hz, `Z`, phase, high & low current) is written to raw record type **`0xAC`** (48 B) in the local circular FIFO and only leaves the scale in raw binary dumps (`maint?action=store&source=1&type=5&format=bin`) or via BLE/WPP raw dump when **debug-mask bit `0x10`** is set.
+
+### Local Body-Composition Library (`1.6.3.0` vs. Newer `1.6.4.1`)
+**WBS15 runs a newer version of the local body-composition algorithm** (`1.6.4.1` vs. `1.6.3.0` in `WBS08 v3201`). Comparing the `796` `float32` constants in `WBS15 v1831`'s local body-composition library and the `~27 KB` FPU window preceding each version marker:
+- **Library version marker:** `0x01060300` (`1.6.3.0`) in WBS08 vs. `0x01060401` (`1.6.4.1`, algorithm ID `0x0D040106`) in WBS15.
+- **Exact constant overlap:** **`789 / 796` (`99.1%`)** match byte-for-byte in WBS08 (same base regression structure).
+- **Only `7` values from WBS15's body-comp library differ from WBS08 `v3201`** (all `6` numeric constants are **already present and identical across `WBS15 v1781`, `v1811`, and `v1831`**, with only `0x0D040106` added in `v1811`; exact coefficient values omitted):
+  - `0x0D040106` (WBS15 algorithm ID; `v1781` already carries `0x01060401` and `795 / 796` constants)
+  - Four updated multipliers in the fat-percentage routines
+  - Two updated scaling/offset constants for appendicular skeletal muscle mass (`ASMM`)
+- **Code-size/FPU delta:** `1,393` FPU instructions in WBS15's `~27 KB` window vs. `1,137` in WBS08 (`+256` FPU ops, `72.7%` opcode-multiset overlap), reflecting incremental code/branch updates in `1.6.4.1` rather than a full algorithm rewrite.
+- *(Caveat: not a full instruction-by-instruction disassembly of WBS08's `1.6.3.0` routines.)*
+
+### Mux Modes & Diagnostic Tooling
+- **Shared (9 core paths):** `bia_between_legs`, `bia_left_arm`, `bia_left_body`, `bia_left_leg`, `bia_right_arm`, `bia_right_body`, `bia_right_leg`, `ipg_ecg_between_legs`, `ipg_ecg_right_foot`.
+- **Added in WBS15:** `bia_between_arms`, `ipg_ecg_left_body`, `bia_loff` (lead-off), `bia_live_raw`, `bia_no_calib`, `bia_deciohms`, `bia_test_is_handle_detected`, `max30009 init [force]`.
+- **WBS08-only tooling:** `line_z`, `calib_on_electrode`, `vref_en`, loadable `SH-PLUGINS` / `SHELL PLUGINS`.
+
+### New Active Cardio / Scan Modes in WBS15
+- **Active `ICG` (Impedance Cardiography):** absent in WBS08; live strings in WBS15 include `[SCALE] User stepped off before ICG, abort` and `[SCALE MEASURE] Storage request for ECG/PPG/ICG/IPG/BCG: %d bytes`.
+- **Multi-lead ECG labels:** WBS15 adds explicit `ECG D1/D2/D3` raw/filtered and `6 lead` strings. (WBS08 carries explicit on-device `ECG DIAGNOSIS`, `ECG WAVE`, `P WAVE`, `QRS FEATURES`, `T WAVE`, and `INTEREST POINTS` subsystem tags.)
+- **Guided scans:** WBS15 adds `Daily Scan` and `Longevity Scan` (`"PLACE YOUR THUMBS"`).
+- **WBS08-only mode tags:** `PREGNANCY`, `EYE CLOSED`, `WEATHER`.
+- **Shared enum caution:** WBS15 contains `Cardiovascular aortic/pulmonic/mitral/tricuspid/apex`, `Stethoscope lung/wide`, and `Body temperature` inside a **shared Withings diagnostic-type enum table** — these do **not** indicate stethoscope or temperature sensors on Body Scan 2.
+
+---
+
+## 6. BLE Security, Provisioning & Protocol
+
+| Area | WBS08 (`v3201`) | WBS15 (`v1831`) |
+| :--- | :--- | :--- |
+| `WPPS` (TLS 1.3 over BLE) | Absent | Present (`wpps_thread`, `WPPS_HANDSHAKE_SUCCESS_EVT`, `[WPPS] sni:%s`) |
+| Device proof (`0x09B2`) | Absent | Present (`WPP_CMD_DEVICE_CHALLENGE`) |
+| `getupdate` (`cgi-bin/v2/firmware`) | Absent | Present (`action=getupdate&httpslink=2&...`) |
+| Soft-AP Wi-Fi setup | Full `WLAP` + `DHCPD` + `HTTPD` (`/cgi-bin/probe`, `/wifi_scan`, `/wifi_connect`) | Removed; BLE WPP only (`WIFI_SCAN`, `WIFI_GET_SETTINGS`, `WIFI_COUNTRY`) |
+| Direct device `/session` | `hashmethod=sha256`, `httpslink=2`, `trigger=weather,ds` | Same string present |
+| Hostname pattern | Model-specific `.withings.net` host (omitted) | Model-specific `.withings.net` host (omitted) |
+| WPP command diffs | `EVENTS_GET_V2`, `EVENTS_DEL`, `FEATURE_MASK_GET/SET`, `FEATURE_TAGS_SET_DEPRECATED_V2`, `STORED_MEASURE_SIGNAL_GET` | `WPP_CMD_CUSTOMIZATION_ID`, `WPP_CMD_DEVICE_CHALLENGE`, `WPP_CMD_FEATURE_TAGS_SET`, Wi-Fi WPP cmds |
+
+---
+
+## 7. WBS08 Capability Assessment (Running WBS15-Like Features)
+
+*(Strictly hardware/sensor capability — WBS15 binaries cannot be flashed onto WBS08 due to the different MCU memory map and container layout.)*
+
+- **Capable on existing WBS08 hardware:**
+  - All 7 core segmental BIA paths (`MAX30009`), `SUDOSCAN`/EDA, `PWV`, `ECG`, base `IPG`, and `43430a1` Wi-Fi.
+  - `Daily Scan` / `Longevity Scan` style UI state machines (using WBS08's existing sensors and body display).
+  - Commanding `MAX30009` at `1 / 500 / 800 kHz` is a software/config change (driver table already includes `500 kHz` and `800 kHz`), though **bench verification on known RC loads is needed** to confirm WBS08's PCB/mux/filter path holds magnitude and phase accuracy there. Notably, stock WBS15 `v1831` itself still computes local body composition from **`5 / 50 / 250 kHz` magnitude-only** — matching WBS08's core trio.
+- **Requires hardware/schematic verification:**
+  - Whether WBS08's analog mux matrix physically supports `bia_between_arms` and `ipg_ecg_left_body`.
+  - Whether `192 KB` RAM (vs. `256 KB` on WBS15) gives enough headroom for concurrent `ECG`/`ICG`/`IPG`/`BCG` buffering or TLS 1.3 (`WPPS`).
+- **Missing hardware on WBS08:**
+  - **`MAX86174`** green optical PPG sensor.
+  - **`DF880X`** calibrated force gauge.
+  - **`WUCP`** smart-handle co-processor and larger handle-mounted display.
+- **Not portable from binaries alone:**
+  - Cloud-side/proprietary derived models trained on `1/500/800 kHz`, `ICG`, or `PPG` without corresponding calibration constants and coefficients.
+
+---
+
+## 8. App Database & CSV Export Cross-Check (WBS15 `model=19`)
+
+Cross-checked schemas, measurement types, algorithm IDs, and counts (no personal health values) from an account using `WBS15` (`model=19`) in the Withings iOS app SQLite databases (`WTHealth.sqlite`, `SignalDB.sqlite`) and official GDPR CSV export (`other.csv`).
+
+### No Evidence of Server-Side BIS or `500–800 kHz` Body Composition
+- **`other.csv` frequencies:** contains impedance and phase **only** at **`5 kHz`, `6.25 kHz` (`Between Legs` only), `50 kHz`, and `250 kHz`** (`2,182–2,770` rows each; includes `Between arms`). **Zero** rows exist for `1 kHz`, `10–200 kHz`, `500 kHz`, or `800 kHz`.
+- **`WTHealth.sqlite` types:** **zero** `500`/`800`/`10k`/`100k`/BIS/Cole-Cole/`R0`/`Rinf`/cellular-age measurement types appear anywhere in the database.
+- **Stored algorithm IDs match on-scale firmware:** every `model=19` body-composition row carries `ZALGORITHMVERSION` in `0x0D040101`, `0x0D040104`, `0x0D040105`, or **`0x0D040106`** (`0x0D040106` is the exact on-scale getter ID in `WBS15 v1831`). The app/database retains the scale's local body-composition outputs rather than replacing them with a separate cloud BIS model.
+- **What `model=19` *does* add beyond local BIA** (visible in `other.csv` alongside handle-sensor updates): `Cardio Efficiency`, `Cardio Responsiveness`, `Heart Age`, `LEFT_VENTRICULAR_EJECTION_TIME`, `PRE_EJECTION_PERIOD`, `Glucose Resilience`, `VO2MAX`, `Vascular age`, and `Max Nerve Response Score (NRS) feet`.
+
+### `SignalDB.sqlite` Waveform Bundles (`model=19`, fw `1611`–`1831`)
+
+| `ZTYPE` | `ZPOSITION` | `ZFREQUENCY` (Hz) | `ZDURATION` (s) | Sample Size (B) | Count | Notes |
+| ---: | ---: | ---: | :--- | ---: | ---: | :--- |
+| `8` | `33` | `500` | `30` | `2` | `269` | Standard 30-second ECG (`wearposition=0`) |
+| `9` | `32` | `125` | `15` | `4` | `273` | ~15 s bundle (aligns with ~261 Vascular Age / ~268 NRS rows) |
+| `12` | `32` | `50` | `14` | `2` | `273` | ~15 s bundle |
+| `16` | `32` | `500` | `15` | `2` | `273` | ~15 s bundle |
+| `18` | `32` | `500` | `15` | `2` | `273` | ~15 s bundle |
+| `9` | `33` | `125` | `11–30` | `4` | `294` | Longer cardio/handle bundle |
+| `12` | `33` | `50` | `10–28` | `2` | `294` | Longer cardio/handle bundle |
+| `16` | `33` | `500` | `11–30` | `2` | `294` | Longer cardio/handle bundle |
+| `18` | `33` | `500` | `11–30` | `2` | `294` | Longer cardio/handle bundle |
+
+*Observed vs. inferred:* `ZTYPE`, `ZPOSITION`, `ZFREQUENCY`, `ZDURATION`, sample size, and counts are directly observed in `SignalDB.sqlite`. Exact modality assignments for numeric `ZTYPE` `9`, `12`, `16`, and `18` (e.g., ECG leads vs. IPG/ICG/PPG/BCG) are not labelled in the SQLite schema.
+
+*(Note: `model=16` rows also seen in the same database carry older algorithm IDs `0x0D020600` / `0x0D030100` and have no segmental, PWV, or `SignalDB` records — indicating a different scale model, not `WBS08`.)*
+
+---
+
+## 9. Public BIS Marketing Claims vs. Observed Firmware & Export Data
+
+Withings explicitly markets Body Scan 2 as using **multi-frequency Bioimpedance Spectroscopy (BIS)** across **13 frequencies up to `800 kHz`**, and press/community coverage (`withings.com`, `PR Newswire`, `Engadget`, `Reddit`) repeats that framing — claiming the expanded spectrum distinguishes intracellular vs. extracellular fluid to power active cell mass, cellular age, metabolic efficiency, and 6-zone body composition (arms, legs, torso, and abdomen).
+
+| Public Claim | Status in Stock `WBS15 v1831` & Exported Data |
+| :--- | :--- |
+| Sweeps **13 frequencies up to `800 kHz`** | **Observed** — `MAX30009` sweeps all 13 entries (`1 kHz`–`800 kHz`). |
+| Uses **`500` & `800 kHz`** for body composition | **Not observed in `v1831` or exports** — slots `3..12` are written only to raw `0xAC` records (uploaded only when debug-mask bit `0x10` is set). Local body composition uses **`5 / 50 / 250 kHz` magnitude-only** (no phase). |
+| **BIS / Cole-Cole** fluid modeling | **Not observed locally or in exports** — no phase-based or Cole-Cole fitting in local body-comp math; `WTHealth.sqlite` and `other.csv` contain zero `500/800 kHz`, `R0`, `Rinf`, or BIS fields. |
+| **Active cell mass / cellular age / metabolic efficiency** | **Not observed** in stock `v1831` or in the checked `WTHealth.sqlite` / `other.csv`. (`"See your age in your app"` refers to Vascular Age.) |
+| **6 separate body zones** (incl. abdomen) | **Not observed as a 6th local zone** — local outputs are whole-body + 5 segments (`Right arm`, `Right leg`, `Left arm`, `Left leg`, `Torso`), plus whole-body **visceral fat index** (`0xAA`). |
+| **Major new body-comp algorithm** | **Incremental tweak** — `789 / 796` (`99.1%`) of `v1831`'s local `float32` constants match `WBS08 v3201`; `WTHealth.sqlite` retains the scale's own local `0x0D040106` outputs. |
+
+*Fair caveat:* these findings only describe **stock `WBS15 v1831`** and the **inspected account's app database and CSV export**. They do not rule out future firmware/backend updates or remotely gated server-side flags enabling `500–800 kHz`, BIS modeling, or additional cloud-computed biomarkers later.
