@@ -22,6 +22,13 @@ The objective is to document observed protocol behavior and provide enough techn
 
 For the device identity, local-access and firmware-approval trust boundaries, see the [Security Design overview and flowcharts](docs/SECURITY_DESIGN.md).
 
+## What's New
+
+- **December 30, 2026:** Added sanitized **Body Scan (`WBS08`) vs. Body Scan 2 (`WBS15`)** comparison documents ([executive summary](docs/WBS08_VS_WBS15_EXECUTIVE_SUMMARY.md) · [technical comparison](docs/WBS08_VS_WBS15_COMPARISON.md)), covering shared `MAX30009` / Wi-Fi hardware, `v1.6.3.0` → `v1.6.4.1` body-composition updates, `500/800 kHz` raw `0xAC` logging, handle sensor additions (`MAX86174` PPG, `DF880X` force gauge), and public BIS claims vs. observed stock firmware and export data.
+- **December 25, 2026:** Synced **Sleep** (`1531`/`6201` comparison + live **`6251`** pairing trace and synthetic `0x010D` JSON in [SLEEP.md](docs/SLEEP.md)), **BeamO** (`691`/`771`/`781` tag `12`/`49`/`133`/`134` findings, no separate Afib tag, and `T21` thermometer-screen animation in [BEAMO.md](docs/BEAMO.md)), **Body Scan 2** (two-account certificate behavior, high-level BIA/raw `0xAC` audit, and live-tested emulator flows in [BODY_SCAN_2.md](docs/BODY_SCAN_2.md)), **BPM Vision** (shared `WPM08`/`WPM07` EU ECG e-labels and `mit` intervals in [BPM_VISION.md](docs/BPM_VISION.md)), **BPM Connect** (`0x0131`, `0x014A`, static shell note in [BPM_CONNECT.md](docs/BPM_CONNECT.md)), and shared WPP updates (`0x09D5`, `0x0131`, `0x014A`, `0x0106` `p_wifi` codes in [COMMAND_REFERENCE.md](docs/COMMAND_REFERENCE.md) · [PROTOCOL.md](docs/PROTOCOL.md)).
+- **December 21, 2026:** Added **BeamO Extra menu / T-Rex on-device photos** ([Settings / Extra](docs/images/beamo/beamo_extra_menu.jpg) · [Extra submenu](docs/images/beamo/beamo_game_menu.jpg) · [Press to play](docs/images/beamo/beamo_press_to_play.jpg)), localized UI string tables for [Body Scan 2 (635)](docs/BODY_SCAN_2_LOCALIZED_STRINGS.md), [BeamO (550)](docs/BEAMO_LOCALIZED_STRINGS.md), and [BPM Vision (445)](docs/BPM_VISION_LOCALIZED_STRINGS.md), and updated [BPM_VISION.md](docs/BPM_VISION.md) (`121 → 221`, accounted-for 2,927-byte SPI flash diff, `ST7789V2` LCD, and resolved `STM32WB55` coprocessor FW `1.19.1.2`).
+- **December 20, 2026:** Updated [BODY_SCAN_2.md](docs/BODY_SCAN_2.md) with `640 × 172` TFT/IPS display findings, embedded screen ID dispatch (`1–26`), regenerated glyph contact sheets, [runtime tints & animations](docs/images/body-scan-2/runtime-tints-and-animations.png), weather/AQI cloud-sync caching, and the Hall-sensor `0x3E` calibration check.
+
 ## Research Overview
 
 The investigation explores several aspects of the Withings BLE protocol:
