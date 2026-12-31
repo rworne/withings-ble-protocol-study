@@ -14,7 +14,7 @@ Offline comparison of stock firmware images (companion [executive summary](WBS08
 
 WBS15 is **not a clean-sheet rewrite** of WBS08. The two models share the same codebase lineage (`63.5%` of WBS08's `≥6`-character ASCII strings also appear in WBS15; `44.3%` Jaccard overlap), the same build host, the same **`MAX30009`** bioimpedance/IPG AFE, the same **`MX25RXX35F`** external flash, the same **`SUDOSCAN`** nerve/EDA subsystem, and **byte-identical Wi-Fi radio firmware (`t=13`, `43430a1-roml`)**.
 
-The major generational differences fall into **four areas** *(note: WBS15 also updates the local body-composition algorithm from `1.6.3.0` to `1.6.4.1` — same core `5 / 50 / 250 kHz` family, with `789 / 796` matching `float32` constants, 6 active coefficient updates, and minor code changes)*:
+The major generational differences fall into **four areas** *(note: WBS15 also updates the local body-composition library from `1.6.3.0` to `1.6.4.1` — keeping the shared `5 / 50 / 250 kHz` fat-regression backbone with `789 / 796` matching `float32` constants and 6 active coefficient updates, while adding a **main-path `1–250 kHz` / `1–40 kHz`-phase Cole-form spectral fitter**, boundary clamping, and an updated athlete helper)*:
 1. **MCU & container/recovery architecture** (192 KB RAM stack / legacy single-image container vs. STM32 256 KB RAM stack + boot selector + rescue/display app).
 2. **BLE security & provisioning** (no `WPPS` + soft-AP `WLAP`/`DHCPD`/`HTTPD` on WBS08 vs. `WPPS` TLS 1.3 + `0x09B2` + `getupdate` + BLE-only Wi-Fi provisioning on WBS15).
 3. **Redesigned smart handle (`WUCP`)** — display moved from the scale body onto the handle, paired with a new **`MAX86174`** green optical PPG AFE and **`DF880X`** force gauge.
@@ -208,7 +208,7 @@ Withings explicitly markets Body Scan 2 as using **multi-frequency Bioimpedance 
 | **60+ biomarkers** | **Direct count:** **`54`** strict health metrics (`58` incl. `BIA error` + 3 quality scores; `59` splitting HTNF probability from flag). See itemized breakdown in [WBS15_CLAIMS_VS_EVIDENCE.md](WBS15_CLAIMS_VS_EVIDENCE.md#6-itemized-biomarker-count-model19--body-scan-2). |
 | **Major new body-comp algorithm** | **Incremental tweak** — `789 / 796` (`99.1%`) of `v1831`'s local `float32` constants match `WBS08 v3201`; `WTHealth.sqlite` retains the scale's own local `0x0D040106` outputs. |
 
-*Fair caveat:* these findings only describe **stock `WBS15 v1831`** and the **inspected account's app database and CSV export**. They do not rule out future firmware/backend updates or remotely gated server-side flags enabling `500–800 kHz`, BIS modeling, or additional cloud-computed biomarkers later.
+*Fair caveat:* these findings only describe **stock `WBS15 v1831`** and the **inspected account's app database and CSV export**. On-device `1–250 kHz` / `1–40 kHz`-phase Cole-form fitting **already runs on the main path**; what remains absent today — and could be added via future firmware/backend updates or remotely gated server-side flags — is `500–800 kHz` usage, standalone server-side BIS fluid modeling, or additional cloud-computed biomarkers.
 
 ### Addendum (December 30, 2026): Status of Launch-Era Cellular & Metabolic Claims
 

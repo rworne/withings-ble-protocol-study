@@ -8,7 +8,7 @@ A plain-language summary of what actually changed between the Withings **Body Sc
 
 **Body Scan 2 is an evolution, not a replacement for Body Scan's core scale engine.**
 
-- **Body fat & muscle mass use a newer version of the same formula family.** Both scales use the same core bioimpedance sensor and the same core frequencies (`5 / 50 / 250 kHz`), while Body Scan 2 updates the local body-composition library from **`v1.6.3.0` to `v1.6.4.1`** (`99.1%` matching constants, plus 6 active constant tweaks and minor logic updates).
+- **Body fat & muscle mass build on the same core formula family — with real preprocessing changes.** Both scales use the same core bioimpedance sensor and share the same `5 / 50 / 250 kHz` ordinary fat-regression backbone (`v1.6.3.0` → `v1.6.4.1`, `99.1%` matching constants), while Body Scan 2 **adds a main-path four-parameter Cole-form spectral fitter** (`1–250 kHz` magnitudes, `1–40 kHz` phase; raw inputs as fallback on error), boundary clamping, an updated athlete helper, and 6 active constant updates. **`500 / 800 kHz` remain omitted** from body composition.
 - **The big upgrades are in the handle, security, and platform reliability** — not in a brand-new body-composition algorithm.
 
 ---
@@ -18,8 +18,8 @@ A plain-language summary of what actually changed between the Withings **Body Sc
 | Area | Body Scan (`WBS08`) | Body Scan 2 (`WBS15`) | Bottom Line |
 | :--- | :--- | :--- | :--- |
 | **Core body-comp sensor** | `MAX30009` | `MAX30009` (same) | Same measurement engine |
-| **Local body-comp formulas** | `v1.6.3.0` | **Newer `v1.6.4.1`** (`99.1%` same constants) | Same formula family, with 6 active constant updates & minor code tweaks |
-| **Extra frequencies (`1 / 500 / 800 kHz`)** | `500/800 kHz` in driver table, not in sweep | `500/800 kHz` **omitted from body-comp adapter** (raw `0xAC` only); `1–250 kHz` enter conditional fitter | **`500/800 kHz` unused** for body comp |
+| **Local body-comp formulas** | `v1.6.3.0` | **Newer `v1.6.4.1`** (`99.1%` same constants) | Shared `5 / 50 / 250 kHz` regression backbone **+ main-path Cole-form preprocessing**, 6 constant updates & clamping changes |
+| **Extra frequencies (`1 / 500 / 800 kHz`)** | `500/800 kHz` in driver table, not in sweep | `500/800 kHz` **omitted from body-comp adapter** (raw `0xAC` only); `1–250 kHz` enter **main-path** fitter | **`500/800 kHz` unused** for body comp |
 | **BIS (Cole-Cole / phase modeling)** | Not run locally | **Main preprocessing path:** 4-param Cole-form fitter (`1–250 kHz` mag, `1–40 kHz` phase; raw fallback on error) | **Partially supported** (path verified; `500/800 kHz` omitted) |
 | **Server-side BIS evidence** | N/A | None found in app DB or CSV export | App stores the scale's own body-comp outputs |
 | **Smart handle & display** | Smaller display on scale body | Larger display moved onto the handle (`WUCP`) | Major physical/UX redesign |
@@ -36,7 +36,7 @@ A plain-language summary of what actually changed between the Withings **Body Sc
    In stock Body Scan 2 firmware (`v1831`), those frequencies are swept and stored only in raw diagnostic records (`0xAC`) that are hidden from normal uploads unless a debug flag is turned on.
 2. **Real-world exports confirm it.**
    Body Scan 2's app database and CSV export only contain `5 / 6.25 / 50 / 250 kHz` impedance and phase, with zero `500/800 kHz` or BIS/Cole-Cole fields. The database's algorithm ID matches the exact formula version running locally on the scale.
-3. **Body Scan 2 runs a newer version of the body-comp algorithm (`v1.6.4.1` vs. `v1.6.3.0`).** It keeps the same core formula family (`99.1%` matching constants) with 6 active constant tweaks — four in the fat-percentage routines and two for appendicular skeletal muscle mass scaling — plus minor logic additions (exact coefficient values omitted; all 6 were already present across `v1781`, `v1811`, and `v1831`). Beyond those updates, hardware consistency, electrode contact, calibration, and handle ergonomics remain the biggest remaining factors in real-world differences.
+3. **Body Scan 2 updates both the preprocessing stage and the local library (`v1.6.4.1` vs. `v1.6.3.0`).** On its **main path**, it runs a four-parameter Cole-form spectral fitter across `1–250 kHz` magnitudes and `1–40 kHz` phase (raw inputs as fallback on error; `500 / 800 kHz` omitted) before feeding the shared `5 / 50 / 250 kHz` fat-regression backbone (`99.1%` matching constants), alongside sex-dependent upper clamping, an updated athlete helper, and 6 active constant updates — four in the fat-percentage routines and two for appendicular skeletal muscle mass scaling (exact coefficient values omitted; all 6 were already present across `v1781`, `v1811`, and `v1831`). Beyond those algorithm changes, hardware consistency, electrode contact, calibration, and handle ergonomics remain major factors in real-world differences.
 
 ### Public Marketing Claims vs. What Was Observed
 Withings publicly markets Body Scan 2 as using **Bioimpedance Spectroscopy (BIS)** across **13 frequencies up to `800 kHz`** (repeated on `withings.com`, `PR Newswire`, `Engadget`, and `Reddit`), claiming those extra frequencies power intracellular/extracellular fluid insights, active cell mass, cellular age, metabolic efficiency, and 6-zone body composition (including the abdomen).
@@ -51,7 +51,7 @@ Withings publicly markets Body Scan 2 as using **Bioimpedance Spectroscopy (BIS)
 | 6 separate body zones (incl. abdomen) | **Not observed as a 6th local zone** — outputs are whole-body + 5 segments (`RA`, `RL`, `LA`, `LL`, `Torso`) plus a whole-body visceral fat index. |
 | 60+ biomarkers | **Direct count:** **`54`** strict health metrics (`58` incl. `BIA error` + 3 quality scores; `59` splitting HTNF probability from flag). |
 
-*Note:* this describes stock `WBS15 v1831` and the inspected exports today — Withings could enable `500–800 kHz`, BIS modeling, or additional cloud-side metrics in a future firmware/backend update or behind remote flags.
+*Note:* this describes stock `WBS15 v1831` and the inspected exports today. On-device `1–250 kHz` / `1–40 kHz`-phase Cole-form fitting **already runs on the main path**; what remains absent today — and could still be added in a future firmware/backend update or behind remote flags — is `500–800 kHz` usage, standalone server-side BIS fluid modeling, or additional cloud-computed biomarkers.
 
 *Addendum (December 30, 2026):* The launch-era **cellular/metabolism claims** (*cellular age*, *active cell mass*, *metabolic efficiency*) ultimately boil down to **pre-release features dropped without explanation** — though they remained on Withings's landing page right up until the scale went on sale (documented in the June 2026 [`r/withings` thread](https://www.reddit.com/r/withings/comments/1u23vdz/pay_wall_on_body_scan_2_features/) and screenshots, where `u/TeamWithings` confirmed *cellular age* *"will not be available with BodyScan 2"*). They are absent from the live US FAQ, BIA support article, and July 28, 2026 `collections/bodyscan-2` snapshot; the live Hong Kong storefront (`withings.com.hk`, an authorized partner doing business as *Withings (Hong Kong & Macao)*) still displays outdated launch copy including *Cellular Age (Phase Angle)* and *Segmental body composition at 800kHz* — sloppy oversight on Withings's part. **This does *not* negate the separate, still-active claims of `BIS` and `500–800 kHz` (`13`-frequency) scans**, which remain evaluated separately above. See the full source-by-source timeline (incl. Dec 29, 2025 US press release PDF, Jan 4, 2026 CES video, and Tanita/InBody `1,000 kHz` comparisons) in [WBS15_CLAIMS_VS_EVIDENCE.md](WBS15_CLAIMS_VS_EVIDENCE.md#addendum-december-30-2026-status-of-launch-era-cellular--metabolic-claims).
 
@@ -60,6 +60,7 @@ Withings publicly markets Body Scan 2 as using **Bioimpedance Spectroscopy (BIS)
 ## What *Is* Genuinely New in Body Scan 2
 
 - **Redesigned smart handle:** Houses the larger screen plus a dedicated co-processor link, a green-LED optical pulse sensor (`MAX86174`), and a calibrated force gauge (`DF880X`).
+- **Main-path spectral preprocessing (`1–250 kHz`):** Adds an on-device four-parameter Cole-form curve fitter (`1–250 kHz` magnitudes, `1–40 kHz` phase; raw inputs as fallback on error) ahead of the shared `5 / 50 / 250 kHz` fat-regression backbone — a substantive preprocessing upgrade even though `500 / 800 kHz` remain omitted.
 - **Expanded cardio/scan flows:** Adds active impedance cardiography (`ICG`), an arm-to-arm impedance path, guided **Daily Scan** / **Longevity Scan** flows, and additional cardio/waveform recordings (~15-second and 30-second bundles alongside Vascular Age and ECG readings).
 - **Modernized security & update safety:** Moves to encrypted TLS 1.3 over Bluetooth (`WPPS`), removes the old Wi-Fi hotspot setup portal, and adds a separate boot selector and recovery image.
 
