@@ -1,0 +1,119 @@
+# Body Scan 2 (`WBS15`) — Advertised Claims vs. Direct Evidence
+
+> **Status & evidence basis (as of 12/30/2026):** All findings below are based **solely** on: (1) **static analysis** of stock firmware binaries (`WBS15 v1781`/`v1811`/`v1831` and `WBS08 v3201`), (2) **schemas, algorithm IDs, types, and counts** from the Withings iOS app SQLite databases (including decompressed `Z_MODELCACHE`) and official GDPR CSV export, and (3) **Withings's own published pages**. No physical teardown, schematic inspection, bench RC-load testing, or access to Withings's server-side source code or remote flags was performed.
+>
+> **Companion docs:** [WBS08 vs. WBS15 executive summary](WBS08_VS_WBS15_EXECUTIVE_SUMMARY.md) · [WBS08 vs. WBS15 technical comparison](WBS08_VS_WBS15_COMPARISON.md) · [Body Scan 2 reference](BODY_SCAN_2.md)
+>
+> **Note:** You cannot strictly prove a negative, and future firmware or backend updates may change any of these behaviors. Rather than relying on absence alone, each item below documents **direct positive evidence of what Body Scan 2 actually does instead**. Withings feedback and corrections are welcome.
+>
+> *No personal health values, account IDs, keys, certificates, internal firmware/flash addresses, proprietary equations/coefficients, or download tokens are included.*
+
+---
+
+## Summary Table
+
+| Advertised Claim | What `WBS15 v1831` & Export Data Directly Do Instead |
+| :--- | :--- |
+| **Multi-frequency BIS (up to 800 kHz) drives body composition** | Only **`5 / 50 / 250 kHz` magnitude-only (no phase)** feed local regressions; `slots 3..12` are logged only to debug-gated raw record `0xAC` and cannot affect BIA results or error flags. |
+| **BIS separates intracellular & extracellular water** | `ICW` is computed locally from **height, weight, and `z6` (~5/6.25 kHz magnitude) alone**; `ECW` is simply **`TBW − ICW`**. |
+| **Brand-new body-composition engine** | `WBS15` runs **`v1.6.4.1`** (`0x0D040106`), sharing **`789 / 796` (`99.1%`)** byte-identical `float32` constants with `WBS08 v3201` (`v1.6.3.0`). |
+| **6-zone body composition (incl. separate abdomen zone)** | Firmware table emits **5 segments** (`RA`, `RL`, `LA`, `LL`, residual `Torso`), plus a whole-body **visceral fat index** (`0xAA`). |
+| **Cellular age, active cell mass, metabolic efficiency** | On-device `"See your age in your app"` prompt points to **Vascular Age** (PWV centiles); all firmware `"cellular"` hits refer to an unpopulated `LTE-M` modem footprint. |
+| **60+ biomarkers** | Exact count excluding raw impedance/phase, quality scores, and `BIA error`: **`54`** (`58` incl. `BIA error` + 3 quality scores; `59` splitting HTNF probability from flag). |
+
+---
+
+## 1. BIS vs. BIA (`500 kHz` & `800 kHz` Are Swept, Not Used)
+
+**Published claims:**
+- [Withings BodyScan 2 FAQ](https://support.withings.com/hc/en-us/articles/42653646388625-BodyScan-2-Frequently-asked-questions-FAQ) — 13 bioelectrical frequencies up to `800 kHz`
+- [Withings Scales](https://www.withings.com/en-us/collections/scales) — multi-frequency BIS up to `800 kHz`
+- [Withings BodyScan 2 US Press Release](https://media.withings.com/press/press-releases/body-scan-2/press-release-US.pdf) — ultra-high-frequency BIS
+
+**Direct evidence of what `WBS15 v1831` does instead:**
+- **Sweep table (13 × `uint32_le` Hz):** `[5000, 50000, 250000, 1000, 10000, 20000, 30000, 40000, 100000, 150000, 200000, 500000, 800000]`.
+  - **Yes, the hardware physically sweeps all 13 frequencies** (high & low current, `Z` + phase).
+  - **Only slots `0..2` (`5, 50, 250 kHz`), magnitude only (no phase),** are passed into the local body-composition library.
+- **Explicitly non-fatal:** Failures in `slots 11 & 12` (`500` & `800 kHz`) **cannot** flip BIA `rc`/error flags (`0xCF`/`0xD5`) and **cannot** block calculation or upload of `slots 0..10`. Their only runtime side-effect is sharing the sweep retry counter (`5` per measurement / `79` total).
+- **Excluded from structured uploads:** `slots 3..12` are **not** serialized into standard BIA upload records (`0xB0..0xB2` / `0xC8..0xCB`).
+- **Debug-gated raw record only:** Every attempt is written to raw record type **`0xAC`** (48 B) in the local circular FIFO. That record only leaves the scale in raw binary HTTP dumps (`maint?action=store&source=1&type=5&format=bin`) or BLE/WPP raw dumps when **debug-mask bit `0x10`** is set.
+- **Confirmed in app DB & CSV export:**
+  - `other.csv` exports impedance and phase **only** for **`5 kHz`, `6.25 kHz` (`Between Legs` only), `50 kHz`, and `250 kHz`** (`2,182–2,770` rows each; includes `Between arms`). Zero rows exist for `1`, `10–200`, `500`, or `800 kHz`.
+  - `WTHealth.sqlite` records `ZALGORITHMVERSION` **`0x0D040106`** (plus earlier `0x0D040101` / `0x0D040104` / `0x0D040105`), which is the exact value returned by the scale's **on-device** algorithm getter — showing the database retains the scale's own BIA outputs rather than replacing them with a separate cloud BIS model.
+
+---
+
+## 2. Intracellular & Extracellular Water (`ICW` / `ECW`)
+
+**Published claims:**
+- [Withings BodyScan 2 BIA Support Article](https://support.withings.com/hc/en-us/articles/45129331328913-BodyScan-2-Bioelectrical-Impedance-Analysis-BIA)
+- [Withings BodyScan 2 US Press Release](https://media.withings.com/press/press-releases/body-scan-2/press-release-US.pdf)
+
+**Direct evidence of what `WBS15 v1831` does instead:**
+- **`TBW` (type `77` / `0x4D`):** computed locally in the scale's `BIA` library.
+- **`ICW` (type `168` / `0xA8`):** computed locally from **height, weight, and `z6` (~5/6.25 kHz magnitude) alone** — no `500/800 kHz`, no phase angle, and no Cole-Cole fitting.
+- **`ECW` (type `169` / `0xA9`):** computed locally simply as **`TBW − ICW`**.
+
+This directly contradicts the idea that `500/800 kHz` BIS spectroscopy drives the scale's reported `ICW` and `ECW` values today.
+
+---
+
+## 3. Algorithm Continuity (`WBS08 v3201` vs. `WBS15 v1831`)
+
+Instead of a brand-new BIS engine, static comparison shows `WBS15` runs an **incremental newer revision** of `WBS08`'s local BIA library:
+- **`WBS08 v3201`:** marker `0x01060300` (`v1.6.3.0`).
+- **`WBS15 v1831`:** marker `0x01060401` (`v1.6.4.1`, algorithm ID `0x0D040106`).
+- **Exact constant overlap:** **`789 / 796` (`99.1%`)** of `WBS15`'s extracted `float32` regression constants appear **byte-for-byte** in `WBS08 v3201`, using the same `MAX30009` AFE and the same `5 / 50 / 250 kHz` magnitude-only inputs.
+- **Only 6 numeric constants differ verbatim** (all already present and identical across `WBS15 v1781`, `v1811`, and `v1831`; exact coefficient values omitted):
+  - Four updated multipliers in the fat-percentage routines
+  - Two updated scaling/offset constants for appendicular skeletal muscle mass (`ASMM`)
+  - *(Plus algorithm ID `0x0D040106`, added in `v1811`.)*
+- **FPU instruction count (`~27 KB` window before marker):** `1,393` (`WBS15`) vs. `1,137` (`WBS08`), `72.7%` opcode-multiset overlap.
+
+---
+
+## 4. Segmental Zones (5 Emitted Segments, No Separate Abdomen Zone)
+
+**Direct evidence of what `WBS15 v1831` does instead:**
+- Firmware position-name table defines `2` = `Right arm`, `3` = `Left arm`, `10` = `Left leg`, `11` = `Right leg`, `12` = `Torso`.
+- Segment emission table contains **exactly `[2, 11, 3, 10, 12]`**:
+  - `Right arm`, `Right leg`, `Left arm`, `Left leg`, and **`Torso`** (computed as the residual: whole-body minus the four limbs).
+- There is **no** separate local abdomen fat-mass or muscle-mass output — only a whole-body **visceral fat index** (`170` / `0xAA`, clamped `[1.0, 20.0]`, uploaded at `pos=7`).
+- Both `WTHealth.sqlite` (`1,430` rows per segmental type) and `other.csv` (`1,390` rows per segmental type) contain **only those 5 positions** (`Right arm`, `Right leg`, `Left arm`, `Left leg`, `Torso`).
+
+---
+
+## 5. Cellular Age, Active Cell Mass & Metabolic Efficiency
+
+**Published claim:**
+- [Withings BodyScan 2 US Press Release](https://media.withings.com/press/press-releases/body-scan-2/press-release-US.pdf) — Cellular Health & Metabolic Efficiency (`cellular age`, `active cell mass`, `metabolic efficiency`)
+
+**Direct evidence of what exists instead:**
+- The scale's `"See your age in your app"` prompt refers to **Vascular Age** (PWV centiles), **not** cellular age.
+- Every `"cellular"` string hit in `WBS15 v1831` refers to the unpopulated **`LTE-M` cellular modem** footprint, not cellular biology.
+- Zero BIS/spectroscopy/Cole-Cole/cellular-age/ACM/metabolic-efficiency strings exist in `WBS15 v1831` (note: regex hit `"Bis"` is German *"Bis bald"* — "See you soon"; `"acm"` is three random machine-code bytes).
+- Across all **20** main-account SQLite databases (including decompressed Core Data `Z_MODELCACHE` schemas) and all **33** empty CSV placeholders, there are **zero** tables, columns, files, or populated rows for these metrics.
+
+---
+
+## 6. Itemized Biomarker Count (`model=19` / Body Scan 2)
+
+**Direct count** (excluding raw impedance/phase, quality scores, and `BIA error`):
+
+| Category | Count | Metrics |
+| :--- | ---: | :--- |
+| Whole-body composition & metabolic | `23` | Weight, BMI, Fat mass, Fat %, Fat-free mass, Fat-free %, Bone mass, Bone %, Muscle mass, Muscle %, Hydration, Hydration %, Intracellular water, Extracellular water, Skeletal muscle mass, Skeletal muscle %, Skeletal muscle mass index, Fat mass index, Muscle mass index, Visceral fat, BMR, Metabolic age, Body Profile |
+| Segmental (5 separate zones) | `15` | Fat mass × 5, Fat-free mass × 5, Muscle mass × 5 (`Right arm`, `Right leg`, `Left arm`, `Left leg`, `Torso`) |
+| Vascular, heart & cardio | `11` | PWV, Vascular Age, Standing Heart Rate, ECG / AFib result, Hypertension Risk Notification, Heart Age, Cardio Efficiency, Cardio Responsiveness, `LVET`, `PEP`, `VO2MAX` |
+| Nerve health | `4` | EDA left foot, EDA right foot, EDA feet, Max Nerve Response Score (`NRS`) |
+| Other derived | `1` | Glucose Resilience |
+| **Total (strict health metrics)** | **`54`** | **`58`** if adding `BIA error` + Vascular Age / `LVET` / `PEP` quality scores; **`59`** if counting HTNF probability separately from its flag |
+
+*(Raw electrical readings — `5 / 50 / 250 kHz` × `8` paths × Z/phase, plus `6.25 kHz` between legs — add ~50 more raw numbers on top if counted.)*
+
+---
+
+## 7. Honest Boundary (What Static Analysis Cannot Rule Out)
+
+- Because `WBS15` **does** preserve all 13 frequencies (`1–800 kHz`, `Z` + phase) in raw record `0xAC` and exposes a remote setter for **debug-mask bit `0x10`**, Withings *could* theoretically pull raw dumps and compute BIS or cellular metrics strictly on its servers (either for other cohorts or in a future update).
+- However, as of **12/30/2026**, there is **zero** evidence in stock `WBS15 v1831`, the inspected app databases, or the GDPR CSV export that this occurs today — and strong direct evidence that the scale computes body composition and `ICW`/`ECW` locally using `BIA` (`5 / 50 / 250 kHz` magnitude-only, `v1.6.4.1`).

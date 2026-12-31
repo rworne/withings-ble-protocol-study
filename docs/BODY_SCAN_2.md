@@ -4,7 +4,7 @@
 
 See the [Security Design overview and flowcharts](SECURITY_DESIGN.md) for the separation between factory identity, local access, provisioning, firmware approval and boot integrity.
 
-See also the **Body Scan (`WBS08`) vs. Body Scan 2 (`WBS15`)** comparisons: [executive summary](WBS08_VS_WBS15_EXECUTIVE_SUMMARY.md) and [technical comparison](WBS08_VS_WBS15_COMPARISON.md).
+See also the **Body Scan (`WBS08`) vs. Body Scan 2 (`WBS15`)** comparisons: [executive summary](WBS08_VS_WBS15_EXECUTIVE_SUMMARY.md), [technical comparison](WBS08_VS_WBS15_COMPARISON.md), and [claims vs. direct evidence](WBS15_CLAIMS_VS_EVIDENCE.md).
 
 Updated: December 20, 2026
 

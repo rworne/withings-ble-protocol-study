@@ -1,6 +1,6 @@
 # Body Scan (WBS08) vs. Body Scan 2 (WBS15) — Executive Summary
 
-A plain-language summary of what actually changed between the Withings **Body Scan (`WBS08`)** and **Body Scan 2 (`WBS15`)**. See the [technical comparison](WBS08_VS_WBS15_COMPARISON.md) and the [Body Scan 2 reference](BODY_SCAN_2.md) for supporting details.
+A plain-language summary of what actually changed between the Withings **Body Scan (`WBS08`)** and **Body Scan 2 (`WBS15`)**. See the [technical comparison](WBS08_VS_WBS15_COMPARISON.md), [claims vs. evidence](WBS15_CLAIMS_VS_EVIDENCE.md), and the [Body Scan 2 reference](BODY_SCAN_2.md) for supporting details.
 
 > **Scope & evidence basis:** All findings here are based **solely** on: (1) **static analysis** of the stock firmware images, (2) **data and schemas** from the Withings app SQLite databases and official CSV export, and (3) **Withings's own public documentation and marketing** (plus press repeating it). No physical teardown, schematic inspection, bench testing, or access to Withings's backend/server-side code was performed.
 
@@ -46,8 +46,10 @@ Withings publicly markets Body Scan 2 as using **Bioimpedance Spectroscopy (BIS)
 | Sweeps 13 frequencies up to `800 kHz` | **True** — the sensor sweeps all 13 frequencies. |
 | Uses `500` & `800 kHz` for body comp | **Not observed** — logged to debug record `0xAC` only; local body comp still uses `5 / 50 / 250 kHz` without phase. |
 | BIS / Cole-Cole modeling | **Not observed** locally or in the app DB / CSV export. |
+| BIS separates intracellular & extracellular water (`ICW`/`ECW`) | **Not observed** — `ICW` is computed locally from height, weight, and `z6` (~5/6.25 kHz magnitude) alone, and `ECW = TBW − ICW`. |
 | Active cell mass / cellular age / metabolic efficiency | **Not observed** in stock `v1831` or the checked exports (`"See your age in your app"` refers to Vascular Age). |
 | 6 separate body zones (incl. abdomen) | **Not observed as a 6th local zone** — outputs are whole-body + 5 segments (`RA`, `RL`, `LA`, `LL`, `Torso`) plus a whole-body visceral fat index. |
+| 60+ biomarkers | **Direct count:** **`54`** strict health metrics (`58` incl. `BIA error` + 3 quality scores; `59` splitting HTNF probability from flag). |
 
 *Note:* this describes stock `WBS15 v1831` and the inspected exports today — Withings could enable `500–800 kHz`, BIS modeling, or additional cloud-side metrics in a future firmware/backend update or behind remote flags.
 

@@ -1,6 +1,6 @@
 # WBS08 (Body Scan) vs. WBS15 (Body Scan 2) — Firmware & Hardware Comparison
 
-Offline comparison of stock firmware images (companion [executive summary](WBS08_VS_WBS15_EXECUTIVE_SUMMARY.md) · [Body Scan 2 reference](BODY_SCAN_2.md)):
+Offline comparison of stock firmware images (companion [executive summary](WBS08_VS_WBS15_EXECUTIVE_SUMMARY.md) · [claims vs. evidence](WBS15_CLAIMS_VS_EVIDENCE.md) · [Body Scan 2 reference](BODY_SCAN_2.md)):
 - **WBS08 (`Body Scan`, `v3201`)** — built `2025-10-16`
 - **WBS15 (`Body Scan 2`, `v1831`)** — built `2026-10-30`, plus component delta check against `v1781` and `v1811`
 
@@ -196,9 +196,10 @@ Withings explicitly markets Body Scan 2 as using **multi-frequency Bioimpedance 
 | :--- | :--- |
 | Sweeps **13 frequencies up to `800 kHz`** | **Observed** — `MAX30009` sweeps all 13 entries (`1 kHz`–`800 kHz`). |
 | Uses **`500` & `800 kHz`** for body composition | **Not observed in `v1831` or exports** — slots `3..12` are written only to raw `0xAC` records (uploaded only when debug-mask bit `0x10` is set). Local body composition uses **`5 / 50 / 250 kHz` magnitude-only** (no phase). |
-| **BIS / Cole-Cole** fluid modeling | **Not observed locally or in exports** — no phase-based or Cole-Cole fitting in local body-comp math; `WTHealth.sqlite` and `other.csv` contain zero `500/800 kHz`, `R0`, `Rinf`, or BIS fields. |
-| **Active cell mass / cellular age / metabolic efficiency** | **Not observed** in stock `v1831` or in the checked `WTHealth.sqlite` / `other.csv`. (`"See your age in your app"` refers to Vascular Age.) |
+| **BIS / Cole-Cole** fluid modeling | **Not observed locally or in exports** — no phase-based or Cole-Cole fitting in local body-comp math; `ICW` uses height, weight, and `z6` (~5/6.25 kHz magnitude) alone, and `ECW = TBW − ICW`. `WTHealth.sqlite` and `other.csv` contain zero `500/800 kHz`, `R0`, `Rinf`, or BIS fields. |
+| **Active cell mass / cellular age / metabolic efficiency** | **Not observed** in stock `v1831`, across all **20** main-account SQLite databases (incl. decompressed `Z_MODELCACHE`), or in **33** empty CSV placeholders. (`"See your age in your app"` refers to Vascular Age.) |
 | **6 separate body zones** (incl. abdomen) | **Not observed as a 6th local zone** — local outputs are whole-body + 5 segments (`Right arm`, `Right leg`, `Left arm`, `Left leg`, `Torso`), plus whole-body **visceral fat index** (`0xAA`). |
+| **60+ biomarkers** | **Direct count:** **`54`** strict health metrics (`58` incl. `BIA error` + 3 quality scores; `59` splitting HTNF probability from flag). See itemized breakdown in [WBS15_CLAIMS_VS_EVIDENCE.md](WBS15_CLAIMS_VS_EVIDENCE.md#6-itemized-biomarker-count-model19--body-scan-2). |
 | **Major new body-comp algorithm** | **Incremental tweak** — `789 / 796` (`99.1%`) of `v1831`'s local `float32` constants match `WBS08 v3201`; `WTHealth.sqlite` retains the scale's own local `0x0D040106` outputs. |
 
 *Fair caveat:* these findings only describe **stock `WBS15 v1831`** and the **inspected account's app database and CSV export**. They do not rule out future firmware/backend updates or remotely gated server-side flags enabling `500–800 kHz`, BIS modeling, or additional cloud-computed biomarkers later.
