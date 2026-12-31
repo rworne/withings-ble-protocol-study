@@ -19,8 +19,8 @@ A plain-language summary of what actually changed between the Withings **Body Sc
 | :--- | :--- | :--- | :--- |
 | **Core body-comp sensor** | `MAX30009` | `MAX30009` (same) | Same measurement engine |
 | **Local body-comp formulas** | `v1.6.3.0` | **Newer `v1.6.4.1`** (`99.1%` same constants) | Same formula family, with 6 active constant updates & minor code tweaks |
-| **Extra frequencies (`1 / 500 / 800 kHz`)** | `500/800 kHz` in driver table, not in sweep | Added to sweep, **logged to debug record only** | **Not used** for body fat or muscle mass |
-| **BIS (Cole-Cole / phase modeling)** | Not run locally | Not run locally | Neither uses phase for local body comp |
+| **Extra frequencies (`1 / 500 / 800 kHz`)** | `500/800 kHz` in driver table, not in sweep | `500/800 kHz` **omitted from body-comp adapter** (raw `0xAC` only); `1–250 kHz` enter conditional fitter | **`500/800 kHz` unused** for body comp |
+| **BIS (Cole-Cole / phase modeling)** | Not run locally | **Main preprocessing path:** 4-param Cole-form fitter (`1–250 kHz` mag, `1–40 kHz` phase; raw fallback on error) | **Partially supported** (`500/800 kHz` omitted; real-scan acceptance unproven) |
 | **Server-side BIS evidence** | N/A | None found in app DB or CSV export | App stores the scale's own body-comp outputs |
 | **Smart handle & display** | Smaller display on scale body | Larger display moved onto the handle (`WUCP`) | Major physical/UX redesign |
 | **New handle sensors** | None in firmware | Optical PPG (`MAX86174`) + force gauge (`DF880X`) | Hardware-level additions for newer cardio/scan modes |
@@ -44,8 +44,8 @@ Withings publicly markets Body Scan 2 as using **Bioimpedance Spectroscopy (BIS)
 | Public Claim | What Stock `WBS15 v1831` & Exports Actually Show |
 | :--- | :--- |
 | Sweeps 13 frequencies up to `800 kHz` | **True** — the sensor sweeps all 13 frequencies. |
-| Uses `500` & `800 kHz` for body comp | **Not observed** — logged to debug record `0xAC` only; local body comp still uses `5 / 50 / 250 kHz` without phase. |
-| BIS / Cole-Cole modeling | **Not observed** locally or in the app DB / CSV export. |
+| Uses `500` & `800 kHz` for body comp | **Not observed** — omitted by the body-comp adapter (debug record `0xAC` only); final fat regression reads `5 / 50 / 250 kHz`. |
+| BIS / Cole-Cole modeling | **Partially supported — main preprocessing path** (`1–250 kHz` mag, `1–40 kHz` phase, **no `500/800 kHz`**) conditioning working inputs for the shared `5 / 50 / 250 kHz` regression (raw fallback on gate/fit failure); real-scan acceptance **unproven**. |
 | BIS separates intracellular & extracellular water (`ICW`/`ECW`) | **Not observed** — `ICW` is computed locally from height, weight, and `z6` (~5/6.25 kHz magnitude) alone, and `ECW = TBW − ICW`. |
 | Active cell mass / cellular age / metabolic efficiency | **Not observed** in stock `v1831` or the checked exports (`"See your age in your app"` refers to Vascular Age). |
 | 6 separate body zones (incl. abdomen) | **Not observed as a 6th local zone** — outputs are whole-body + 5 segments (`RA`, `RL`, `LA`, `LL`, `Torso`) plus a whole-body visceral fat index. |
@@ -89,4 +89,4 @@ You **cannot** flash Body Scan 2 firmware directly onto Body Scan (different pro
 
 ---
 
-*Standalone summary — no personal health data, account IDs, keys, or download tokens are included. Note that the body-composition comparison is based on matching constant tables rather than a line-by-line instruction trace, and that exact modality labels for unlabelled numeric waveform channels in the app database are inferred.*
+*Standalone summary — no personal health data, account IDs, keys, or download tokens are included. Note that the ordinary whole-body fat regression has been verified instruction-by-instruction across both firmwares (including bit-identical coefficients and `WBS15`'s conditional upstream fitting path and boundary clamping), but full equivalence of every other composition equation is not established, and successful execution/acceptance of the upstream fitting path on real scans remains unproven. Exact modality labels for unlabelled numeric waveform channels in the app database are inferred.*
